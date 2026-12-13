@@ -5,7 +5,9 @@
     "save": "Save",
     "continue": "Continue",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "cancel": "Cancel",
+    "back": "Go back"
   },
   "errors": {
     "network": "There is no connection. Check your network and try again.",
@@ -15,6 +17,8 @@
     "email_not_confirmed": "Before signing in, confirm your email with the link we sent you.",
     "rate_limited": "Too many attempts. Wait a few minutes and try again.",
     "not_authorized": "You do not have permission to do this.",
+    "owner_cannot_leave": "The person who created the family cannot leave it for now.",
+    "family_limit_reached": "You have reached the maximum number of families you can create.",
     "unknown": "Something went wrong. Please try again."
   },
   "validation": {
@@ -68,9 +72,79 @@
       "successBody": "Your account is ready. Welcome to Ounira."
     }
   },
+  "tabs": {
+    "home": "Home",
+    "family": "Family"
+  },
+  "roles": {
+    "owner": {
+      "label": "Owner",
+      "description": "Created the family. Manages everyone in it and their permissions."
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Can rename the family, invite people, and manage members and view-only people."
+    },
+    "member": {
+      "label": "Member",
+      "description": "Takes part in the family. Does not manage other people."
+    },
+    "viewer": {
+      "label": "View only",
+      "description": "Sees what is shared, without making changes."
+    }
+  },
+  "families": {
+    "switcher": {
+      "label": "Active family: {{name}}",
+      "hint": "Switch family or create another"
+    },
+    "list": {
+      "title": "Your families",
+      "createAnother": "Create another family"
+    },
+    "onboarding": {
+      "title": "Let's start with your family",
+      "body": "In Ounira, a family is the group of people you organize life with: the people you live with, your brothers and sisters, or the person you share custody with.",
+      "create": "Create a family"
+    },
+    "create": {
+      "title": "New family",
+      "body": "Give it a name everyone will recognize. You can invite people afterwards.",
+      "nameHelper": "For example: \"Home\" or \"Caring for Mum\". You can change it later.",
+      "submit": "Create family"
+    },
+    "name": {
+      "label": "Family name"
+    }
+  },
+  "family": {
+    "yourRole": "Your role: {{role}}",
+    "members": "People",
+    "memberYou": "{{name}} (you)",
+    "memberLabel": "{{name}}, {{role}}",
+    "manageHint": "Change their role or remove them from the family",
+    "rename": "Rename",
+    "leave": "Leave family",
+    "leaveConfirmTitle": "Leave {{family}}?",
+    "leaveConfirmBody": "You will no longer see what is shared in this family. To come back you will need a new invitation.",
+    "ownerCannotLeave": "As the owner, you cannot leave the family for now."
+  },
+  "member": {
+    "title": "Person",
+    "joined": "In the family since {{date}}",
+    "role": "Role",
+    "remove": "Remove from family",
+    "removeConfirmTitle": "Remove {{name}}?",
+    "removeConfirmBody": "They will no longer see what is shared in {{family}}. They can come back with a new invitation.",
+    "notFound": "This person is no longer part of the family."
+  },
   "home": {
     "greeting": "Hello, {{name}}",
-    "openAccount": "Your account"
+    "openAccount": "Your account",
+    "memberCount_one": "{{count}} person",
+    "memberCount_other": "{{count}} people",
+    "viewFamily": "View family"
   },
   "account": {
     "title": "Your account",

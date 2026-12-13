@@ -1,8 +1,6 @@
-import type { PostgrestError } from '@supabase/supabase-js';
-
-import { AppError, looksLikeNetworkFailure } from '@/lib/errors';
 import { fallbackLanguage, isAppLanguage, type AppLanguage } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase/client';
+import { toDataAppError } from '@/lib/supabase/data-errors';
 
 export type Profile = {
   id: string;
@@ -27,13 +25,6 @@ function toProfile(row: ProfileRow): Profile {
     locale: isAppLanguage(row.locale) ? row.locale : fallbackLanguage,
     timezone: row.timezone,
   };
-}
-
-function toDataAppError(error: PostgrestError): AppError {
-  if (looksLikeNetworkFailure(error.message)) {
-    return new AppError('network', error);
-  }
-  return new AppError(error.code === '42501' ? 'not_authorized' : 'unknown', error);
 }
 
 export async function getOwnProfile(userId: string): Promise<Profile> {

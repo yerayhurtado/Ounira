@@ -42,7 +42,7 @@ export function TextField({
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={message}
-          accessibilityState={{ disabled: !editable }}
+          aria-disabled={!editable}
           {...rest}
           editable={editable}
           placeholderTextColor={colors.textSecondary}

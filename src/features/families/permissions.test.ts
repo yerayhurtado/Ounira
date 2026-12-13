@@ -1,0 +1,77 @@
+import {
+  assignableRoles,
+  canLeaveFamily,
+  canManageInvitations,
+  canRemoveMember,
+  canRenameFamily,
+  invitableRoles,
+} from './permissions';
+import { familyRoles, type FamilyRole } from './types';
+
+const other = (role: FamilyRole) => ({ role, isSelf: false });
+
+describe('family permissions', () => {
+  it('lets only owners and admins rename the family and manage invitations', () => {
+    expect(familyRoles.filter(canRenameFamily)).toEqual(['owner', 'admin']);
+    expect(familyRoles.filter(canManageInvitations)).toEqual(['owner', 'admin']);
+  });
+
+  it('lets the owner invite any role and an admin only members and viewers', () => {
+    expect(invitableRoles('owner')).toEqual(['member', 'viewer', 'admin']);
+    expect(invitableRoles('admin')).toEqual(['member', 'viewer']);
+    expect(invitableRoles('member')).toEqual([]);
+    expect(invitableRoles('viewer')).toEqual([]);
+  });
+
+  it('never offers the owner role and never lets anyone change the owner', () => {
+    for (const actor of familyRoles) {
+      expect(assignableRoles(actor, other('owner'))).toEqual([]);
+      for (const target of familyRoles) {
+        expect(assignableRoles(actor, other(target))).not.toContain('owner');
+      }
+    }
+  });
+
+  it('never lets anyone change their own role', () => {
+    for (const role of familyRoles) {
+      expect(assignableRoles(role, { role, isSelf: true })).toEqual([]);
+    }
+  });
+
+  it('lets the owner assign admin, member or viewer to anyone else', () => {
+    expect(assignableRoles('owner', other('viewer'))).toEqual(['admin', 'member', 'viewer']);
+    expect(assignableRoles('owner', other('admin'))).toEqual(['admin', 'member', 'viewer']);
+  });
+
+  it('limits an admin to moving people between member and viewer', () => {
+    expect(assignableRoles('admin', other('member'))).toEqual(['member', 'viewer']);
+    expect(assignableRoles('admin', other('viewer'))).toEqual(['member', 'viewer']);
+    expect(assignableRoles('admin', other('admin'))).toEqual([]);
+  });
+
+  it('gives members and viewers no way to change roles or remove people', () => {
+    for (const actor of ['member', 'viewer'] as const) {
+      for (const target of familyRoles) {
+        expect(assignableRoles(actor, other(target))).toEqual([]);
+        expect(canRemoveMember(actor, other(target))).toBe(false);
+      }
+    }
+  });
+
+  it('lets the owner remove anyone else, and an admin only members and viewers', () => {
+    expect(familyRoles.filter((role) => canRemoveMember('owner', other(role)))).toEqual([
+      'admin',
+      'member',
+      'viewer',
+    ]);
+    expect(familyRoles.filter((role) => canRemoveMember('admin', other(role)))).toEqual([
+      'member',
+      'viewer',
+    ]);
+    expect(canRemoveMember('owner', { role: 'owner', isSelf: true })).toBe(false);
+  });
+
+  it('lets everyone but the owner leave', () => {
+    expect(familyRoles.filter(canLeaveFamily)).toEqual(['admin', 'member', 'viewer']);
+  });
+});

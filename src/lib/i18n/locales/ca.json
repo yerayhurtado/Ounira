@@ -5,7 +5,9 @@
     "save": "Desa",
     "continue": "Continua",
     "showPassword": "Mostra la contrasenya",
-    "hidePassword": "Amaga la contrasenya"
+    "hidePassword": "Amaga la contrasenya",
+    "cancel": "Cancel·la",
+    "back": "Torna"
   },
   "errors": {
     "network": "No hi ha connexió. Comprova la xarxa i torna-ho a provar.",
@@ -15,6 +17,8 @@
     "email_not_confirmed": "Abans d'entrar, confirma el correu amb l'enllaç que et vam enviar.",
     "rate_limited": "Massa intents. Espera uns minuts i torna-ho a provar.",
     "not_authorized": "No tens permís per fer això.",
+    "owner_cannot_leave": "Qui va crear la família no en pot sortir de moment.",
+    "family_limit_reached": "Has arribat al màxim de famílies que pots crear.",
     "unknown": "Alguna cosa ha fallat. Torna-ho a provar."
   },
   "validation": {
@@ -68,9 +72,79 @@
       "successBody": "El teu compte està a punt. Et donem la benvinguda a Ounira."
     }
   },
+  "tabs": {
+    "home": "Inici",
+    "family": "Família"
+  },
+  "roles": {
+    "owner": {
+      "label": "Titular",
+      "description": "Va crear la família. Gestiona totes les persones i els seus permisos."
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Pot canviar el nom de la família, convidar i gestionar membres i persones de només lectura."
+    },
+    "member": {
+      "label": "Membre",
+      "description": "Participa en la família. No gestiona altres persones."
+    },
+    "viewer": {
+      "label": "Només lectura",
+      "description": "Veu el que es comparteix, sense fer canvis."
+    }
+  },
+  "families": {
+    "switcher": {
+      "label": "Família activa: {{name}}",
+      "hint": "Canvia de família o crea'n una altra"
+    },
+    "list": {
+      "title": "Les teves famílies",
+      "createAnother": "Crea una altra família"
+    },
+    "onboarding": {
+      "title": "Comencem per la teva família",
+      "body": "A Ounira, una família és el grup de persones amb qui t'organitzes: qui viu amb tu, els teus germans i germanes, o la persona amb qui comparteixes la custòdia.",
+      "create": "Crea una família"
+    },
+    "create": {
+      "title": "Nova família",
+      "body": "Posa-li un nom que totes les persones reconeguin. Després les podràs convidar.",
+      "nameHelper": "Per exemple: «Casa» o «Cura de la mare». El podràs canviar.",
+      "submit": "Crea la família"
+    },
+    "name": {
+      "label": "Nom de la família"
+    }
+  },
+  "family": {
+    "yourRole": "El teu rol: {{role}}",
+    "members": "Persones",
+    "memberYou": "{{name}} (tu)",
+    "memberLabel": "{{name}}, {{role}}",
+    "manageHint": "Canvia el seu rol o treu-la de la família",
+    "rename": "Canvia el nom",
+    "leave": "Surt de la família",
+    "leaveConfirmTitle": "Vols sortir de {{family}}?",
+    "leaveConfirmBody": "Deixaràs de veure el que es comparteix en aquesta família. Per tornar-hi necessitaràs una nova invitació.",
+    "ownerCannotLeave": "Com a titular, de moment no pots sortir de la família."
+  },
+  "member": {
+    "title": "Persona",
+    "joined": "A la família des del {{date}}",
+    "role": "Rol",
+    "remove": "Treu de la família",
+    "removeConfirmTitle": "Vols treure {{name}}?",
+    "removeConfirmBody": "Deixarà de veure el que es comparteix a {{family}}. Podrà tornar amb una nova invitació.",
+    "notFound": "Aquesta persona ja no forma part de la família."
+  },
   "home": {
     "greeting": "Hola, {{name}}",
-    "openAccount": "El teu compte"
+    "openAccount": "El teu compte",
+    "memberCount_one": "{{count}} persona",
+    "memberCount_other": "{{count}} persones",
+    "viewFamily": "Veure la família"
   },
   "account": {
     "title": "El teu compte",

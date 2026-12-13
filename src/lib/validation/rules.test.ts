@@ -1,4 +1,10 @@
-import { validateDisplayName, validateEmail, validateNewPassword, validateRequired } from './rules';
+import {
+  validateDisplayName,
+  validateEmail,
+  validateFamilyName,
+  validateNewPassword,
+  validateRequired,
+} from './rules';
 
 describe('validateDisplayName', () => {
   it('accepts a normal name', () => {
@@ -12,6 +18,14 @@ describe('validateDisplayName', () => {
   it('measures the length after trimming', () => {
     expect(validateDisplayName(` ${'a'.repeat(80)} `)).toBeNull();
     expect(validateDisplayName('a'.repeat(81))).toEqual({ kind: 'tooLong', max: 80 });
+  });
+});
+
+describe('validateFamilyName', () => {
+  it('accepts a normal name and rejects blank or overlong ones', () => {
+    expect(validateFamilyName('Casa')).toBeNull();
+    expect(validateFamilyName('  ')).toEqual({ kind: 'required' });
+    expect(validateFamilyName('a'.repeat(81))).toEqual({ kind: 'tooLong', max: 80 });
   });
 });
 

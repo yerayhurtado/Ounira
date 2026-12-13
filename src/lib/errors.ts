@@ -11,6 +11,8 @@ export const appErrorCodes = [
   'email_not_confirmed',
   'rate_limited',
   'not_authorized',
+  'owner_cannot_leave',
+  'family_limit_reached',
   'unknown',
 ] as const;
 

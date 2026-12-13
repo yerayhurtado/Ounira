@@ -61,6 +61,9 @@ export const colors = {
   errorSurface: palette.redTint,
   info: palette.teal,
   infoSurface: palette.tealTint,
+
+  /** Dims the screen behind a sheet or dialog. Charcoal at 45%. */
+  scrim: 'rgba(30, 36, 34, 0.45)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

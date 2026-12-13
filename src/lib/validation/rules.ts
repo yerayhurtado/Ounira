@@ -9,6 +9,7 @@ export type FieldIssue =
   | { kind: 'tooLong'; max: number };
 
 export const displayNameMaxLength = 80;
+export const familyNameMaxLength = 80;
 export const passwordMinLength = 8;
 /** bcrypt, which hashes the password on the server, ignores anything past 72 bytes. */
 export const passwordMaxLength = 72;
@@ -16,15 +17,23 @@ const emailMaxLength = 254;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateDisplayName(value: string): FieldIssue | null {
+function validateName(value: string, max: number): FieldIssue | null {
   const trimmed = value.trim();
   if (trimmed === '') {
     return { kind: 'required' };
   }
-  if (trimmed.length > displayNameMaxLength) {
-    return { kind: 'tooLong', max: displayNameMaxLength };
+  if (trimmed.length > max) {
+    return { kind: 'tooLong', max };
   }
   return null;
+}
+
+export function validateDisplayName(value: string): FieldIssue | null {
+  return validateName(value, displayNameMaxLength);
+}
+
+export function validateFamilyName(value: string): FieldIssue | null {
+  return validateName(value, familyNameMaxLength);
 }
 
 export function validateEmail(value: string): FieldIssue | null {

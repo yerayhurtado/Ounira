@@ -9,6 +9,8 @@ export type ButtonVariant =
   | 'secondary'
   | 'tertiary'
   | 'destructive'
+  /** Opens a destructive flow without shouting. The confirmation uses `destructive`. */
+  | 'destructiveQuiet'
   /** Main action on a brand-colored background. */
   | 'inverse'
   /** Quiet action on a brand-colored background. */
@@ -59,6 +61,12 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
     border: colors.error,
     label: 'textOnDestructive',
   },
+  destructiveQuiet: {
+    background: 'transparent',
+    backgroundPressed: colors.errorSurface,
+    border: 'transparent',
+    label: 'error',
+  },
   inverse: {
     background: colors.surface,
     backgroundPressed: colors.surfaceBrandSubtle,
@@ -91,7 +99,10 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading, selected }}
+      // aria-* props reach screen readers on iOS, Android and web alike.
+      aria-disabled={inactive}
+      aria-busy={loading}
+      aria-selected={selected}
       disabled={inactive}
       onPress={onPress}
       testID={testID}

@@ -5,7 +5,9 @@
     "save": "Guardar",
     "continue": "Continuar",
     "showPassword": "Mostrar contraseña",
-    "hidePassword": "Ocultar contraseña"
+    "hidePassword": "Ocultar contraseña",
+    "cancel": "Cancelar",
+    "back": "Volver"
   },
   "errors": {
     "network": "No hay conexión. Comprueba tu red e inténtalo de nuevo.",
@@ -15,6 +17,8 @@
     "email_not_confirmed": "Antes de entrar, confirma tu email con el enlace que te enviamos.",
     "rate_limited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
     "not_authorized": "No tienes permiso para hacer esto.",
+    "owner_cannot_leave": "Quien creó la familia no puede salir de ella por ahora.",
+    "family_limit_reached": "Has llegado al máximo de familias que puedes crear.",
     "unknown": "Algo ha fallado. Inténtalo de nuevo."
   },
   "validation": {
@@ -68,9 +72,79 @@
       "successBody": "Tu cuenta está lista. Te damos la bienvenida a Ounira."
     }
   },
+  "tabs": {
+    "home": "Inicio",
+    "family": "Familia"
+  },
+  "roles": {
+    "owner": {
+      "label": "Titular",
+      "description": "Creó la familia. Gestiona a todas las personas y sus permisos."
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Puede cambiar el nombre de la familia, invitar y gestionar a miembros y personas de solo lectura."
+    },
+    "member": {
+      "label": "Miembro",
+      "description": "Participa en la familia. No gestiona a otras personas."
+    },
+    "viewer": {
+      "label": "Solo lectura",
+      "description": "Ve lo que se comparte, sin hacer cambios."
+    }
+  },
+  "families": {
+    "switcher": {
+      "label": "Familia activa: {{name}}",
+      "hint": "Cambia de familia o crea otra"
+    },
+    "list": {
+      "title": "Tus familias",
+      "createAnother": "Crear otra familia"
+    },
+    "onboarding": {
+      "title": "Empecemos por tu familia",
+      "body": "En Ounira, una familia es el grupo de personas con las que te organizas: quienes viven contigo, tus hermanos y hermanas, o la persona con la que compartes la custodia.",
+      "create": "Crear una familia"
+    },
+    "create": {
+      "title": "Nueva familia",
+      "body": "Ponle un nombre que todas las personas reconozcan. Después podrás invitarlas.",
+      "nameHelper": "Por ejemplo: «Casa» o «Cuidado de mamá». Podrás cambiarlo.",
+      "submit": "Crear familia"
+    },
+    "name": {
+      "label": "Nombre de la familia"
+    }
+  },
+  "family": {
+    "yourRole": "Tu rol: {{role}}",
+    "members": "Personas",
+    "memberYou": "{{name}} (tú)",
+    "memberLabel": "{{name}}, {{role}}",
+    "manageHint": "Cambia su rol o quítala de la familia",
+    "rename": "Cambiar nombre",
+    "leave": "Salir de la familia",
+    "leaveConfirmTitle": "¿Salir de {{family}}?",
+    "leaveConfirmBody": "Dejarás de ver lo que se comparte en esta familia. Para volver necesitarás una nueva invitación.",
+    "ownerCannotLeave": "Como titular, por ahora no puedes salir de la familia."
+  },
+  "member": {
+    "title": "Persona",
+    "joined": "En la familia desde el {{date}}",
+    "role": "Rol",
+    "remove": "Quitar de la familia",
+    "removeConfirmTitle": "¿Quitar a {{name}}?",
+    "removeConfirmBody": "Dejará de ver lo que se comparte en {{family}}. Podrá volver con una nueva invitación.",
+    "notFound": "Esta persona ya no forma parte de la familia."
+  },
   "home": {
     "greeting": "Hola, {{name}}",
-    "openAccount": "Tu cuenta"
+    "openAccount": "Tu cuenta",
+    "memberCount_one": "{{count}} persona",
+    "memberCount_other": "{{count}} personas",
+    "viewFamily": "Ver familia"
   },
   "account": {
     "title": "Tu cuenta",
