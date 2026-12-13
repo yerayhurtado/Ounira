@@ -30,8 +30,11 @@ The hosted project is not changed by anything in this repository until you push 
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>
-npx supabase db push
+npx supabase db push --remote --dry-run   # lists what would be applied
+npx supabase db push --remote
 ```
+
+Without `--remote`, `db push` targets the local stack.
 
 `config.jsonc` applies to the local stack only. Set these by hand in the dashboard:
 
