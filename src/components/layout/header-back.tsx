@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { colors, radii, spacing } from '@/theme';
+import { colors, radii, shadows, spacing } from '@/theme';
 
 /**
  * The way out of a screen opened over another. Drawn by the app instead of left to
@@ -28,19 +28,21 @@ export function HeaderBack() {
       }}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <Ionicons name="chevron-back" size={24} color={colors.brand} />
+      <Ionicons name="chevron-back" size={22} color={colors.brand} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.sm,
     borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
   pressed: {
     backgroundColor: colors.surfaceBrandSubtle,

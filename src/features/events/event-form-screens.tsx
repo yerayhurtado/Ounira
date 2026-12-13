@@ -55,6 +55,7 @@ export function NewEventScreen({ day }: { day?: string }) {
         members={members.data}
         userId={userId}
         submitLabel={t('events.form.create')}
+        submitIcon="add-circle-outline"
         pending={create.isPending}
         error={create.error}
         autoFocusTitle
@@ -137,6 +138,7 @@ function EditEvent({ event }: { event: FamilyEvent }) {
         members={members.data}
         userId={userId}
         submitLabel={t('events.form.save')}
+        submitIcon="checkmark"
         pending={update.isPending}
         error={update.error}
         warnWhenPeriodChanges={event.participants.some(

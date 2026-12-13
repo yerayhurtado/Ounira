@@ -1,6 +1,6 @@
 import type { EventParticipant, FamilyEvent } from '@/features/events/types';
 
-import { buildDashboard, isOver } from './dashboard';
+import { buildDashboard, startsIn, isOver } from './dashboard';
 
 const today = { year: 2027, month: 3, day: 10 };
 const now = new Date(2027, 2, 10, 12, 0);
@@ -169,5 +169,33 @@ describe('the coming days', () => {
       [12, ['Trip']],
     ]);
     expect(titles(board.today)).toEqual(['Visit']);
+  });
+});
+
+describe('how close an event is', () => {
+  const at = (hours: number, minutes = 0) => new Date(2027, 2, 10, hours, minutes);
+  const timed = (start: Date, end: Date) =>
+    ({ allDay: false, startsAt: start.toISOString(), endsAt: end.toISOString() }) as FamilyEvent;
+
+  it('counts minutes inside the hour and hours after that', () => {
+    const pickup = timed(at(16, 30), at(17));
+
+    expect(startsIn(pickup, at(16, 5))).toEqual({ kind: 'minutes', count: 25 });
+    expect(startsIn(pickup, at(14, 20))).toEqual({ kind: 'hours', count: 2 });
+  });
+
+  it('says now while the event is under way, and nothing once it is over', () => {
+    const pickup = timed(at(16, 30), at(17));
+
+    expect(startsIn(pickup, at(16, 45))).toEqual({ kind: 'now' });
+    expect(startsIn(pickup, at(17))).toBeNull();
+  });
+
+  it('leaves all-day events and events a day away to their date', () => {
+    const allDay = { ...timed(at(0), at(23)), allDay: true };
+    const far = timed(new Date(2027, 2, 12, 9), new Date(2027, 2, 12, 10));
+
+    expect(startsIn(allDay, at(8))).toBeNull();
+    expect(startsIn(far, at(8))).toBeNull();
   });
 });

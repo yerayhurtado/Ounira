@@ -53,6 +53,13 @@ export function formatDayCompact(day: CalendarDay, language: string, currentYear
   return capitalize(text, language);
 }
 
+/** "Mié": the weekday in a few letters, for a date drawn as a small tile. */
+export function formatWeekdayShort(day: CalendarDay, language: string): string {
+  const text = new Intl.DateTimeFormat(language, { weekday: 'short' }).format(toLocalDate(day));
+  // Some languages abbreviate with a full stop, which is noise at this size.
+  return capitalize(text.replace(/\.$/, ''), language);
+}
+
 /** The hour alone, as the language writes it: "16" or "4 PM". */
 export function formatHour(hours: number, language: string): string {
   return new Intl.DateTimeFormat(language, { hour: 'numeric' }).format(

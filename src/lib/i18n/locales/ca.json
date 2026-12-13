@@ -207,8 +207,11 @@
     "viewFamily": "Veure la família",
     "hero": {
       "open": "Obre l'esdeveniment",
-      "next": "El següent",
-      "nothing": "No hi ha res al calendari"
+      "next": "Proper esdeveniment",
+      "nothing": "No hi ha res al calendari",
+      "now": "Ara",
+      "inMinutes": "D'aquí a {{count}} min",
+      "inHours": "D'aquí a {{count}} h"
     },
     "stats": {
       "toAnswer": "Per respondre",
@@ -224,11 +227,9 @@
       "seeCalendar": "Mostra el calendari"
     },
     "tomorrow": "Demà",
-    "when": {
-      "timed": "{{day}}, {{time}}",
-      "allDay": "{{day}}, tot el dia"
-    },
-    "invite": "Convida"
+    "invite": "Convida",
+    "cardLabel": "{{title}}. {{day}}, {{time}}",
+    "dayAndTime": "{{day}} · {{time}}"
   },
   "account": {
     "title": "El teu compte",
@@ -266,7 +267,10 @@
     "empty": "No hi ha res aquest dia.",
     "addEvent": "Afegeix un esdeveniment",
     "eventCount_one": "{{count}} esdeveniment",
-    "eventCount_other": "{{count}} esdeveniments"
+    "eventCount_other": "{{count}} esdeveniments",
+    "monthCount_one": "{{count}} esdeveniment aquest mes",
+    "monthCount_other": "{{count}} esdeveniments aquest mes",
+    "monthEmpty": "Cap esdeveniment aquest mes"
   },
   "events": {
     "title": "Esdeveniment",
@@ -367,6 +371,7 @@
       "done": "Te n'encarregues tu",
       "title": "Encara no se n'encarrega ningú",
       "body": "Si te n'encarregues, quedes com a responsable i com que hi vas."
-    }
+    },
+    "youAreInCharge": "Te n'encarregues"
   }
 }

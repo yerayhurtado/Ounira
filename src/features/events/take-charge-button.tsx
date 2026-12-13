@@ -15,13 +15,23 @@ import { useTakeEventCharge } from './use-events';
  *
  * Shown only where `canTakeCharge` says so; the database decides whether it is allowed.
  */
-export function TakeChargeButton({ event }: { event: FamilyEvent }) {
+export function TakeChargeButton({
+  event,
+  tone = 'sage',
+  stretch = false,
+}: {
+  event: FamilyEvent;
+  /** `white` where the button sits on a tinted or colored surface. */
+  tone?: 'sage' | 'white';
+  /** Fills the width it is given instead of hugging its label. */
+  stretch?: boolean;
+}) {
   const { t } = useTranslation();
   const feedback = useFeedback();
   const take = useTakeEventCharge(event.familyId, event.id);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, stretch && styles.stretch]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('events.takeCharge.label', { title: event.title })}
@@ -34,7 +44,12 @@ export function TakeChargeButton({ event }: { event: FamilyEvent }) {
             onSuccess: () => feedback.notify(t('events.takeCharge.done')),
           })
         }
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.button,
+          tone === 'white' && styles.white,
+          stretch && styles.stretch,
+          pressed && styles.pressed,
+        ]}
       >
         {take.isPending ? (
           <ActivityIndicator size="small" color={colors.brand} />
@@ -67,6 +82,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radii.full,
     backgroundColor: colors.surfaceBrandSubtle,
+  },
+  white: {
+    backgroundColor: colors.surface,
+  },
+  stretch: {
+    alignSelf: 'stretch',
+    justifyContent: 'center',
   },
   pressed: {
     backgroundColor: colors.border,

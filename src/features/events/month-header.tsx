@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, fontFamily, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 export type MonthHeaderProps = {
   title: string;
@@ -28,7 +28,13 @@ export function MonthHeader({
 }: MonthHeaderProps) {
   return (
     <View style={styles.header}>
-      <AppText variant="bodyStrong" style={styles.title} accessibilityLiveRegion="polite">
+      <Arrow icon="chevron-back" label={previousLabel} onPress={onPrevious} />
+      <AppText
+        variant="bodyStrong"
+        numberOfLines={1}
+        style={styles.title}
+        accessibilityLiveRegion="polite"
+      >
         {title}
       </AppText>
       {todayLabel !== undefined && onToday !== undefined ? (
@@ -42,7 +48,6 @@ export function MonthHeader({
           )}
         </Pressable>
       ) : null}
-      <Arrow icon="chevron-back" label={previousLabel} onPress={onPrevious} />
       <Arrow icon="chevron-forward" label={nextLabel} onPress={onNext} />
     </View>
   );
@@ -66,7 +71,7 @@ function Arrow({
     >
       {({ pressed }) => (
         <View style={[styles.arrow, pressed && styles.pressed]}>
-          <Ionicons name={icon} size={18} color={colors.brand} />
+          <Ionicons name={icon} size={20} color={colors.brand} />
         </View>
       )}
     </Pressable>
@@ -77,11 +82,15 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.xs,
+    minHeight: 52,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
   title: {
     flex: 1,
-    paddingLeft: spacing.xs,
+    textAlign: 'center',
     fontFamily: fontFamily.semibold,
   },
   // The touch areas are larger than the round controls drawn inside them.
@@ -91,28 +100,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
   },
   today: {
-    height: 36,
+    height: 32,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceBrandSubtle,
   },
   todayText: {
     fontFamily: fontFamily.medium,
   },
   arrowTouch: {
-    width: 42,
+    width: 44,
     height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
   arrow: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
   },
   pressed: {
     backgroundColor: colors.surfaceBrandSubtle,

@@ -87,3 +87,28 @@ export function buildDashboard(
     upcoming,
   };
 }
+
+/** How close an event of today is, for a few words next to it. */
+export type StartsIn =
+  { kind: 'now' } | { kind: 'minutes'; count: number } | { kind: 'hours'; count: number };
+
+/**
+ * How long until a timed event starts, or that it is under way. Nothing for an
+ * all-day event, for one already over, or for one a day or more away: there the date
+ * says it better.
+ */
+export function startsIn(event: FamilyEvent, now: Date): StartsIn | null {
+  if (event.allDay) {
+    return null;
+  }
+  const untilStart = new Date(event.startsAt).getTime() - now.getTime();
+  if (untilStart <= 0) {
+    return new Date(event.endsAt).getTime() > now.getTime() ? { kind: 'now' } : null;
+  }
+  const minutes = Math.ceil(untilStart / 60_000);
+  if (minutes < 60) {
+    return { kind: 'minutes', count: minutes };
+  }
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? { kind: 'hours', count: hours } : null;
+}

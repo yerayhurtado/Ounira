@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import { useActiveFamily, useRequiredActiveFamily } from './active-family-provider';
 import { FamilySwitcherSheet } from './family-switcher-sheet';
@@ -36,18 +36,22 @@ export function FamilyTopBar() {
         onPress={() => setSwitching(true)}
         style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
       >
-        <AppText variant="heading" numberOfLines={1} style={styles.name}>
+        <AppText variant="title" numberOfLines={1} style={styles.name}>
           {family.name}
         </AppText>
-        <Ionicons name="chevron-expand" size={18} color={colors.textSecondary} />
+        <Ionicons name="chevron-down" size={18} color={colors.brand} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('home.openAccount')}
         onPress={() => router.push('/account')}
-        style={({ pressed }) => [styles.account, pressed && styles.pressed]}
+        style={styles.account}
       >
-        <Ionicons name="person-circle-outline" size={30} color={colors.brand} />
+        {({ pressed }) => (
+          <View style={[styles.accountMark, pressed && styles.accountPressed]}>
+            <Ionicons name="person" size={20} color={colors.brand} />
+          </View>
+        )}
       </Pressable>
       <FamilySwitcherSheet
         visible={switching}
@@ -93,6 +97,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.full,
+  },
+  accountMark: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  accountPressed: {
+    backgroundColor: colors.surfaceBrandSubtle,
   },
   pressed: {
     backgroundColor: colors.surfaceBrandSubtle,

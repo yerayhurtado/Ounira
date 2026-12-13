@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, fontFamily, radii, spacing } from '@/theme';
+import { colors, fontFamily, radii, shadows, spacing } from '@/theme';
 
 import type { CalendarDay } from './calendar-dates';
 import { agendaTime, type AgendaTime } from './event-format';
@@ -50,7 +50,7 @@ export function EventRow({ event, day, names, userId, onPress, action }: EventRo
   const mine = event.participants.find((participant) => participant.userId === userId);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, responsible.length === 0 && styles.cardOpen]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('events.rowLabel', {
@@ -76,9 +76,17 @@ export function EventRow({ event, day, names, userId, onPress, action }: EventRo
               {responsibleText}
             </AppText>
             {event.locationLabel !== null ? (
-              <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-                {event.locationLabel}
-              </AppText>
+              <View style={styles.place}>
+                <Ionicons name="location-outline" size={14} color={colors.brand} />
+                <AppText
+                  variant="caption"
+                  color="textSecondary"
+                  numberOfLines={1}
+                  style={styles.placeText}
+                >
+                  {event.locationLabel}
+                </AppText>
+              </View>
             ) : null}
           </View>
           <View style={styles.when}>
@@ -99,19 +107,28 @@ export function EventRow({ event, day, names, userId, onPress, action }: EventRo
         </View>
         {/* On its own line, under the text, so it has room on a narrow phone. */}
         {mine !== undefined ? (
-          <View style={[styles.mine, mine.status === 'pending' && styles.minePending]}>
-            <Ionicons
-              name={statusIcon[mine.status]}
-              size={14}
-              color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
-            />
-            <AppText
-              variant="caption"
-              color={mine.status === 'pending' ? 'brand' : 'textSecondary'}
-            >
-              {t(`events.myStatus.${mine.status}`)}
-            </AppText>
-          </View>
+          mine.isResponsible ? (
+            <View style={[styles.mine, styles.mineChip]}>
+              <Ionicons name="checkmark" size={14} color={colors.brand} />
+              <AppText variant="caption" color="brand">
+                {t('events.youAreInCharge')}
+              </AppText>
+            </View>
+          ) : (
+            <View style={[styles.mine, mine.status === 'pending' && styles.mineChip]}>
+              <Ionicons
+                name={statusIcon[mine.status]}
+                size={14}
+                color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
+              />
+              <AppText
+                variant="caption"
+                color={mine.status === 'pending' ? 'brand' : 'textSecondary'}
+              >
+                {t(`events.myStatus.${mine.status}`)}
+              </AppText>
+            </View>
+          )
         ) : null}
       </Pressable>
       {/* Outside the part that opens the event: a button of its own, not one inside another. */}
@@ -170,10 +187,23 @@ export function agendaTimeText(
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderRadius: 24,
+    // A green edge marks an event someone looks after; amber, one that waits for someone.
+    borderLeftWidth: 4,
+    borderLeftColor: colors.brand,
     backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  cardOpen: {
+    borderLeftColor: colors.warning,
+  },
+  place: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  placeText: {
+    flex: 1,
   },
   open: {
     gap: spacing.sm,
@@ -216,7 +246,7 @@ const styles = StyleSheet.create({
     // Lines up with the text above, past the round initial.
     marginLeft: inChargeSize + spacing.md,
   },
-  minePending: {
+  mineChip: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     borderRadius: radii.full,

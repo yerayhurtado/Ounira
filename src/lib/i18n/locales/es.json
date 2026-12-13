@@ -207,8 +207,11 @@
     "viewFamily": "Ver familia",
     "hero": {
       "open": "Abrir el evento",
-      "next": "Lo siguiente",
-      "nothing": "No hay nada en el calendario"
+      "next": "Próximo evento",
+      "nothing": "No hay nada en el calendario",
+      "now": "Ahora",
+      "inMinutes": "En {{count}} min",
+      "inHours": "En {{count}} h"
     },
     "stats": {
       "toAnswer": "Por responder",
@@ -224,11 +227,9 @@
       "seeCalendar": "Ver calendario"
     },
     "tomorrow": "Mañana",
-    "when": {
-      "timed": "{{day}}, {{time}}",
-      "allDay": "{{day}}, todo el día"
-    },
-    "invite": "Invitar"
+    "invite": "Invitar",
+    "cardLabel": "{{title}}. {{day}}, {{time}}",
+    "dayAndTime": "{{day}} · {{time}}"
   },
   "account": {
     "title": "Tu cuenta",
@@ -266,7 +267,10 @@
     "empty": "No hay nada este día.",
     "addEvent": "Añadir evento",
     "eventCount_one": "{{count}} evento",
-    "eventCount_other": "{{count}} eventos"
+    "eventCount_other": "{{count}} eventos",
+    "monthCount_one": "{{count}} evento este mes",
+    "monthCount_other": "{{count}} eventos este mes",
+    "monthEmpty": "Sin eventos este mes"
   },
   "events": {
     "title": "Evento",
@@ -367,6 +371,7 @@
       "done": "Te encargas tú",
       "title": "Nadie se encarga todavía",
       "body": "Si te encargas, quedas como responsable y como que vas."
-    }
+    },
+    "youAreInCharge": "Te encargas"
   }
 }

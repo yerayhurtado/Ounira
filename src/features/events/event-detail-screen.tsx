@@ -19,7 +19,7 @@ import { useSignedInUser } from '@/features/auth/session-provider';
 import { useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
-import { colors, radii, spacing, type ColorToken } from '@/theme';
+import { colors, gradients, radii, shadows, spacing, type ColorToken } from '@/theme';
 
 import { eventWhen, whenText } from './event-format';
 import { canEditEvents, canTakeCharge } from './permissions';
@@ -118,7 +118,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
                   {t('events.takeCharge.body')}
                 </AppText>
                 <View style={styles.unownedAction}>
-                  <TakeChargeButton event={event} />
+                  <TakeChargeButton event={event} tone="white" />
                 </View>
               </>
             ) : null}
@@ -290,8 +290,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: 20,
+    borderRadius: 24,
     backgroundColor: colors.warningSurface,
+    backgroundImage: gradients.warm,
   },
   unownedMark: {
     width: 36,
@@ -342,9 +343,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   people: {
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 24,
+    boxShadow: shadows.card,
     backgroundColor: colors.surface,
   },
   person: {

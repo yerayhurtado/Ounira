@@ -1,6 +1,16 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, minTouchTarget, radii, spacing, type ColorToken } from '@/theme';
+import {
+  colors,
+  gradients,
+  minTouchTarget,
+  radii,
+  shadows,
+  spacing,
+  type ColorToken,
+} from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -25,6 +35,8 @@ export type ButtonProps = {
   disabled?: boolean;
   /** For buttons that act as one choice in a set. Announced to screen readers. */
   selected?: boolean;
+  /** A small picture of the action, before its label. */
+  icon?: ComponentProps<typeof Ionicons>['name'];
   accessibilityHint?: string;
   testID?: string;
 };
@@ -88,6 +100,7 @@ export function Button({
   loading = false,
   disabled = false,
   selected,
+  icon,
   accessibilityHint,
   testID,
 }: ButtonProps) {
@@ -112,17 +125,21 @@ export function Button({
           backgroundColor: pressed ? variantStyle.backgroundPressed : variantStyle.background,
           borderColor: variantStyle.border,
         },
+        // The main action is lit like the brand surfaces, and lifts off the page.
+        variant === 'primary' && !pressed && styles.primary,
+        variant === 'primary' && !pressed && !inactive && styles.primaryRaised,
         disabled && styles.disabled,
       ]}
     >
       {/* The label stays in the layout while loading so the button keeps its width. */}
-      <AppText
-        variant="label"
-        color={variantStyle.label}
-        style={[styles.label, loading && styles.hidden]}
-      >
-        {label}
-      </AppText>
+      <View style={[styles.content, loading && styles.hidden]}>
+        {icon !== undefined ? (
+          <Ionicons name={icon} size={20} color={colors[variantStyle.label]} />
+        ) : null}
+        <AppText variant="label" color={variantStyle.label} style={styles.label}>
+          {label}
+        </AppText>
+      </View>
       {loading ? (
         <View style={[StyleSheet.absoluteFill, styles.spinner]}>
           <ActivityIndicator color={colors[variantStyle.label]} />
@@ -135,12 +152,24 @@ export function Button({
 const styles = StyleSheet.create({
   container: {
     minHeight: minTouchTarget,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    borderRadius: radii.md,
+    borderRadius: radii.full,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  primary: {
+    backgroundImage: gradients.brand,
+  },
+  primaryRaised: {
+    boxShadow: shadows.card,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   label: {
     textAlign: 'center',

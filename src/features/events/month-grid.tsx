@@ -26,8 +26,8 @@ export type MonthGridProps = {
   onSelect: (day: CalendarDay) => void;
 };
 
-const cellHeight = 50;
-const circle = 36;
+const cellHeight = 54;
+const circle = 40;
 
 /**
  * One month as a grid of days. Used by the calendar and by the day picker of the
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
   // Each day of the month is a chip of its own. The days that only complete a week are not.
   circleInMonth: {
     backgroundColor: colors.surface,
+    boxShadow: '0 2px 6px rgba(20, 60, 34, 0.06)',
   },
   circleToday: {
     borderColor: colors.brand,
@@ -148,11 +149,12 @@ const styles = StyleSheet.create({
   circleSelected: {
     borderColor: colors.brand,
     backgroundColor: colors.brand,
+    boxShadow: '0 6px 12px rgba(13, 63, 29, 0.24)',
   },
   number: {
     fontFamily: fontFamily.medium,
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 20,
     color: colors.text,
   },
   numberOutside: {

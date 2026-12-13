@@ -166,6 +166,16 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
 - Tasks currently opens a notice saying it is coming. It is a placeholder, not a feature.
 
+Surfaces, light and depth (`src/theme/gradients.ts`, `src/theme/shadows.ts`, `Backdrop`):
+- The page is off-white with a few very soft sage shapes resting in its corners (`Backdrop`, part of `Screen`). Decoration only; never strong enough to affect text.
+- Cards are white, with large radii (24) and a soft green-tinted shadow instead of an outline. Two shadow strengths exist: `card` for a surface resting on the page and `raised` for the one thing that stands above the rest.
+- Three gradients exist, each a short run of neighbouring tones: `brand` (the Home card, the main button, the calendar's add button, a selected person), `sage` and `warm` (the two Home tiles and the "nobody in charge" notice). Tests check that the allowed text colors stay readable on every stop. Ordinary cards stay plain.
+- Buttons are pill-shaped. The main action carries the brand gradient and may show a small icon before its label.
+- A screen opened over the tabs shows its title centred and a round white back control.
+
+Taking charge (`TakeChargeButton`):
+- An event with nobody responsible shows "I'll take it" wherever the gap is noticed: the Home card, Home's list, the calendar's event card and the event's own screen. One tap makes the person responsible and marks them as going. Shown only to roles that may edit events.
+
 Saying "done" (`FeedbackProvider` in `src/components/ui`):
 - Two strengths, matched to the size of what happened. Neither asks for a tap, and neither keeps the person on the screen they were on.
 - Something the person made, such as a new event: the form closes at once, and over the place they came back to a check settles in the middle of the screen, one ring leaves it, and a line says what was created and when. It leaves by itself after a moment; a tap sends it away sooner.
@@ -177,27 +187,27 @@ Leaving a screen:
 - Every screen opened over the tabs has the app's own back control in its header, in the same place on both platforms and however the screen was reached. Opened by link with nothing behind it, it goes home.
 
 Home (`src/features/home`):
-- Home is the family's day at a glance, built only from real data of the shared calendar. Tasks will join it when they exist; nothing on it is a sample.
-- Top to bottom: the date and a greeting; one forest-green card, the only loud element on the page, showing what is happening or comes next with its time and who is responsible: today's while something is left today, otherwise the next event however far away it is, labelled as coming next, and only when the calendar is truly empty the way to add something; two counts, "to answer" and "nobody responsible", quiet at zero and toned when something waits; then the lists behind those counts, the rest of today, and the next seven days grouped by day.
-- An event that waits for the person's answer can be answered right on the card, without opening it. The card leaves the list once answered.
-- An event with nobody in charge is listed for everyone, because seeing it is how someone picks it up.
-- An event of several days appears once in the coming days, on the day it starts.
-- The family closes the page as one line: its people as overlapping initials, how many they are, and inviting someone for the roles that can.
+- Date and greeting, then one forest-green card lit with the brand gradient, the only loud element on the page: what is happening or comes next (today's while something is left today, otherwise the next event however far away), its day and hours, how soon it starts, and who is in charge. When nobody is, the card says so and offers "I'll take it" right there. Only when the calendar is truly empty does it offer to add something.
+- Two tiles count what waits for this person and what has nobody in charge. Toned (sage, warm) while something waits; at zero they step back and show a check.
+- Under them, each as white cards on soft shadows: events to answer, with the three answers in the card; events with nobody in charge, with "I'll take it"; the rest of today; and the coming days, one card per day with its events as short lines.
+- A date is drawn as a small tile, weekday over number, the way a wall calendar shows it. Today's tile is green.
+- Section titles carry a short green mark. The page arrives once, in three steps: the day, what waits, the rest.
+- The family strip closes the page: who is in it and the way to invite.
 
 Calendar and events (`src/features/events`):
-- The Calendar tab opens with its name and one round button to add an event. Under it, the month sits in its own soft card: each day of the month is a white round chip, the days that only complete a week are plain grey numbers, and a dot marks the days that have something. Today is outlined; the chosen day is filled in forest green. Moving to another month chooses its first day, so the list below always belongs to a day that is on screen, and a "Today" control appears in the card whenever the view has left today.
-- Under the month, the chosen day ("Today" when it is today) and how many events it has. Each event is a card: on the left a round initial of the person in charge, in the middle what it is, who is responsible and where, and on the right the start time in a green pill with the end time under it. An event with nobody responsible shows a warning mark in place of the initial and says so in words; one with several shows a group mark and their names. A person the event includes also sees their own answer on a line of its own, highlighted while they have not answered. An all-day event has a pale pill that says so.
+- The Calendar tab opens with its name, how many events the month on screen holds, and one round green button to add an event. Under it, the month and the arrows to move share one white bar, and the days sit directly on the page: each day of the month is a white round chip, the days that only complete a week are plain grey numbers, and a dot marks the days that have something. Today is outlined; the chosen day is filled in forest green. Moving to another month chooses its first day, so the list below always belongs to a day that is on screen, and a "Today" control appears in the bar whenever the view has left today.
+- Under the month, the chosen day ("Today" when it is today) and how many events it has. Each event is a white card with a colored left edge: green when someone looks after it, amber when it waits for someone. On the left a round initial of the person in charge, in the middle what it is, who is responsible and where, and on the right the start time in a green pill with the end time under it. An event with nobody responsible shows a warning mark in place of the initial, says so in words and offers "I'll take it"; one with several shows a group mark and their names. A person the event includes also sees, on a line of its own, that they are in charge or what they answered, highlighted while they have not answered. An all-day event has a pale pill that says so.
 - The round initial and the pill are never the only carrier of meaning: the names and the times are always written out, and the card reads as one sentence to a screen reader.
 - All-day events come first, then the rest by start time. An event that crosses midnight appears on each of its days, reading "From 22:00" and "Until 02:00".
 - The event screen shows the event, the person's own answer as three buttons (going, maybe, not going), and every participant with their answer as an icon plus words, never color alone. Editing and deleting are offered to the roles that may do them; deleting asks first.
 - The event form is shared by creating and editing, and reads top to bottom as the event itself: what, when, who, details.
-  - The name is written large and without a box, on a rule that turns green while it is being written. It wraps instead of scrolling sideways. A new event starts with the cursor there.
+  - The name has a field of its own at the top, white and rounded, with an outline that turns green while it is being written. It wraps instead of scrolling sideways. A new event starts with the cursor there.
   - When: one card. "All day" on top; under it the start and the end joined by a line, with how long the event lasts written between them ("1 h", "3 days"). The length is there to be checked at a glance: a slip between morning and afternoon shows up as "13 h". Day and time are round values that open their pickers. An end before the start turns the end values red and the length into the reason.
-  - Who: the family's people as round initials. Tapping a person includes them (the initial fills in and gains a check); a "Responsible" pill beside each puts them in charge, and includes them if they were not. "Include everyone" does it in one tap.
+  - Who: the family's people as round initials. Tapping a person includes them (the initial fills in and gains a check); a "Responsible" pill beside each, outlined in green with a check when on, puts them in charge, and includes them if they were not. "Include everyone" does it in one tap.
   - Place and notes share one quiet card. Their names stay visible above the text; they are never placeholders.
   - The button that creates or saves stays at the bottom edge while the form scrolls. If the name is missing, pressing it takes the cursor back to the name.
   - A new event starts at the next full hour, lasts an hour, and includes its creator as responsible; all of it can be changed. Moving the start moves the end with it.
-- Days are chosen on the same month card as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen with two taps, an hour and the minutes in steps of five, with every option visible. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
+- Days are chosen on the same month view as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen with two taps, an hour and the minutes in steps of five, with every option visible. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
 - Editing an event that people have answered warns, before saving, that moving its day or time asks everyone again.
 - Week starts on the day the person's region uses. Dates and times are written by the platform in the app's language; an all-day event is the same date for everyone, whatever their timezone.
 - Not built yet: recurring events, filters, colors or categories, and any notification about events.

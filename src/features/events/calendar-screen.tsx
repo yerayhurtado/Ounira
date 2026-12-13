@@ -12,9 +12,13 @@ import { FamilyTopBar } from '@/features/families/family-top-bar';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
 import { getFirstWeekday } from '@/lib/i18n/device';
-import { colors, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, gradients, radii, shadows, spacing } from '@/theme';
 
 import {
+  addDays,
+  addMonths,
+  compareDays,
+  eventSpan,
   dayKey,
   groupEventsByDay,
   isSameDay,
@@ -89,6 +93,14 @@ export function CalendarScreen() {
     }
   }
 
+  // How much the month on screen holds, counting an event of several days once.
+  const monthStart = { ...month, day: 1 };
+  const monthEnd = addDays({ ...addMonths(month, 1), day: 1 }, -1);
+  const monthCount = (events.data ?? []).filter((event) => {
+    const span = eventSpan(event);
+    return compareDays(span.first, monthEnd) <= 0 && compareDays(span.last, monthStart) >= 0;
+  }).length;
+
   const selectedText = formatDayLong(selected, i18n.language);
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(selected) } });
 
@@ -96,9 +108,18 @@ export function CalendarScreen() {
     <Screen scroll>
       <FamilyTopBar />
       <View style={styles.titleRow}>
-        <AppText variant="display" accessibilityRole="header" style={styles.title}>
-          {t('tabs.calendar')}
-        </AppText>
+        <View style={styles.title}>
+          <AppText variant="display" accessibilityRole="header">
+            {t('tabs.calendar')}
+          </AppText>
+          {events.data !== undefined ? (
+            <AppText color="textSecondary">
+              {monthCount > 0
+                ? t('calendar.monthCount', { count: monthCount })
+                : t('calendar.monthEmpty')}
+            </AppText>
+          ) : null}
+        </View>
         {mayEdit ? (
           <Pressable
             accessibilityRole="button"
@@ -106,7 +127,7 @@ export function CalendarScreen() {
             onPress={addEvent}
             style={({ pressed }) => [styles.add, pressed && styles.addPressed]}
           >
-            <Ionicons name="add" size={24} color={colors.brand} />
+            <Ionicons name="add" size={28} color={colors.textOnBrand} />
           </Pressable>
         ) : null}
       </View>
@@ -136,6 +157,7 @@ export function CalendarScreen() {
 
       <View style={styles.agenda}>
         <View style={styles.agendaHeader}>
+          <Ionicons name="calendar-outline" size={22} color={colors.brand} />
           <View style={styles.agendaTitle}>
             <AppText variant="heading" accessibilityRole="header">
               {isSameDay(selected, today) ? t('calendar.today') : selectedText}
@@ -147,7 +169,7 @@ export function CalendarScreen() {
             ) : null}
           </View>
           {dayEvents.length > 0 ? (
-            <AppText variant="label" color="textSecondary">
+            <AppText variant="label" color="brand">
               {t('calendar.eventCount', { count: dayEvents.length })}
             </AppText>
           ) : null}
@@ -194,23 +216,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.xl,
   },
   title: {
     flex: 1,
+    gap: spacing.xxs,
   },
   add: {
-    width: minTouchTarget,
-    height: minTouchTarget,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.brand,
+    backgroundImage: gradients.brand,
+    boxShadow: shadows.raised,
   },
   addPressed: {
-    backgroundColor: colors.surfaceBrandSubtle,
+    backgroundImage: undefined,
+    backgroundColor: colors.brandPressed,
   },
   agenda: {
     marginTop: spacing.xl,
@@ -226,13 +250,14 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   list: {
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   empty: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceMuted,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
 });

@@ -5,6 +5,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { colors, maxContentWidth, spacing } from '@/theme';
 
+import { Backdrop } from './backdrop';
+
 export type ScreenProps = {
   children: ReactNode;
   /** Use for content that can exceed the viewport, including at large text sizes. */
@@ -30,6 +32,7 @@ export function Screen({ children, scroll = false, hasHeader = false, footer }: 
 
   return (
     <SafeAreaView style={styles.safeArea} edges={underTabBar ? withoutBottom(edges) : edges}>
+      <Backdrop belowHeader={hasHeader} />
       {scroll ? (
         <ScrollView
           automaticallyAdjustKeyboardInsets

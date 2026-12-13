@@ -207,8 +207,11 @@
     "viewFamily": "View family",
     "hero": {
       "open": "Open the event",
-      "next": "Coming next",
-      "nothing": "Nothing on the calendar"
+      "next": "Next event",
+      "nothing": "Nothing on the calendar",
+      "now": "Now",
+      "inMinutes": "In {{count}} min",
+      "inHours": "In {{count}} h"
     },
     "stats": {
       "toAnswer": "To answer",
@@ -224,11 +227,9 @@
       "seeCalendar": "See calendar"
     },
     "tomorrow": "Tomorrow",
-    "when": {
-      "timed": "{{day}}, {{time}}",
-      "allDay": "{{day}}, all day"
-    },
-    "invite": "Invite"
+    "invite": "Invite",
+    "cardLabel": "{{title}}. {{day}}, {{time}}",
+    "dayAndTime": "{{day}} · {{time}}"
   },
   "account": {
     "title": "Your account",
@@ -266,7 +267,10 @@
     "empty": "Nothing on this day.",
     "addEvent": "Add event",
     "eventCount_one": "{{count}} event",
-    "eventCount_other": "{{count}} events"
+    "eventCount_other": "{{count}} events",
+    "monthCount_one": "{{count}} event this month",
+    "monthCount_other": "{{count}} events this month",
+    "monthEmpty": "No events this month"
   },
   "events": {
     "title": "Event",
@@ -367,6 +371,7 @@
       "done": "You're in charge",
       "title": "Nobody is in charge yet",
       "body": "If you take it, you're marked as responsible and as going."
-    }
+    },
+    "youAreInCharge": "You're in charge"
   }
 }

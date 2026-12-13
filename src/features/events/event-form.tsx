@@ -16,7 +16,7 @@ import { AppText, Button, InlineMessage } from '@/components/ui';
 import type { FamilyMember } from '@/features/families/types';
 import { toAppErrorCode } from '@/lib/errors';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
-import { colors, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, fontFamily, gradients, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import { localDay, toLocalDate, type CalendarDay } from './calendar-dates';
 import { DayPickerSheet } from './day-picker-sheet';
@@ -46,6 +46,8 @@ export type EventFormProps = {
   /** The signed-in person, listed first and marked as "you". */
   userId: string;
   submitLabel: string;
+  /** A small picture of what the button does. */
+  submitIcon?: IconName;
   pending: boolean;
   /** The failure of the last attempt, if any. */
   error: unknown;
@@ -70,6 +72,7 @@ export function EventForm({
   members,
   userId,
   submitLabel,
+  submitIcon,
   pending,
   error,
   warnWhenPeriodChanges = false,
@@ -125,7 +128,7 @@ export function EventForm({
           {error !== null && error !== undefined ? (
             <InlineMessage tone="error">{t(`errors.${toAppErrorCode(error)}`)}</InlineMessage>
           ) : null}
-          <Button label={submitLabel} loading={pending} onPress={handleSubmit} />
+          <Button label={submitLabel} icon={submitIcon} loading={pending} onPress={handleSubmit} />
         </>
       }
     >
@@ -143,6 +146,7 @@ export function EventForm({
         <View style={styles.block}>
           <View style={styles.card}>
             <View style={styles.switchRow}>
+              <Ionicons name="calendar-outline" size={22} color={colors.brand} />
               <AppText variant="bodyStrong" style={styles.switchLabel}>
                 {t('events.form.allDay')}
               </AppText>
@@ -208,9 +212,12 @@ export function EventForm({
         <View style={styles.block}>
           <View style={styles.blockHeader}>
             <View style={styles.blockTitle}>
-              <AppText variant="heading" accessibilityRole="header">
-                {t('events.form.people')}
-              </AppText>
+              <View style={styles.blockName}>
+                <Ionicons name="people" size={22} color={colors.brand} />
+                <AppText variant="heading" accessibilityRole="header">
+                  {t('events.form.people')}
+                </AppText>
+              </View>
               <AppText variant="caption" color="textSecondary">
                 {t('events.form.peopleHelper')}
               </AppText>
@@ -290,11 +297,11 @@ export function EventForm({
                         ]}
                       >
                         {responsible ? (
-                          <Ionicons name="checkmark" size={14} color={colors.textOnBrand} />
+                          <Ionicons name="checkmark" size={16} color={colors.brand} />
                         ) : null}
                         <AppText
                           variant="caption"
-                          color={responsible ? 'textOnBrand' : 'text'}
+                          color={responsible ? 'brand' : 'textSecondary'}
                           style={styles.responsibleText}
                         >
                           {t('events.form.responsible')}
@@ -365,13 +372,11 @@ function durationText(duration: FormDuration, t: ReturnType<typeof useTranslatio
     : t('events.form.duration.hoursMinutes', duration);
 }
 
-const titleLine = 32;
-
 // The web build would draw the browser's focus ring. The label and the rule show focus instead.
 const noBrowserRing = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
 
 /**
- * The event's name, written large and without a box: it is what the event will be
+ * The event's name, in a field of its own at the top: it is what the event will be
  * called everywhere else. It wraps instead of scrolling sideways.
  */
 function TitleField({
@@ -401,32 +406,38 @@ function TitleField({
       >
         {label}
       </AppText>
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        accessibilityHint={error}
-        value={value}
-        // A name is one line of meaning, however many lines it takes on screen.
-        onChangeText={(text) => onChangeText(text.replace(/\s*\n\s*/g, ' '))}
-        placeholder={placeholder}
-        placeholderTextColor={colors.borderStrong}
-        autoCapitalize="sentences"
-        autoFocus={autoFocus}
-        // The web build cannot grow a text area with its content, so there it stays on one line.
-        multiline={Platform.OS !== 'web'}
-        submitBehavior="blurAndSubmit"
-        returnKeyType="done"
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        style={[styles.titleInput, noBrowserRing]}
-      />
       <View
         style={[
-          styles.titleRule,
-          focused && styles.titleRuleFocused,
-          error !== undefined && styles.titleRuleError,
+          styles.titleBox,
+          focused && styles.titleBoxFocused,
+          error !== undefined && styles.titleBoxError,
         ]}
-      />
+      >
+        <Ionicons
+          name="create-outline"
+          size={20}
+          color={error !== undefined ? colors.error : colors.brand}
+        />
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={error}
+          value={value}
+          // A name is one line of meaning, however many lines it takes on screen.
+          onChangeText={(text) => onChangeText(text.replace(/\s*\n\s*/g, ' '))}
+          placeholder={placeholder}
+          placeholderTextColor={colors.textSecondary}
+          autoCapitalize="sentences"
+          autoFocus={autoFocus}
+          // The web build cannot grow a text area with its content, so there it stays on one line.
+          multiline={Platform.OS !== 'web'}
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={[styles.titleInput, noBrowserRing]}
+        />
+      </View>
       {error !== undefined ? (
         <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
           {error}
@@ -543,12 +554,7 @@ function DetailField({
 
   return (
     <View style={styles.detail}>
-      <Ionicons
-        name={icon}
-        size={20}
-        color={focused ? colors.brand : colors.textSecondary}
-        style={styles.detailIcon}
-      />
+      <Ionicons name={icon} size={20} color={colors.brand} style={styles.detailIcon} />
       <View style={styles.detailBody}>
         <AppText
           variant="caption"
@@ -602,6 +608,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xxs,
   },
+  blockName: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   includeAll: {
     paddingVertical: spacing.xxs,
     paddingHorizontal: spacing.xs,
@@ -612,35 +623,40 @@ const styles = StyleSheet.create({
   },
 
   titleField: {
-    gap: spacing.xs,
+    gap: spacing.sm,
+  },
+  titleBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 58,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 29,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  titleBoxFocused: {
+    borderColor: colors.brand,
+  },
+  titleBoxError: {
+    borderColor: colors.error,
   },
   titleInput: {
+    flex: 1,
     padding: 0,
-    minHeight: titleLine,
-    fontFamily: fontFamily.semibold,
-    fontSize: 24,
-    lineHeight: titleLine,
+    paddingVertical: spacing.lg,
+    fontFamily: fontFamily.medium,
+    fontSize: 17,
+    lineHeight: 24,
     color: colors.text,
-    textAlignVertical: 'top',
-  },
-  titleRule: {
-    height: 2,
-    marginTop: spacing.xs,
-    borderRadius: radii.full,
-    backgroundColor: colors.border,
-  },
-  titleRuleFocused: {
-    backgroundColor: colors.brand,
-  },
-  titleRuleError: {
-    backgroundColor: colors.error,
   },
 
   card: {
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderRadius: 24,
     backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -723,13 +739,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surfaceBrandSubtle,
   },
   valueInvalid: {
     backgroundColor: colors.errorSurface,
   },
   valuePressed: {
-    backgroundColor: colors.surfaceBrandSubtle,
+    backgroundColor: colors.border,
   },
 
   person: {
@@ -756,6 +772,7 @@ const styles = StyleSheet.create({
   },
   avatarOn: {
     backgroundColor: colors.brand,
+    backgroundImage: gradients.brand,
   },
   badge: {
     position: 'absolute',
@@ -782,15 +799,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    height: 34,
+    height: 38,
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.borderStrong,
   },
   responsibleOn: {
     borderColor: colors.brand,
-    backgroundColor: colors.brand,
+    backgroundColor: colors.surfaceBrandSubtle,
   },
   responsibleText: {
     fontFamily: fontFamily.medium,

@@ -8,6 +8,7 @@ export const stackHeaderOptions: NativeStackNavigationOptions = {
   headerTintColor: colors.brand,
   headerTitleStyle: { fontFamily: fontFamily.semibold, color: colors.text },
   headerShadowVisible: false,
+  headerTitleAlign: 'center',
   headerBackButtonDisplayMode: 'minimal',
   contentStyle: { backgroundColor: colors.background },
 };

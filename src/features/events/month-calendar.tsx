@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 import { addMonths, type CalendarMonth } from './calendar-dates';
 import { formatMonthTitle } from './event-format';
@@ -15,7 +15,7 @@ export type MonthCalendarProps = Omit<MonthGridProps, 'language'> & {
 };
 
 /**
- * A month in its own card: which month it is, the controls to move, and the days as
+ * A month: which one it is and the controls to move, in one bar, and under it the days as
  * round chips. The calendar tab and the day picker of the event form both use it, so
  * a date looks and is chosen the same way everywhere.
  */
@@ -40,12 +40,6 @@ export function MonthCalendar({ month, onMonthChange, onToday, ...grid }: MonthC
 
 const styles = StyleSheet.create({
   card: {
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceMuted,
+    gap: spacing.md,
   },
 });

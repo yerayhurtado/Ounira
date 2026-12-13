@@ -1,18 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import {
-  AppText,
-  Button,
-  ErrorState,
-  InlineMessage,
-  LoadingState,
-  useFeedback,
-} from '@/components/ui';
+import { AppText, ErrorState, InlineMessage, LoadingState, useFeedback } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   addDays,
@@ -22,13 +15,8 @@ import {
   dayKey,
   type CalendarDay,
 } from '@/features/events/calendar-dates';
-import {
-  agendaTime,
-  formatDayCompact,
-  formatDayLong,
-  formatTime,
-} from '@/features/events/event-format';
-import { EventRow, agendaTimeText, responsibleNames } from '@/features/events/event-row';
+import { agendaTime, formatDayLong } from '@/features/events/event-format';
+import { agendaTimeText } from '@/features/events/event-row';
 import { canEditEvents } from '@/features/events/permissions';
 import { TakeChargeButton } from '@/features/events/take-charge-button';
 import { attendanceAnswers, type FamilyEvent } from '@/features/events/types';
@@ -45,9 +33,22 @@ import type { FamilyMember } from '@/features/families/types';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { useProfile } from '@/features/profile/use-profile';
 import { toAppErrorCode } from '@/lib/errors';
-import { colors, minTouchTarget, radii, spacing, type ColorToken } from '@/theme';
+import { useEntrance } from '@/lib/motion/entrance';
+import {
+  colors,
+  gradients,
+  minTouchTarget,
+  radii,
+  shadows,
+  spacing,
+  type ColorToken,
+  type GradientToken,
+} from '@/theme';
 
+import { AgendaCard } from './agenda-card';
 import { buildDashboard, upcomingDays } from './dashboard';
+import { DateTile, dateTileWidth } from './date-tile';
+import { TodayCard } from './today-card';
 
 /**
  * Home is the family's day at a glance: what is on today, what waits for this person,
@@ -81,19 +82,6 @@ export function HomeScreen() {
     router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } });
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(today) } });
 
-  /** "Today", "Tomorrow" or the date, then the time: where an event sits in the coming days. */
-  function whenText(event: FamilyEvent): string {
-    const { first } = eventSpan(event);
-    const day = isSameDay(first, today)
-      ? t('calendar.today')
-      : isSameDay(first, addDays(today, 1))
-        ? t('home.tomorrow')
-        : formatDayCompact(first, i18n.language, today.year);
-    return event.allDay
-      ? t('home.when.allDay', { day })
-      : t('home.when.timed', { day, time: formatTime(new Date(event.startsAt), i18n.language) });
-  }
-
   return (
     <Screen scroll>
       <FamilyTopBar />
@@ -120,10 +108,9 @@ export function HomeScreen() {
             board={board}
             later={later.data ?? null}
             today={today}
+            now={now}
             names={names}
-            userId={userId}
             mayEdit={mayEdit}
-            whenText={whenText}
             onOpen={openEvent}
             onAdd={addEvent}
             onSeeCalendar={() => router.navigate('/calendar')}
@@ -146,10 +133,9 @@ function Board({
   board,
   later,
   today,
+  now,
   names,
-  userId,
   mayEdit,
-  whenText,
   onOpen,
   onAdd,
   onSeeCalendar,
@@ -158,238 +144,145 @@ function Board({
   /** The next event when it is beyond the coming days. */
   later: FamilyEvent | null;
   today: CalendarDay;
+  now: Date;
   names: ReadonlyMap<string, string>;
-  userId: string;
   mayEdit: boolean;
-  whenText: (event: FamilyEvent) => string;
   onOpen: (event: FamilyEvent) => void;
   onAdd: () => void;
   onSeeCalendar: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  // One arrival for the whole page: the day first, then what waits, then the rest.
+  const entrance = useEntrance(3, true);
+  const tomorrow = addDays(today, 1);
+  const dayText = (day: CalendarDay) =>
+    isSameDay(day, today)
+      ? t('calendar.today')
+      : isSameDay(day, tomorrow)
+        ? t('home.tomorrow')
+        : formatDayLong(day, i18n.language);
 
   return (
     <>
-      <TodayCard
-        board={board}
-        later={board.upcoming[0]?.events[0] ?? later}
-        today={today}
-        names={names}
-        whenText={whenText}
-        onOpen={onOpen}
-        onAdd={mayEdit ? onAdd : undefined}
-      />
+      <Animated.View style={entrance.rise(0, 16)}>
+        <TodayCard
+          event={board.next ?? board.upcoming[0]?.events[0] ?? later}
+          isToday={board.next !== null}
+          today={today}
+          now={now}
+          names={names}
+          mayTakeCharge={mayEdit}
+          onOpen={onOpen}
+          onAdd={mayEdit ? onAdd : undefined}
+        />
+      </Animated.View>
 
-      <View style={styles.stats}>
+      <Animated.View style={[styles.stats, entrance.rise(1, 16)]}>
         <Stat
           label={t('home.stats.toAnswer')}
           count={board.toAnswer.length}
-          tone={{ surface: 'surfaceBrandSubtle', text: 'brand' }}
+          icon="chatbubble-ellipses-outline"
+          tone={{ gradient: 'sage', text: 'brand' }}
         />
         <Stat
           label={t('home.stats.unassigned')}
           count={board.unassigned.length}
-          tone={{ surface: 'warningSurface', text: 'warning' }}
+          icon="hand-left-outline"
+          tone={{ gradient: 'warm', text: 'warning' }}
         />
-      </View>
+      </Animated.View>
 
-      {board.toAnswer.length > 0 ? (
-        <Section title={t('home.toAnswerTitle')}>
-          {board.toAnswer.map((event) => (
-            <AnswerCard
-              key={event.id}
-              event={event}
-              when={whenText(event)}
-              onOpen={() => onOpen(event)}
-            />
-          ))}
-        </Section>
-      ) : null}
+      <Animated.View style={[styles.sections, entrance.rise(2, 16)]}>
+        {board.toAnswer.length > 0 ? (
+          <Section title={t('home.toAnswerTitle')}>
+            {board.toAnswer.map((event) => (
+              <AnswerCard
+                key={event.id}
+                event={event}
+                today={today}
+                dayText={dayText(eventSpan(event).first)}
+                onOpen={() => onOpen(event)}
+              />
+            ))}
+          </Section>
+        ) : null}
 
-      {board.unassigned.length > 0 ? (
-        <Section title={t('home.unassignedTitle')}>
-          {board.unassigned.map((event) => (
-            <View key={event.id} style={[styles.card, styles.attentionCard]}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => onOpen(event)}
-                style={({ pressed }) => [styles.attention, pressed && styles.pressed]}
-              >
-                <View style={styles.attentionMark}>
-                  <Ionicons name="alert" size={18} color={colors.warning} />
-                </View>
-                <View style={styles.attentionText}>
-                  <AppText variant="bodyStrong" numberOfLines={2}>
-                    {event.title}
-                  </AppText>
-                  <AppText variant="caption" color="textSecondary">
-                    {whenText(event)}
-                  </AppText>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-              </Pressable>
-              {mayEdit ? (
-                <View style={styles.attentionAction}>
-                  <TakeChargeButton event={event} />
-                </View>
-              ) : null}
-            </View>
-          ))}
-        </Section>
-      ) : null}
-
-      {board.alsoToday.length > 0 ? (
-        <Section title={t('home.alsoToday')}>
-          {board.alsoToday.map((event) => (
-            <EventRow
-              key={event.id}
-              event={event}
-              day={today}
-              names={names}
-              userId={userId}
-              onPress={() => onOpen(event)}
-            />
-          ))}
-        </Section>
-      ) : null}
-
-      <Section
-        title={t('home.upcoming.title')}
-        action={{ label: t('home.upcoming.seeCalendar'), onPress: onSeeCalendar }}
-      >
-        {board.upcoming.length === 0 ? (
-          <View style={styles.quiet}>
-            <AppText color="textSecondary" style={styles.quietText}>
-              {t('home.upcoming.empty', { count: upcomingDays })}
-            </AppText>
-          </View>
-        ) : (
-          board.upcoming.map(({ day, events }) => (
-            <View key={dayKey(day)} style={styles.day}>
-              <AppText variant="label" color="textSecondary">
-                {isSameDay(day, addDays(today, 1))
-                  ? t('home.tomorrow')
-                  : formatDayLong(day, i18n.language)}
-              </AppText>
-              {events.map((event) => (
-                <EventRow
-                  key={event.id}
+        {board.unassigned.length > 0 ? (
+          <Section title={t('home.unassignedTitle')}>
+            {board.unassigned.map((event) => (
+              <View key={event.id} style={styles.answerCard}>
+                <EventHeader
                   event={event}
-                  day={day}
-                  names={names}
-                  userId={userId}
-                  onPress={() => onOpen(event)}
+                  today={today}
+                  dayText={dayText(eventSpan(event).first)}
+                  onOpen={() => onOpen(event)}
                 />
-              ))}
+                {mayEdit ? (
+                  <View style={styles.underText}>
+                    <TakeChargeButton event={event} />
+                  </View>
+                ) : null}
+              </View>
+            ))}
+          </Section>
+        ) : null}
+
+        {board.alsoToday.length > 0 ? (
+          <Section title={t('home.alsoToday')}>
+            <AgendaCard
+              day={today}
+              today={today}
+              showDate={false}
+              events={board.alsoToday}
+              names={names}
+              onOpen={onOpen}
+            />
+          </Section>
+        ) : null}
+
+        <Section
+          title={t('home.upcoming.title')}
+          action={{ label: t('home.upcoming.seeCalendar'), onPress: onSeeCalendar }}
+        >
+          {board.upcoming.length === 0 ? (
+            <View style={styles.quiet}>
+              <AppText color="textSecondary" style={styles.quietText}>
+                {t('home.upcoming.empty', { count: upcomingDays })}
+              </AppText>
             </View>
-          ))
-        )}
-      </Section>
+          ) : (
+            board.upcoming.map(({ day, events }) => (
+              <AgendaCard
+                key={dayKey(day)}
+                day={day}
+                today={today}
+                dayText={dayText(day)}
+                events={events}
+                names={names}
+                onOpen={onOpen}
+              />
+            ))
+          )}
+        </Section>
+      </Animated.View>
     </>
   );
 }
 
 /**
- * The one loud thing on the page: what is happening or comes next. Today's when there
- * is something left today, otherwise the next event whenever it is, so the card never
- * says "nothing" while the calendar has something coming.
+ * A count that matters at a glance. Toned while something waits; at zero it steps
+ * back and shows a check, so "nothing to do" reads as good news and not as a gap.
  */
-function TodayCard({
-  board,
-  later,
-  today,
-  names,
-  whenText,
-  onOpen,
-  onAdd,
-}: {
-  board: ReturnType<typeof buildDashboard>;
-  /** The next event after today, shown when today has nothing left. */
-  later: FamilyEvent | null;
-  today: CalendarDay;
-  names: ReadonlyMap<string, string>;
-  whenText: (event: FamilyEvent) => string;
-  onOpen: (event: FamilyEvent) => void;
-  onAdd?: () => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const isToday = board.next !== null;
-  const shown = board.next ?? later;
-
-  const header = (
-    <View style={styles.todayHeader}>
-      <AppText variant="label" color="textOnBrandSecondary" style={styles.todayLabel}>
-        {t(isToday || shown === null ? 'calendar.today' : 'home.hero.next')}
-      </AppText>
-      {isToday ? (
-        <View style={styles.todayCount}>
-          <AppText variant="caption" color="textOnBrand">
-            {t('calendar.eventCount', { count: board.today.length })}
-          </AppText>
-        </View>
-      ) : null}
-    </View>
-  );
-
-  if (shown === null) {
-    return (
-      <View style={styles.today}>
-        {header}
-        <AppText variant="title" color="textOnBrand">
-          {t('home.hero.nothing')}
-        </AppText>
-        {onAdd !== undefined ? (
-          <View style={styles.todayAction}>
-            <Button label={t('calendar.addEvent')} variant="inverse" onPress={onAdd} />
-          </View>
-        ) : null}
-      </View>
-    );
-  }
-
-  const responsible = responsibleNames(shown, names);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityHint={t('home.hero.open')}
-      onPress={() => onOpen(shown)}
-      style={({ pressed }) => [styles.today, pressed && styles.todayPressed]}
-    >
-      {header}
-      <AppText variant="title" color="textOnBrand" numberOfLines={3}>
-        {shown.title}
-      </AppText>
-      <View style={styles.todayFacts}>
-        <View style={styles.todayFactsText}>
-          <AppText variant="bodyStrong" color="textOnBrand">
-            {isToday ? agendaTimeText(agendaTime(shown, today, i18n.language), t) : whenText(shown)}
-          </AppText>
-          <AppText variant="caption" color="textOnBrandSecondary" numberOfLines={2}>
-            {responsible.length > 0
-              ? t('events.responsible', {
-                  count: responsible.length,
-                  names: responsible.join(', '),
-                })
-              : t('events.noResponsible')}
-          </AppText>
-        </View>
-        <View style={styles.todayArrow}>
-          <Ionicons name="arrow-forward" size={18} color={colors.brand} />
-        </View>
-      </View>
-    </Pressable>
-  );
-}
-
-/** A count that matters at a glance. Quiet at zero, toned when something waits. */
 function Stat({
   label,
   count,
+  icon,
   tone,
 }: {
   label: string;
   count: number;
-  tone: { surface: ColorToken; text: ColorToken };
+  icon: ComponentProps<typeof Ionicons>['name'];
+  tone: { gradient: GradientToken; text: ColorToken };
 }) {
   const { t } = useTranslation();
   const active = count > 0;
@@ -397,18 +290,67 @@ function Stat({
     <View
       accessible
       accessibilityLabel={t('home.stats.label', { label, count })}
-      style={[
-        styles.stat,
-        active && { backgroundColor: colors[tone.surface], borderColor: 'transparent' },
-      ]}
+      style={[styles.stat, active && { backgroundImage: gradients[tone.gradient] }]}
     >
-      <AppText variant="display" color={active ? tone.text : 'textSecondary'}>
-        {count}
-      </AppText>
+      <View style={styles.statTop}>
+        <View style={[styles.statIcon, !active && styles.statIconQuiet]}>
+          <Ionicons
+            name={active ? icon : 'checkmark'}
+            size={18}
+            color={active ? colors[tone.text] : colors.textSecondary}
+          />
+        </View>
+        <AppText variant="display" color={active ? tone.text : 'textSecondary'}>
+          {count}
+        </AppText>
+      </View>
       <AppText variant="label" color={active ? 'text' : 'textSecondary'}>
         {label}
       </AppText>
     </View>
+  );
+}
+
+/**
+ * The top of a card about one event: its date as a tile, its name and its hours.
+ * Pressing it opens the event; whatever can be done about it sits underneath.
+ */
+function EventHeader({
+  event,
+  today,
+  dayText,
+  onOpen,
+}: {
+  event: FamilyEvent;
+  today: CalendarDay;
+  dayText: string;
+  onOpen: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { first } = eventSpan(event);
+  const time = agendaTimeText(agendaTime(event, first, i18n.language), t);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('home.cardLabel', { title: event.title, day: dayText, time })}
+      onPress={onOpen}
+      style={({ pressed }) => [styles.header, pressed && styles.headerPressed]}
+    >
+      <DateTile day={first} today={today} />
+      <View style={styles.headerText}>
+        <AppText variant="bodyStrong" numberOfLines={2}>
+          {event.title}
+        </AppText>
+        <View style={styles.headerFact}>
+          <Ionicons name="time-outline" size={14} color={colors.brand} />
+          <AppText variant="caption" color="textSecondary">
+            {time}
+          </AppText>
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -424,6 +366,7 @@ function Section({
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
+        <View style={styles.sectionMark} />
         <AppText variant="heading" accessibilityRole="header" style={styles.sectionTitle}>
           {title}
         </AppText>
@@ -437,6 +380,7 @@ function Section({
             <AppText variant="label" color="brand">
               {action.label}
             </AppText>
+            <Ionicons name="arrow-forward" size={16} color={colors.brand} />
           </Pressable>
         ) : null}
       </View>
@@ -448,11 +392,13 @@ function Section({
 /** An event waiting for this person's answer, which can be given right here. */
 function AnswerCard({
   event,
-  when,
+  today,
+  dayText,
   onOpen,
 }: {
   event: FamilyEvent;
-  when: string;
+  today: CalendarDay;
+  dayText: string;
   onOpen: () => void;
 }) {
   const { t } = useTranslation();
@@ -460,22 +406,8 @@ function AnswerCard({
   const feedback = useFeedback();
 
   return (
-    <View style={[styles.card, styles.answerCard]}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onOpen}
-        style={({ pressed }) => [styles.answerHeader, pressed && styles.pressed]}
-      >
-        <View style={styles.attentionText}>
-          <AppText variant="bodyStrong" numberOfLines={2}>
-            {event.title}
-          </AppText>
-          <AppText variant="caption" color="textSecondary">
-            {when}
-          </AppText>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-      </Pressable>
+    <View style={styles.answerCard}>
+      <EventHeader event={event} today={today} dayText={dayText} onOpen={onOpen} />
       <View style={styles.answers}>
         {attendanceAnswers.map((answer) => (
           <Pressable
@@ -490,10 +422,13 @@ function AnswerCard({
             style={({ pressed }) => [
               styles.answer,
               answer === 'going' && styles.answerMain,
-              pressed && (answer === 'going' ? styles.answerMainPressed : styles.pressed),
+              pressed && (answer === 'going' ? styles.answerMainPressed : styles.answerPressed),
               respond.isPending && styles.answerBusy,
             ]}
           >
+            {answer === 'going' ? (
+              <Ionicons name="checkmark" size={16} color={colors.textOnBrand} />
+            ) : null}
             <AppText variant="label" color={answer === 'going' ? 'textOnBrand' : 'text'}>
               {t(`events.answer.${answer}`)}
             </AppText>
@@ -523,7 +458,7 @@ function FamilyStrip({
   const faces = members.slice(0, shownFaces);
 
   return (
-    <View style={[styles.card, styles.family]}>
+    <View style={styles.family}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('home.viewFamily')}
@@ -570,58 +505,6 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.surfaceMuted,
   },
-  card: {
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-
-  today: {
-    gap: spacing.md,
-    padding: spacing.xl,
-    borderRadius: 28,
-    backgroundColor: colors.brand,
-  },
-  todayPressed: {
-    backgroundColor: colors.brandPressed,
-  },
-  todayHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  todayLabel: {
-    flex: 1,
-  },
-  todayCount: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.full,
-    backgroundColor: colors.brandPressed,
-  },
-  todayFacts: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-  },
-  todayFactsText: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  todayArrow: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    backgroundColor: colors.surface,
-  },
-  todayAction: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.xs,
-  },
 
   stats: {
     flexDirection: 'row',
@@ -629,12 +512,27 @@ const styles = StyleSheet.create({
   },
   stat: {
     flex: 1,
-    gap: spacing.xxs,
+    gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderRadius: 24,
     backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  statTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  statIcon: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+  },
+  statIconQuiet: {
+    backgroundColor: colors.surfaceMuted,
   },
 
   section: {
@@ -648,60 +546,58 @@ const styles = StyleSheet.create({
   sectionTitle: {
     flex: 1,
   },
-  sectionAction: {
-    borderRadius: radii.md,
+  sectionMark: {
+    width: 4,
+    height: 20,
+    borderRadius: radii.full,
+    backgroundColor: colors.brand,
   },
-  day: {
-    gap: spacing.sm,
+  sectionAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radii.md,
   },
   quiet: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
-    borderRadius: 20,
+    borderRadius: 24,
     backgroundColor: colors.surfaceMuted,
   },
   quietText: {
     textAlign: 'center',
   },
 
-  attention: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md,
+    borderRadius: radii.lg,
   },
-  attentionMark: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    backgroundColor: colors.warningSurface,
+  headerPressed: {
+    opacity: 0.6,
   },
-  attentionCard: {
-    overflow: 'hidden',
-  },
-  attentionAction: {
-    paddingBottom: spacing.md,
-    paddingRight: spacing.md,
-    // Lines up with the title above, past the round mark.
-    paddingLeft: spacing.md + 40 + spacing.md,
-  },
-  attentionText: {
+  headerText: {
     flex: 1,
     gap: spacing.xxs,
+  },
+  headerFact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  /** Starts where the text of the header starts, past the date tile. */
+  underText: {
+    paddingLeft: dateTileWidth + spacing.md,
   },
 
   answerCard: {
     gap: spacing.md,
-    padding: spacing.md,
-  },
-  answerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    borderRadius: radii.md,
+    padding: spacing.lg,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
   answers: {
     flexDirection: 'row',
@@ -709,12 +605,17 @@ const styles = StyleSheet.create({
   },
   answer: {
     flex: 1,
+    flexDirection: 'row',
+    gap: spacing.xs,
     minHeight: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     borderRadius: radii.full,
     backgroundColor: colors.surfaceMuted,
+  },
+  answerPressed: {
+    backgroundColor: colors.border,
   },
   answerMain: {
     backgroundColor: colors.brand,
@@ -730,7 +631,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 24,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
   },
   familyMain: {
     flex: 1,
