@@ -1,6 +1,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
-import { monthKey, monthQueryRange, type CalendarMonth } from './calendar-dates';
+import {
+  addDays,
+  dayKey,
+  monthKey,
+  monthQueryRange,
+  toLocalDate,
+  type CalendarDay,
+  type CalendarMonth,
+} from './calendar-dates';
 import {
   createEvent,
   deleteEvent,
@@ -25,6 +35,39 @@ export function useMonthEvents(familyId: string, month: CalendarMonth, weekStart
     },
     placeholderData: keepPreviousData,
   });
+}
+
+/**
+ * The events that touch a run of days starting on `first`. A day is added on each
+ * side because all-day events are stored on UTC days.
+ */
+export function useEventsWindow(familyId: string, first: CalendarDay, days: number) {
+  return useQuery({
+    queryKey: [...familyEventsKey(familyId), 'window', dayKey(first), days],
+    queryFn: () =>
+      listEvents(
+        familyId,
+        toLocalDate(addDays(first, -1), 0).toISOString(),
+        toLocalDate(addDays(first, days + 1), 0).toISOString(),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The calendar is shared and tab screens stay alive in the background, so returning
+ * to one asks again for anything that has gone stale. A load already under way is kept.
+ */
+export function useRefreshEventsOnFocus(familyId: string) {
+  const client = useQueryClient();
+  useFocusEffect(
+    useCallback(() => {
+      void client.refetchQueries(
+        { queryKey: familyEventsKey(familyId), stale: true, type: 'active' },
+        { cancelRefetch: false },
+      );
+    }, [client, familyId]),
+  );
 }
 
 export function useEvent(eventId: string) {

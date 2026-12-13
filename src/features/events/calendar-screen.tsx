@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +26,7 @@ import { formatDayLong } from './event-format';
 import { EventRow } from './event-row';
 import { MonthCalendar } from './month-calendar';
 import { canEditEvents } from './permissions';
-import { familyEventsKey, useMonthEvents } from './use-events';
+import { useMonthEvents, useRefreshEventsOnFocus } from './use-events';
 
 const monthOf = (day: CalendarDay): CalendarMonth => ({ year: day.year, month: day.month });
 
@@ -46,22 +45,16 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => monthOf(today));
 
-  const client = useQueryClient();
+  // The app can stay open past midnight: coming back to the tab picks up the new day.
   useFocusEffect(
     useCallback(() => {
-      // The app can stay open past midnight: coming back to the tab picks up the new day.
       setToday((current) => {
         const now = localDay(new Date());
         return isSameDay(now, current) ? current : now;
       });
-      // The calendar is shared and the tab stays alive in the background, so returning
-      // to it asks again for anything that has gone stale. A load already under way is kept.
-      void client.refetchQueries(
-        { queryKey: familyEventsKey(family.id), stale: true, type: 'active' },
-        { cancelRefetch: false },
-      );
-    }, [client, family.id]),
+    }, []),
   );
+  useRefreshEventsOnFocus(family.id);
 
   const events = useMonthEvents(family.id, month, weekStartsOn);
   const members = useFamilyMembers(family.id);

@@ -166,6 +166,14 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
 - Tasks currently opens a notice saying it is coming. It is a placeholder, not a feature.
 
+Home (`src/features/home`):
+- Home is the family's day at a glance, built only from real data of the shared calendar. Tasks will join it when they exist; nothing on it is a sample.
+- Top to bottom: the date and a greeting; one forest-green card for today, the only loud element on the page, showing what is happening or comes next with its time and who is responsible (or that today is empty, with the way to add something); two counts, "to answer" and "nobody responsible", quiet at zero and toned when something waits; then the lists behind those counts, the rest of today, and the next seven days grouped by day.
+- An event that waits for the person's answer can be answered right on the card, without opening it. The card leaves the list once answered.
+- An event with nobody in charge is listed for everyone, because seeing it is how someone picks it up.
+- An event of several days appears once in the coming days, on the day it starts.
+- The family closes the page as one line: its people as overlapping initials, how many they are, and inviting someone for the roles that can.
+
 Calendar and events (`src/features/events`):
 - The Calendar tab opens with its name and one round button to add an event. Under it, the month sits in its own soft card: each day of the month is a white round chip, the days that only complete a week are plain grey numbers, and a dot marks the days that have something. Today is outlined; the chosen day is filled in forest green. Moving to another month chooses its first day, so the list below always belongs to a day that is on screen, and a "Today" control appears in the card whenever the view has left today.
 - Under the month, the chosen day ("Today" when it is today) and how many events it has. Each event is a card: on the left a round initial of the person in charge, in the middle what it is, who is responsible and where, and on the right the start time in a green pill with the end time under it. An event with nobody responsible shows a warning mark in place of the initial and says so in words; one with several shows a group mark and their names. A person the event includes also sees their own answer on a line of its own, highlighted while they have not answered. An all-day event has a pale pill that says so.

@@ -204,7 +204,31 @@
     "openAccount": "Tu cuenta",
     "memberCount_one": "{{count}} persona",
     "memberCount_other": "{{count}} personas",
-    "viewFamily": "Ver familia"
+    "viewFamily": "Ver familia",
+    "hero": {
+      "empty": "Hoy no hay nada en el calendario",
+      "done": "Ya no queda nada para hoy",
+      "open": "Abrir el evento"
+    },
+    "stats": {
+      "toAnswer": "Por responder",
+      "unassigned": "Sin responsable",
+      "label": "{{label}}: {{count}}"
+    },
+    "alsoToday": "También hoy",
+    "toAnswerTitle": "Te falta responder",
+    "unassignedTitle": "Sin nadie a cargo",
+    "upcoming": {
+      "title": "Próximos días",
+      "empty": "No hay nada más en los próximos {{count}} días.",
+      "seeCalendar": "Ver calendario"
+    },
+    "tomorrow": "Mañana",
+    "when": {
+      "timed": "{{day}}, {{time}}",
+      "allDay": "{{day}}, todo el día"
+    },
+    "invite": "Invitar"
   },
   "account": {
     "title": "Tu cuenta",

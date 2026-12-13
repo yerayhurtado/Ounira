@@ -36,12 +36,9 @@ const statusIcon = {
 export function EventRow({ event, day, names, userId, onPress }: EventRowProps) {
   const { t, i18n } = useTranslation();
   const time = agendaTime(event, day, i18n.language);
-  const timeText = timeLabel(time, t);
+  const timeText = agendaTimeText(time, t);
 
-  const responsible = event.participants
-    .filter((participant) => participant.isResponsible)
-    .map((participant) => names.get(participant.userId))
-    .filter((name) => name !== undefined);
+  const responsible = responsibleNames(event, names);
   const responsibleText =
     responsible.length > 0
       ? t('events.responsible', { count: responsible.length, names: responsible.join(', ') })
@@ -113,6 +110,14 @@ export function EventRow({ event, day, names, userId, onPress }: EventRowProps) 
   );
 }
 
+/** The names of the people in charge who are still in the family. */
+export function responsibleNames(event: FamilyEvent, names: ReadonlyMap<string, string>): string[] {
+  return event.participants
+    .filter((participant) => participant.isResponsible)
+    .map((participant) => names.get(participant.userId))
+    .filter((name) => name !== undefined);
+}
+
 /** The person in charge as a round initial. The names are spelled out next to it. */
 function InCharge({ names }: { names: string[] }) {
   const first = names[0];
@@ -135,7 +140,11 @@ function InCharge({ names }: { names: string[] }) {
   );
 }
 
-function timeLabel(time: AgendaTime, t: ReturnType<typeof useTranslation>['t']): string {
+/** An event's time within one day, in words. */
+export function agendaTimeText(
+  time: AgendaTime,
+  t: ReturnType<typeof useTranslation>['t'],
+): string {
   switch (time.kind) {
     case 'allDay':
       return t('events.allDay');

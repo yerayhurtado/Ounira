@@ -204,7 +204,31 @@
     "openAccount": "El teu compte",
     "memberCount_one": "{{count}} persona",
     "memberCount_other": "{{count}} persones",
-    "viewFamily": "Veure la família"
+    "viewFamily": "Veure la família",
+    "hero": {
+      "empty": "Avui no hi ha res al calendari",
+      "done": "Ja no queda res per avui",
+      "open": "Obre l'esdeveniment"
+    },
+    "stats": {
+      "toAnswer": "Per respondre",
+      "unassigned": "Sense responsable",
+      "label": "{{label}}: {{count}}"
+    },
+    "alsoToday": "També avui",
+    "toAnswerTitle": "Et falta respondre",
+    "unassignedTitle": "Sense ningú a càrrec",
+    "upcoming": {
+      "title": "Propers dies",
+      "empty": "No hi ha res més en els propers {{count}} dies.",
+      "seeCalendar": "Mostra el calendari"
+    },
+    "tomorrow": "Demà",
+    "when": {
+      "timed": "{{day}}, {{time}}",
+      "allDay": "{{day}}, tot el dia"
+    },
+    "invite": "Convida"
   },
   "account": {
     "title": "El teu compte",

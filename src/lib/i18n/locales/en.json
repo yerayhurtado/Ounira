@@ -204,7 +204,31 @@
     "openAccount": "Your account",
     "memberCount_one": "{{count}} person",
     "memberCount_other": "{{count}} people",
-    "viewFamily": "View family"
+    "viewFamily": "View family",
+    "hero": {
+      "empty": "Nothing on the calendar today",
+      "done": "Nothing left for today",
+      "open": "Open the event"
+    },
+    "stats": {
+      "toAnswer": "To answer",
+      "unassigned": "Nobody responsible",
+      "label": "{{label}}: {{count}}"
+    },
+    "alsoToday": "Also today",
+    "toAnswerTitle": "Waiting for your answer",
+    "unassignedTitle": "With nobody in charge",
+    "upcoming": {
+      "title": "Coming days",
+      "empty": "Nothing else in the next {{count}} days.",
+      "seeCalendar": "See calendar"
+    },
+    "tomorrow": "Tomorrow",
+    "when": {
+      "timed": "{{day}}, {{time}}",
+      "allDay": "{{day}}, all day"
+    },
+    "invite": "Invite"
   },
   "account": {
     "title": "Your account",

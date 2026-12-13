@@ -392,8 +392,6 @@ function TitleField({
   autoFocus: boolean;
 }) {
   const [focused, setFocused] = useState(false);
-  // Only the web build needs to be told how tall the wrapped text is.
-  const [height, setHeight] = useState(titleLine);
 
   return (
     <View style={styles.titleField}>
@@ -414,17 +412,13 @@ function TitleField({
         placeholderTextColor={colors.borderStrong}
         autoCapitalize="sentences"
         autoFocus={autoFocus}
-        multiline
+        // The web build cannot grow a text area with its content, so there it stays on one line.
+        multiline={Platform.OS !== 'web'}
         submitBehavior="blurAndSubmit"
         returnKeyType="done"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        onContentSizeChange={(event) => setHeight(event.nativeEvent.contentSize.height)}
-        style={[
-          styles.titleInput,
-          noBrowserRing,
-          Platform.OS === 'web' && { height: Math.max(titleLine, height) },
-        ]}
+        style={[styles.titleInput, noBrowserRing]}
       />
       <View
         style={[
