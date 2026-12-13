@@ -1,14 +1,18 @@
 /**
  * Raw brand palette. Do not import this from components: use the semantic
  * `colors` tokens below so a value can change in one place.
+ *
+ * `forest` and `charcoal` are measured from the official logo files in
+ * `assets/brand/`. `forest` must stay equal to the background of the reverse logo,
+ * which has no transparency: any other green shows a visible square around it.
  */
 const palette = {
-  forest: '#145B35',
-  deepForest: '#104A2D',
+  forest: '#165A2B',
+  deepForest: '#124A23',
   sage: '#E5EEE7',
   offWhite: '#F8F8F4',
   white: '#FFFFFF',
-  charcoal: '#202622',
+  charcoal: '#1E2422',
   // Darkened from the suggested #68736B, which fell below 4.5:1 on the muted and sage surfaces.
   slate: '#5E6961',
   mist: '#E4E8E3',

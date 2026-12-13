@@ -31,17 +31,44 @@ Rules:
 
 Store source assets in a dedicated brand/assets directory and reference them through reusable components. Prefer vector/SVG assets for production where a faithful vector is available. Do not fabricate a vector by approximating the logo.
 
+### Official logo assets
+
+The original logo files are stored in `assets/brand/`.
+
+Available variants:
+- `logo-primary.jpg`: forest-green symbol on a white background.
+- `logo-reverse.jpg`: white symbol on a forest-green background.
+- `logo-monochrome.jpg`: charcoal symbol on a white background.
+
+These are the official brand assets.
+
+Always use the original supplied files. Never recreate the logo using CSS, text, icons, AI-generated approximations or alternative symbols.
+
+If an asset is missing, ask before generating or replacing it.
+
+What the supplied files are, as measured:
+- Format: 1024 × 1024 JPEG, RGB, no transparency. Each file therefore includes its background, and a variant can only be placed on the matching surface: `primary` and `monochrome` on white (`surface`), `reverse` on forest green (`brand`).
+- Content: the symbol only. There is no file that includes the name. Where the name is needed, the app sets "Ounira" in the interface typeface next to the unmodified symbol.
+- Geometry: identical in all three. The symbol occupies x 190–832 and y 134–890 of the canvas, which leaves at least 13% clear space on every side. Using the whole canvas, uncropped, is what preserves that clear space.
+- Colors: forest green `#165A2B` (reverse background; the primary symbol measures `#185B2C`, within JPEG tolerance), charcoal `#1E2422`, white `#FEFEFE`.
+
+In the app, use `LogoSymbol` and `LogoLockup` from `src/components/brand/logo.tsx`. Do not reference the image files from anywhere else.
+
+Still missing, and to be supplied rather than derived:
+- A transparent PNG or, preferably, an SVG of the symbol. Without transparency the primary and monochrome variants cannot sit on the off-white app background, and the logo cannot be tinted or scaled cleanly.
+- App icon and splash sources (PNG, 1024 × 1024) and an Android adaptive-icon foreground with its safe zone. The JPEGs are not used for these.
+
 ## 3. Color system
 
 Use semantic tokens rather than raw color values throughout the app.
 
 Suggested starting palette (validate against the actual supplied logo asset):
-- Forest green: `#145B35`
-- Deep forest: `#104A2D`
+- Forest green: `#165A2B` (measured from the official logo)
+- Deep forest: `#124A23`
 - Soft sage: `#E5EEE7`
 - Warm off-white: `#F8F8F4`
 - White: `#FFFFFF`
-- Charcoal: `#202622`
+- Charcoal: `#1E2422` (measured from the official logo)
 - Secondary text: `#5E6961` (darkened from the first suggestion, `#68736B`, which fell below 4.5:1 on the muted and sage surfaces)
 - Border: `#E4E8E3`
 - Muted surface: `#F0F3EF`

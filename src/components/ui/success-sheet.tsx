@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(32, 38, 34, 0.45)',
+    backgroundColor: 'rgba(30, 36, 34, 0.45)',
   },
   sheet: {
     width: '100%',

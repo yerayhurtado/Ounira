@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LogoLockup } from '@/components/brand/logo';
 import { AppText } from '@/components/ui';
 import { colors, maxContentWidth, radii, spacing } from '@/theme';
 
@@ -25,11 +26,7 @@ export function AuthFrame({
     <View style={styles.root}>
       <StatusBar style="light" />
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.brandBand}>
-        {/* The product name is a proper noun and is never translated. */}
-        {/* eslint-disable-next-line react/jsx-no-literals */}
-        <AppText variant="heading" color="textOnBrand" accessibilityRole="text">
-          Ounira
-        </AppText>
+        <LogoLockup variant="reverse" size={56} />
       </SafeAreaView>
       <View style={styles.panel}>
         <ScrollView
@@ -62,8 +59,8 @@ const styles = StyleSheet.create({
   },
   brandBand: {
     alignItems: 'center',
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
   panel: {
     flex: 1,

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LogoLockup } from '@/components/brand/logo';
 import { AppText, Button } from '@/components/ui';
 import { colors, maxContentWidth, radii, spacing } from '@/theme';
 
@@ -49,11 +50,7 @@ export function WelcomeScreen() {
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.topBar}>
-          {/* The product name is a proper noun and is never translated. */}
-          {/* eslint-disable-next-line react/jsx-no-literals */}
-          <AppText variant="heading" color="textOnBrand" accessibilityRole="text">
-            Ounira
-          </AppText>
+          <LogoLockup variant="reverse" size={48} />
           {isLast ? null : (
             <Button
               label={t('welcome.skip')}
@@ -145,7 +142,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 56,
-    paddingLeft: spacing.xl,
+    // The logo file carries its own clear space, so it sits closer to the edge than text would.
+    paddingLeft: spacing.md,
     paddingRight: spacing.sm,
   },
   pager: {
