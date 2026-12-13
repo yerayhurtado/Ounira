@@ -240,7 +240,9 @@
     "dayWithEvents_one": "{{date}}, {{count}} esdeveniment",
     "dayWithEvents_other": "{{date}}, {{count}} esdeveniments",
     "empty": "No hi ha res aquest dia.",
-    "addEvent": "Afegeix un esdeveniment"
+    "addEvent": "Afegeix un esdeveniment",
+    "eventCount_one": "{{count}} esdeveniment",
+    "eventCount_other": "{{count}} esdeveniments"
   },
   "events": {
     "title": "Esdeveniment",

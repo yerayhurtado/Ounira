@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, radii, spacing } from '@/theme';
+import { colors, fontFamily, radii, spacing } from '@/theme';
 
 import type { CalendarDay } from './calendar-dates';
 import { agendaTime, type AgendaTime } from './event-format';
@@ -11,7 +11,7 @@ import type { AttendanceStatus, FamilyEvent } from './types';
 
 export type EventRowProps = {
   event: FamilyEvent;
-  /** The day whose agenda this line belongs to. */
+  /** The day whose agenda this card belongs to. */
   day: CalendarDay;
   /** Display names of the family's members, by user id. */
   names: ReadonlyMap<string, string>;
@@ -19,6 +19,8 @@ export type EventRowProps = {
   userId: string;
   onPress: () => void;
 };
+
+const inChargeSize = 44;
 
 const statusIcon = {
   pending: 'help-circle-outline',
@@ -28,8 +30,8 @@ const statusIcon = {
 } as const satisfies Record<AttendanceStatus, string>;
 
 /**
- * One event in a day's agenda. When it is and who is responsible are both on the
- * line, so nobody has to open the event to learn whose job it is.
+ * One event in a day's agenda, as a card: who is in charge on the left, what it is in
+ * the middle, when on the right. Nobody has to open the event to learn whose job it is.
  */
 export function EventRow({ event, day, names, userId, onPress }: EventRowProps) {
   const { t, i18n } = useTranslation();
@@ -57,55 +59,79 @@ export function EventRow({ event, day, names, userId, onPress }: EventRowProps) 
       })}
       accessibilityHint={mine !== undefined ? t(`events.myStatus.${mine.status}`) : undefined}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.time}>
-        {time.kind === 'range' ? (
-          <>
-            <AppText variant="bodyStrong">{time.start}</AppText>
-            <AppText variant="caption" color="textSecondary">
-              {time.end}
-            </AppText>
-          </>
-        ) : (
-          <AppText variant="label">{timeText}</AppText>
-        )}
-      </View>
-      <View style={styles.bar} />
-      <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
-          {event.title}
-        </AppText>
-        <AppText
-          variant="caption"
-          color={responsible.length > 0 ? 'textSecondary' : 'warning'}
-          numberOfLines={2}
-        >
-          {responsibleText}
-        </AppText>
-        {event.locationLabel !== null ? (
-          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-            {event.locationLabel}
+      <View style={styles.main}>
+        <InCharge names={responsible} />
+        <View style={styles.text}>
+          <AppText variant="bodyStrong" numberOfLines={2}>
+            {event.title}
           </AppText>
-        ) : null}
-        {mine !== undefined ? (
-          <View style={[styles.mine, mine.status === 'pending' && styles.minePending]}>
-            <Ionicons
-              name={statusIcon[mine.status]}
-              size={14}
-              color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
-            />
+          <AppText
+            variant="caption"
+            color={responsible.length > 0 ? 'textSecondary' : 'warning'}
+            numberOfLines={2}
+          >
+            {responsibleText}
+          </AppText>
+          {event.locationLabel !== null ? (
+            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+              {event.locationLabel}
+            </AppText>
+          ) : null}
+        </View>
+        <View style={styles.when}>
+          <View style={[styles.pill, time.kind === 'allDay' && styles.pillAllDay]}>
             <AppText
-              variant="caption"
-              color={mine.status === 'pending' ? 'brand' : 'textSecondary'}
+              maxFontSizeMultiplier={1.3}
+              style={[styles.pillText, time.kind === 'allDay' && styles.pillTextAllDay]}
             >
-              {t(`events.myStatus.${mine.status}`)}
+              {time.kind === 'range' ? time.start : timeText}
             </AppText>
           </View>
-        ) : null}
+          {time.kind === 'range' ? (
+            <AppText variant="caption" color="textSecondary" style={styles.end}>
+              {time.end}
+            </AppText>
+          ) : null}
+        </View>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+      {/* On its own line, under the text, so it has room on a narrow phone. */}
+      {mine !== undefined ? (
+        <View style={[styles.mine, mine.status === 'pending' && styles.minePending]}>
+          <Ionicons
+            name={statusIcon[mine.status]}
+            size={14}
+            color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
+          />
+          <AppText variant="caption" color={mine.status === 'pending' ? 'brand' : 'textSecondary'}>
+            {t(`events.myStatus.${mine.status}`)}
+          </AppText>
+        </View>
+      ) : null}
     </Pressable>
+  );
+}
+
+/** The person in charge as a round initial. The names are spelled out next to it. */
+function InCharge({ names }: { names: string[] }) {
+  const first = names[0];
+  return (
+    <View
+      style={[styles.inCharge, first === undefined && styles.inChargeMissing]}
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
+    >
+      {first === undefined ? (
+        <Ionicons name="alert" size={20} color={colors.warning} />
+      ) : names.length > 1 ? (
+        <Ionicons name="people" size={20} color={colors.brand} />
+      ) : (
+        <AppText variant="heading" color="brand">
+          {first.trim().charAt(0).toLocaleUpperCase()}
+        </AppText>
+      )}
+    </View>
   );
 }
 
@@ -123,28 +149,32 @@ function timeLabel(time: AgendaTime, t: ReturnType<typeof useTranslation>['t']):
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+  card: {
+    gap: spacing.sm,
     padding: spacing.md,
-    borderRadius: radii.lg,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   pressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  main: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  inCharge: {
+    width: inChargeSize,
+    height: inChargeSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
     backgroundColor: colors.surfaceBrandSubtle,
   },
-  time: {
-    width: 68,
-    gap: spacing.xxs,
-  },
-  bar: {
-    alignSelf: 'stretch',
-    width: 3,
-    borderRadius: radii.full,
-    backgroundColor: colors.brand,
+  inChargeMissing: {
+    backgroundColor: colors.warningSurface,
   },
   text: {
     flex: 1,
@@ -155,12 +185,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: spacing.xs,
-    marginTop: spacing.xs,
+    // Lines up with the text above, past the round initial.
+    marginLeft: inChargeSize + spacing.md,
   },
   minePending: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     borderRadius: radii.full,
     backgroundColor: colors.surfaceBrandSubtle,
+  },
+  when: {
+    alignItems: 'center',
+    gap: spacing.xxs,
+    // Keeps a long wording such as "Until 2:00 PM" from squeezing the title away.
+    maxWidth: '38%',
+  },
+  pill: {
+    minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.full,
+    backgroundColor: colors.brand,
+  },
+  pillAllDay: {
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
+  pillText: {
+    fontFamily: fontFamily.semibold,
+    fontSize: 14,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: colors.textOnBrand,
+  },
+  pillTextAllDay: {
+    color: colors.brand,
+  },
+  end: {
+    textAlign: 'center',
   },
 });

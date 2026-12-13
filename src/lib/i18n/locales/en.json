@@ -240,7 +240,9 @@
     "dayWithEvents_one": "{{date}}, {{count}} event",
     "dayWithEvents_other": "{{date}}, {{count}} events",
     "empty": "Nothing on this day.",
-    "addEvent": "Add event"
+    "addEvent": "Add event",
+    "eventCount_one": "{{count}} event",
+    "eventCount_other": "{{count}} events"
   },
   "events": {
     "title": "Event",

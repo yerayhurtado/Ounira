@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, Button, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, ErrorState, LoadingState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
@@ -16,7 +16,6 @@ import { getFirstWeekday } from '@/lib/i18n/device';
 import { colors, minTouchTarget, radii, spacing } from '@/theme';
 
 import {
-  addMonths,
   dayKey,
   groupEventsByDay,
   isSameDay,
@@ -24,10 +23,9 @@ import {
   type CalendarDay,
   type CalendarMonth,
 } from './calendar-dates';
-import { formatDayLong, formatMonthTitle } from './event-format';
+import { formatDayLong } from './event-format';
 import { EventRow } from './event-row';
-import { MonthGrid } from './month-grid';
-import { MonthHeader } from './month-header';
+import { MonthCalendar } from './month-calendar';
 import { canEditEvents } from './permissions';
 import { familyEventsKey, useMonthEvents } from './use-events';
 
@@ -90,27 +88,40 @@ export function CalendarScreen() {
     }
   }
 
+  const selectedText = formatDayLong(selected, i18n.language);
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(selected) } });
 
   return (
     <Screen scroll>
       <FamilyTopBar />
-      <MonthHeader
-        title={formatMonthTitle(month, i18n.language)}
-        previousLabel={t('calendar.previousMonth')}
-        nextLabel={t('calendar.nextMonth')}
-        onPrevious={() => showMonth(addMonths(month, -1))}
-        onNext={() => showMonth(addMonths(month, 1))}
-        todayLabel={awayFromToday ? t('calendar.today') : undefined}
-        onToday={() => {
-          setMonth(monthOf(today));
-          setSelected(today);
-        }}
-      />
-      <MonthGrid
+      <View style={styles.titleRow}>
+        <AppText variant="display" accessibilityRole="header" style={styles.title}>
+          {t('tabs.calendar')}
+        </AppText>
+        {mayEdit ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('calendar.addEvent')}
+            onPress={addEvent}
+            style={({ pressed }) => [styles.add, pressed && styles.addPressed]}
+          >
+            <Ionicons name="add" size={24} color={colors.brand} />
+          </Pressable>
+        ) : null}
+      </View>
+
+      <MonthCalendar
         month={month}
+        onMonthChange={showMonth}
+        onToday={
+          awayFromToday
+            ? () => {
+                setMonth(monthOf(today));
+                setSelected(today);
+              }
+            : undefined
+        }
         weekStartsOn={weekStartsOn}
-        language={i18n.language}
         selected={selected}
         today={today}
         marked={new Set(byDay.keys())}
@@ -124,19 +135,20 @@ export function CalendarScreen() {
 
       <View style={styles.agenda}>
         <View style={styles.agendaHeader}>
-          <AppText variant="heading" style={styles.agendaTitle}>
-            {formatDayLong(selected, i18n.language)}
-          </AppText>
-          {/* An empty day offers the same action as a button below, in words. */}
-          {mayEdit && dayEvents.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('calendar.addEvent')}
-              onPress={addEvent}
-              style={({ pressed }) => [styles.add, pressed && styles.addPressed]}
-            >
-              <Ionicons name="add" size={24} color={colors.brand} />
-            </Pressable>
+          <View style={styles.agendaTitle}>
+            <AppText variant="heading" accessibilityRole="header">
+              {isSameDay(selected, today) ? t('calendar.today') : selectedText}
+            </AppText>
+            {isSameDay(selected, today) ? (
+              <AppText variant="caption" color="textSecondary">
+                {selectedText}
+              </AppText>
+            ) : null}
+          </View>
+          {dayEvents.length > 0 ? (
+            <AppText variant="label" color="textSecondary">
+              {t('calendar.eventCount', { count: dayEvents.length })}
+            </AppText>
           ) : null}
         </View>
 
@@ -151,9 +163,6 @@ export function CalendarScreen() {
         ) : dayEvents.length === 0 ? (
           <View style={styles.empty}>
             <AppText color="textSecondary">{t('calendar.empty')}</AppText>
-            {mayEdit ? (
-              <Button label={t('calendar.addEvent')} variant="secondary" onPress={addEvent} />
-            ) : null}
           </View>
         ) : (
           <View style={styles.list}>
@@ -177,38 +186,49 @@ export function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  title: {
+    flex: 1,
+  },
+  add: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  addPressed: {
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
   agenda: {
-    marginTop: spacing.lg,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderStrong,
+    marginTop: spacing.xl,
     gap: spacing.md,
   },
   agendaHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: minTouchTarget,
-    marginRight: -spacing.sm,
+    gap: spacing.md,
   },
   agendaTitle: {
     flex: 1,
-  },
-  add: {
-    width: 44,
-    height: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-  },
-  addPressed: {
-    backgroundColor: colors.surfaceBrandSubtle,
+    gap: spacing.xxs,
   },
   list: {
     gap: spacing.sm,
   },
   empty: {
-    alignItems: 'flex-start',
-    gap: spacing.lg,
-    paddingVertical: spacing.md,
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 20,
+    backgroundColor: colors.surfaceMuted,
   },
 });

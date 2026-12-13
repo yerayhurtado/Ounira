@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, fontFamily, radii } from '@/theme';
+import { colors, fontFamily, radii, spacing } from '@/theme';
 
 import {
   dayKey,
@@ -26,7 +26,7 @@ export type MonthGridProps = {
   onSelect: (day: CalendarDay) => void;
 };
 
-const cellHeight = 48;
+const cellHeight = 50;
 const circle = 36;
 
 /**
@@ -78,6 +78,7 @@ export function MonthGrid({
                     <View
                       style={[
                         styles.circle,
+                        !outside && styles.circleInMonth,
                         isToday && styles.circleToday,
                         pressed && styles.circlePressed,
                         isSelected && styles.circleSelected,
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   weekday: {
     flex: 1,
     alignItems: 'center',
-    paddingBottom: 4,
+    paddingBottom: spacing.xs,
   },
   cell: {
     flex: 1,
@@ -134,6 +135,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'transparent',
   },
+  // Each day of the month is a chip of its own. The days that only complete a week are not.
+  circleInMonth: {
+    backgroundColor: colors.surface,
+  },
   circleToday: {
     borderColor: colors.brand,
   },
@@ -146,8 +151,8 @@ const styles = StyleSheet.create({
   },
   number: {
     fontFamily: fontFamily.medium,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 18,
     color: colors.text,
   },
   numberOutside: {

@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import { colors, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
 
 export type MonthHeaderProps = {
   title: string;
@@ -28,18 +28,18 @@ export function MonthHeader({
 }: MonthHeaderProps) {
   return (
     <View style={styles.header}>
-      <AppText variant="title" style={styles.title} accessibilityLiveRegion="polite">
+      <AppText variant="bodyStrong" style={styles.title} accessibilityLiveRegion="polite">
         {title}
       </AppText>
       {todayLabel !== undefined && onToday !== undefined ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onToday}
-          style={({ pressed }) => [styles.today, pressed && styles.pressed]}
-        >
-          <AppText variant="label" color="brand">
-            {todayLabel}
-          </AppText>
+        <Pressable accessibilityRole="button" onPress={onToday} style={styles.todayTouch}>
+          {({ pressed }) => (
+            <View style={[styles.today, pressed && styles.pressed]}>
+              <AppText variant="caption" color="brand" style={styles.todayText}>
+                {todayLabel}
+              </AppText>
+            </View>
+          )}
         </Pressable>
       ) : null}
       <Arrow icon="chevron-back" label={previousLabel} onPress={onPrevious} />
@@ -62,9 +62,13 @@ function Arrow({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
+      style={styles.arrowTouch}
     >
-      <Ionicons name={icon} size={22} color={colors.brand} />
+      {({ pressed }) => (
+        <View style={[styles.arrow, pressed && styles.pressed]}>
+          <Ionicons name={icon} size={18} color={colors.brand} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -73,25 +77,42 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    // Pulls the last arrow's touch area out so its icon lines up with the page margin.
-    marginRight: -spacing.sm,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   title: {
     flex: 1,
+    paddingLeft: spacing.xs,
+    fontFamily: fontFamily.semibold,
+  },
+  // The touch areas are larger than the round controls drawn inside them.
+  todayTouch: {
+    minHeight: minTouchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xxs,
   },
   today: {
-    minHeight: minTouchTarget,
+    height: 36,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     borderRadius: radii.full,
+    backgroundColor: colors.surface,
   },
-  arrow: {
-    width: 44,
+  todayText: {
+    fontFamily: fontFamily.medium,
+  },
+  arrowTouch: {
+    width: 42,
     height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  arrow: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radii.full,
+    backgroundColor: colors.surface,
   },
   pressed: {
     backgroundColor: colors.surfaceBrandSubtle,
