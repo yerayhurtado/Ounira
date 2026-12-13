@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { HeaderBack } from '@/components/layout/header-back';
 import { Screen } from '@/components/layout/screen';
 import { stackHeaderOptions } from '@/components/layout/stack-header';
 import { ErrorState, LoadingState } from '@/components/ui';
@@ -37,7 +38,13 @@ export default function AppLayout() {
 
   return (
     <ActiveFamilyProvider families={families.data}>
-      <Stack screenOptions={stackHeaderOptions}>
+      <Stack
+        screenOptions={{
+          ...stackHeaderOptions,
+          headerBackVisible: false,
+          headerLeft: () => <HeaderBack />,
+        }}
+      >
         {/* Like every guard in the app, these choose what to show. The database decides access. */}
         <Stack.Protected guard={hasFamily} redirectTo={{ name: 'onboarding' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

@@ -7,7 +7,7 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "cancel": "Cancel",
-    "back": "Go back",
+    "back": "Back",
     "close": "Close"
   },
   "errors": {
@@ -206,9 +206,9 @@
     "memberCount_other": "{{count}} people",
     "viewFamily": "View family",
     "hero": {
-      "empty": "Nothing on the calendar today",
-      "done": "Nothing left for today",
-      "open": "Open the event"
+      "open": "Open the event",
+      "next": "Coming next",
+      "nothing": "Nothing on the calendar"
     },
     "stats": {
       "toAnswer": "To answer",
@@ -354,6 +354,12 @@
         "days_one": "{{count}} day",
         "days_other": "{{count}} days"
       }
+    },
+    "done": {
+      "created": "Event created",
+      "updated": "Changes saved",
+      "deleted": "Event deleted",
+      "answered": "Answer saved"
     }
   }
 }

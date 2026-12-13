@@ -15,6 +15,7 @@ import {
   createEvent,
   deleteEvent,
   getEvent,
+  getNextEvent,
   listEvents,
   respondToEvent,
   updateEvent,
@@ -51,6 +52,18 @@ export function useEventsWindow(familyId: string, first: CalendarDay, days: numb
         toLocalDate(addDays(first, days + 1), 0).toISOString(),
       ),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The next thing on the family's calendar from now on, however far away it is. Home
+ * uses it when the coming days are empty, so an event next month is still in sight.
+ */
+export function useNextEvent(familyId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...familyEventsKey(familyId), 'next'],
+    queryFn: () => getNextEvent(familyId, new Date().toISOString()),
+    enabled,
   });
 }
 

@@ -5,7 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, Button, ErrorState, InlineMessage, LoadingState } from '@/components/ui';
+import {
+  AppText,
+  Button,
+  ErrorState,
+  InlineMessage,
+  LoadingState,
+  useFeedback,
+} from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   addDays,
@@ -26,6 +33,7 @@ import { canEditEvents } from '@/features/events/permissions';
 import { attendanceAnswers, type FamilyEvent } from '@/features/events/types';
 import {
   useEventsWindow,
+  useNextEvent,
   useRefreshEventsOnFocus,
   useRespondToEvent,
 } from '@/features/events/use-events';
@@ -60,6 +68,11 @@ export function HomeScreen() {
 
   const today = localDay(now);
   const events = useEventsWindow(family.id, today, upcomingDays);
+  // Only needed when the coming days are empty: then the next event may be further away.
+  const board =
+    events.data !== undefined ? buildDashboard(events.data, today, now, userId) : undefined;
+  const nothingSoon = board !== undefined && board.next === null && board.upcoming.length === 0;
+  const later = useNextEvent(family.id, nothingSoon);
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
   const mayEdit = canEditEvents(family.role);
 
@@ -101,9 +114,10 @@ export function HomeScreen() {
             retryLabel={t('common.retry')}
             onRetry={() => void events.refetch()}
           />
-        ) : (
+        ) : board === undefined ? null : (
           <Board
-            board={buildDashboard(events.data, today, now, userId)}
+            board={board}
+            later={later.data ?? null}
             today={today}
             names={names}
             userId={userId}
@@ -129,6 +143,7 @@ export function HomeScreen() {
 
 function Board({
   board,
+  later,
   today,
   names,
   userId,
@@ -139,6 +154,8 @@ function Board({
   onSeeCalendar,
 }: {
   board: ReturnType<typeof buildDashboard>;
+  /** The next event when it is beyond the coming days. */
+  later: FamilyEvent | null;
   today: CalendarDay;
   names: ReadonlyMap<string, string>;
   userId: string;
@@ -154,8 +171,10 @@ function Board({
     <>
       <TodayCard
         board={board}
+        later={board.upcoming[0]?.events[0] ?? later}
         today={today}
         names={names}
+        whenText={whenText}
         onOpen={onOpen}
         onAdd={mayEdit ? onAdd : undefined}
       />
@@ -263,29 +282,39 @@ function Board({
   );
 }
 
-/** The one loud thing on the page: what today holds, and what comes next in it. */
+/**
+ * The one loud thing on the page: what is happening or comes next. Today's when there
+ * is something left today, otherwise the next event whenever it is, so the card never
+ * says "nothing" while the calendar has something coming.
+ */
 function TodayCard({
   board,
+  later,
   today,
   names,
+  whenText,
   onOpen,
   onAdd,
 }: {
   board: ReturnType<typeof buildDashboard>;
+  /** The next event after today, shown when today has nothing left. */
+  later: FamilyEvent | null;
   today: CalendarDay;
   names: ReadonlyMap<string, string>;
+  whenText: (event: FamilyEvent) => string;
   onOpen: (event: FamilyEvent) => void;
   onAdd?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const next = board.next;
+  const isToday = board.next !== null;
+  const shown = board.next ?? later;
 
   const header = (
     <View style={styles.todayHeader}>
       <AppText variant="label" color="textOnBrandSecondary" style={styles.todayLabel}>
-        {t('calendar.today')}
+        {t(isToday || shown === null ? 'calendar.today' : 'home.hero.next')}
       </AppText>
-      {board.today.length > 0 ? (
+      {isToday ? (
         <View style={styles.todayCount}>
           <AppText variant="caption" color="textOnBrand">
             {t('calendar.eventCount', { count: board.today.length })}
@@ -295,12 +324,12 @@ function TodayCard({
     </View>
   );
 
-  if (next === null) {
+  if (shown === null) {
     return (
       <View style={styles.today}>
         {header}
         <AppText variant="title" color="textOnBrand">
-          {t(board.today.length > 0 ? 'home.hero.done' : 'home.hero.empty')}
+          {t('home.hero.nothing')}
         </AppText>
         {onAdd !== undefined ? (
           <View style={styles.todayAction}>
@@ -311,22 +340,22 @@ function TodayCard({
     );
   }
 
-  const responsible = responsibleNames(next, names);
+  const responsible = responsibleNames(shown, names);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint={t('home.hero.open')}
-      onPress={() => onOpen(next)}
+      onPress={() => onOpen(shown)}
       style={({ pressed }) => [styles.today, pressed && styles.todayPressed]}
     >
       {header}
       <AppText variant="title" color="textOnBrand" numberOfLines={3}>
-        {next.title}
+        {shown.title}
       </AppText>
       <View style={styles.todayFacts}>
         <View style={styles.todayFactsText}>
           <AppText variant="bodyStrong" color="textOnBrand">
-            {agendaTimeText(agendaTime(next, today, i18n.language), t)}
+            {isToday ? agendaTimeText(agendaTime(shown, today, i18n.language), t) : whenText(shown)}
           </AppText>
           <AppText variant="caption" color="textOnBrandSecondary" numberOfLines={2}>
             {responsible.length > 0
@@ -421,6 +450,7 @@ function AnswerCard({
 }) {
   const { t } = useTranslation();
   const respond = useRespondToEvent(event.familyId, event.id);
+  const feedback = useFeedback();
 
   return (
     <View style={[styles.card, styles.answerCard]}>
@@ -445,7 +475,11 @@ function AnswerCard({
             key={answer}
             accessibilityRole="button"
             disabled={respond.isPending}
-            onPress={() => respond.mutate(answer)}
+            onPress={() =>
+              respond.mutate(answer, {
+                onSuccess: () => feedback.notify(t('events.done.answered')),
+              })
+            }
             style={({ pressed }) => [
               styles.answer,
               answer === 'going' && styles.answerMain,

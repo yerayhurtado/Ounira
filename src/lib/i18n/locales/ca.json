@@ -7,7 +7,7 @@
     "showPassword": "Mostra la contrasenya",
     "hidePassword": "Amaga la contrasenya",
     "cancel": "Cancel·la",
-    "back": "Torna",
+    "back": "Enrere",
     "close": "Tanca"
   },
   "errors": {
@@ -206,9 +206,9 @@
     "memberCount_other": "{{count}} persones",
     "viewFamily": "Veure la família",
     "hero": {
-      "empty": "Avui no hi ha res al calendari",
-      "done": "Ja no queda res per avui",
-      "open": "Obre l'esdeveniment"
+      "open": "Obre l'esdeveniment",
+      "next": "El següent",
+      "nothing": "No hi ha res al calendari"
     },
     "stats": {
       "toAnswer": "Per respondre",
@@ -354,6 +354,12 @@
         "days_one": "{{count}} dia",
         "days_other": "{{count}} dies"
       }
+    },
+    "done": {
+      "created": "Esdeveniment creat",
+      "updated": "Canvis desats",
+      "deleted": "Esdeveniment eliminat",
+      "answered": "Resposta desada"
     }
   }
 }

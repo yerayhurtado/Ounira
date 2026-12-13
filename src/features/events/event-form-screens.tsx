@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/layout/screen';
-import { ErrorState, InlineMessage, LoadingState } from '@/components/ui';
+import { ErrorState, InlineMessage, LoadingState, useFeedback } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   useActiveFamily,
@@ -12,17 +12,29 @@ import {
 import { useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
 
-import { localDay, parseDayKey } from './calendar-dates';
+import { eventSpan, localDay, parseDayKey } from './calendar-dates';
+import { requestCalendarDay } from './calendar-focus';
 import { EventForm } from './event-form';
+import { eventWhen, whenText } from './event-format';
 import { formFromEvent, newEventForm } from './event-form-model';
 import { canEditEvents } from './permissions';
 import type { FamilyEvent } from './types';
 import { useCreateEvent, useEvent, useUpdateEvent } from './use-events';
 
 /** Creating an event in the active family, on the given day when one was chosen. */
+/** Closes a screen that was opened over another, or goes to the calendar when it was opened by link. */
+function leave(router: ReturnType<typeof useRouter>) {
+  if (router.canGoBack()) {
+    router.back();
+  } else {
+    router.replace('/calendar');
+  }
+}
+
 export function NewEventScreen({ day }: { day?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
+  const feedback = useFeedback();
   const family = useRequiredActiveFamily();
   const { userId } = useSignedInUser();
   const members = useFamilyMembers(family.id);
@@ -48,9 +60,16 @@ export function NewEventScreen({ day }: { day?: string }) {
         autoFocusTitle
         onSubmit={(draft) =>
           create.mutate(draft, {
-            // The new event takes this screen's place, so going back returns to where it began.
-            onSuccess: (eventId) =>
-              router.replace({ pathname: '/event/[eventId]', params: { eventId } }),
+            // Back to where the person was, where the new event now shows, with the
+            // confirmation playing over it. Nobody is left on a screen they did not ask for.
+            onSuccess: () => {
+              requestCalendarDay(eventSpan(draft).first);
+              leave(router);
+              feedback.celebrate(
+                t('events.done.created'),
+                whenText(eventWhen(draft, i18n.language), t),
+              );
+            },
           })
         }
       />
@@ -99,6 +118,7 @@ export function EditEventScreen({ eventId }: { eventId: string }) {
 function EditEvent({ event }: { event: FamilyEvent }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const feedback = useFeedback();
   const { userId } = useSignedInUser();
   const { families } = useActiveFamily();
   const members = useFamilyMembers(event.familyId);
@@ -122,7 +142,14 @@ function EditEvent({ event }: { event: FamilyEvent }) {
         warnWhenPeriodChanges={event.participants.some(
           (participant) => participant.status !== 'pending',
         )}
-        onSubmit={(draft) => update.mutate(draft, { onSuccess: () => router.back() })}
+        onSubmit={(draft) =>
+          update.mutate(draft, {
+            onSuccess: () => {
+              leave(router);
+              feedback.notify(t('events.done.updated'));
+            },
+          })
+        }
       />
     );
   }

@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LaunchScreen } from '@/components/brand/launch-screen';
+import { FeedbackProvider } from '@/components/ui';
 import { useIntroState } from '@/features/auth/intro-store';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { queryClient } from '@/lib/query/query-client';
@@ -27,7 +28,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <StatusBar style="dark" />
-        <RootNavigator />
+        <FeedbackProvider>
+          <RootNavigator />
+        </FeedbackProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

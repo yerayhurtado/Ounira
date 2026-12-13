@@ -66,6 +66,23 @@ export async function listEvents(
   return data.map(toEvent);
 }
 
+/** The first event of the family that has not ended at the given instant, if there is one. */
+export async function getNextEvent(familyId: string, after: string): Promise<FamilyEvent | null> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(eventColumns)
+    .eq('family_id', familyId)
+    .gt('ends_at', after)
+    .order('starts_at')
+    .limit(1)
+    .overrideTypes<EventRow[], { merge: false }>();
+  if (error) {
+    throw toDataAppError(error);
+  }
+  const row = data[0];
+  return row !== undefined ? toEvent(row) : null;
+}
+
 export async function getEvent(eventId: string): Promise<FamilyEvent> {
   const { data, error } = await supabase
     .from('events')

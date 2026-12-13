@@ -22,6 +22,7 @@ import {
   type CalendarDay,
   type CalendarMonth,
 } from './calendar-dates';
+import { takeCalendarDay } from './calendar-focus';
 import { formatDayLong } from './event-format';
 import { EventRow } from './event-row';
 import { MonthCalendar } from './month-calendar';
@@ -52,6 +53,12 @@ export function CalendarScreen() {
         const now = localDay(new Date());
         return isSameDay(now, current) ? current : now;
       });
+      // An event was just created: go to its day, so it is on screen.
+      const requested = takeCalendarDay();
+      if (requested !== null) {
+        setSelected(requested);
+        setMonth(monthOf(requested));
+      }
     }, []),
   );
   useRefreshEventsOnFocus(family.id);

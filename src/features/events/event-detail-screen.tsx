@@ -13,6 +13,7 @@ import {
   ErrorState,
   InlineMessage,
   LoadingState,
+  useFeedback,
 } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useActiveFamily } from '@/features/families/active-family-provider';
@@ -20,7 +21,7 @@ import { useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
 import { colors, radii, spacing, type ColorToken } from '@/theme';
 
-import { eventWhen, type EventWhen } from './event-format';
+import { eventWhen, whenText } from './event-format';
 import { canEditEvents } from './permissions';
 import {
   attendanceAnswers,
@@ -68,6 +69,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
   const members = useFamilyMembers(event.familyId);
   const respond = useRespondToEvent(event.familyId, event.id);
   const remove = useDeleteEvent(event.familyId, event.id);
+  const feedback = useFeedback();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   // The role that counts is the one held in the event's own family, which may not be
@@ -112,7 +114,11 @@ function EventDetail({ event }: { event: FamilyEvent }) {
                   selected={mine.status === answer}
                   loading={respond.isPending && respond.variables === answer}
                   disabled={respond.isPending}
-                  onPress={() => respond.mutate(answer)}
+                  onPress={() =>
+                    respond.mutate(answer, {
+                      onSuccess: () => feedback.notify(t('events.done.answered')),
+                    })
+                  }
                 />
               </View>
             ))}
@@ -179,7 +185,12 @@ function EventDetail({ event }: { event: FamilyEvent }) {
           remove.mutate(undefined, {
             onSuccess: () => {
               setConfirmingDelete(false);
-              router.back();
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/calendar');
+              }
+              feedback.notify(t('events.done.deleted'));
             },
           })
         }
@@ -187,19 +198,6 @@ function EventDetail({ event }: { event: FamilyEvent }) {
       />
     </View>
   );
-}
-
-function whenText(when: EventWhen, t: ReturnType<typeof useTranslation>['t']): string {
-  switch (when.kind) {
-    case 'timed':
-      return t('events.when.timed', when);
-    case 'allDay':
-      return t('events.when.allDay', when);
-    case 'range':
-      return t('events.when.range', when);
-    case 'allDayRange':
-      return t('events.when.allDayRange', when);
-  }
 }
 
 function Fact({ icon, children }: { icon: IconName; children: string }) {

@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 import {
   compareDays,
   eventSpan,
@@ -128,4 +130,18 @@ export function eventWhen(event: Timed, language: string): EventWhen {
         start: `${formatDayShort(first, language)}, ${start}`,
         end: `${formatDayShort(last, language)}, ${end}`,
       };
+}
+
+/** The whole period of an event as one line of text. */
+export function whenText(when: EventWhen, t: TFunction): string {
+  switch (when.kind) {
+    case 'timed':
+      return t('events.when.timed', when);
+    case 'allDay':
+      return t('events.when.allDay', when);
+    case 'range':
+      return t('events.when.range', when);
+    case 'allDayRange':
+      return t('events.when.allDayRange', when);
+  }
 }

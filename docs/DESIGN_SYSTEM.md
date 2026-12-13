@@ -166,9 +166,19 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
 - Tasks currently opens a notice saying it is coming. It is a placeholder, not a feature.
 
+Saying "done" (`FeedbackProvider` in `src/components/ui`):
+- Two strengths, matched to the size of what happened. Neither asks for a tap, and neither keeps the person on the screen they were on.
+- Something the person made, such as a new event: the form closes at once, and over the place they came back to a check settles in the middle of the screen, one ring leaves it, and a line says what was created and when. It leaves by itself after a moment; a tap sends it away sooner.
+- Everything else that worked (changes saved, event deleted, answer saved): one short line at the top with a small check, gone in a couple of seconds.
+- With reduced motion on, both simply fade in and out.
+- After creating an event the calendar shows that event's day, so it is on screen without looking for it.
+
+Leaving a screen:
+- Every screen opened over the tabs has the app's own back control in its header, in the same place on both platforms and however the screen was reached. Opened by link with nothing behind it, it goes home.
+
 Home (`src/features/home`):
 - Home is the family's day at a glance, built only from real data of the shared calendar. Tasks will join it when they exist; nothing on it is a sample.
-- Top to bottom: the date and a greeting; one forest-green card for today, the only loud element on the page, showing what is happening or comes next with its time and who is responsible (or that today is empty, with the way to add something); two counts, "to answer" and "nobody responsible", quiet at zero and toned when something waits; then the lists behind those counts, the rest of today, and the next seven days grouped by day.
+- Top to bottom: the date and a greeting; one forest-green card, the only loud element on the page, showing what is happening or comes next with its time and who is responsible: today's while something is left today, otherwise the next event however far away it is, labelled as coming next, and only when the calendar is truly empty the way to add something; two counts, "to answer" and "nobody responsible", quiet at zero and toned when something waits; then the lists behind those counts, the rest of today, and the next seven days grouped by day.
 - An event that waits for the person's answer can be answered right on the card, without opening it. The card leaves the list once answered.
 - An event with nobody in charge is listed for everyone, because seeing it is how someone picks it up.
 - An event of several days appears once in the coming days, on the day it starts.

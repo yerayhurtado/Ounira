@@ -2,6 +2,7 @@ export { AppText, type AppTextProps } from './app-text';
 export { BottomSheet, type BottomSheetProps } from './bottom-sheet';
 export { Button, type ButtonProps, type ButtonVariant } from './button';
 export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
+export { FeedbackProvider, useFeedback } from './feedback';
 export { InlineMessage, type InlineMessageTone } from './inline-message';
 export { PasswordField, type PasswordFieldProps } from './password-field';
 export { SheetOption, type SheetOptionProps } from './sheet-option';
