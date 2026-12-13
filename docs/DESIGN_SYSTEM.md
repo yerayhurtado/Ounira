@@ -133,7 +133,93 @@ Avoid:
 - Alarmist copy.
 - Ambiguous labels such as “Manage” when a more specific action is possible.
 
-## 10. Accessibility
+## 10. Photography & Image Guidelines
+
+Photography is an important part of Ounira's emotional identity. Images should reinforce family connection, trust, care and shared experiences.
+
+### Art direction
+
+Use authentic, candid and natural lifestyle photography.
+
+Preferred subjects:
+- Multigenerational families.
+- Parents spending time with children.
+- Grandparents and grandchildren.
+- Everyday family moments.
+- Shared activities and meaningful experiences.
+- Different family structures and generations.
+
+Visual characteristics:
+- Natural lighting and soft shadows.
+- Warm, neutral and earthy tones.
+- Editorial and documentary photography.
+- Authentic expressions and natural interactions.
+- Minimal, uncluttered compositions.
+- Consistent color grading.
+
+Avoid:
+- Artificial stock-photo poses.
+- Excessively staged smiles.
+- Corporate stock photography.
+- Overly saturated colors.
+- Images that feel childish or overly sentimental.
+- Inconsistent photographic styles.
+
+### Approved image sources
+
+Use the following sources for decorative and demonstration photography:
+- Unsplash: https://unsplash.com/
+- Pexels: https://www.pexels.com/
+
+Verify the applicable license before incorporating assets into production.
+
+Prefer downloading approved images and storing them locally rather than relying on fragile external image URLs.
+
+### Image usage by product area
+
+- Onboarding: meaningful family moments that communicate connection and care.
+- Home: occasional contextual photography, used sparingly.
+- Family profiles: member avatars and user-uploaded profile pictures.
+- Empty states: subtle illustrations or carefully selected photography.
+- Calendar and tasks: prioritize clarity and information density over decorative imagery.
+
+Do not force photography into every screen.
+
+### Asset organization
+
+Organize image assets consistently:
+
+- `assets/images/onboarding/`
+- `assets/images/demo/`
+- `assets/images/empty-states/`
+- `assets/images/avatars/`
+
+Keep official brand assets separate from general photography.
+
+### User-uploaded photos and privacy
+
+Real family photos must be treated as private user content.
+
+- Store user-uploaded images separately from public demo assets.
+- Use private Supabase Storage buckets.
+- Apply appropriate access policies.
+- Never expose private image URLs publicly by default.
+- Respect consent and deletion requests.
+- Take particular care with photographs of minors.
+
+Never use stock-photo subjects to imply they are actual Ounira users.
+
+### Image quality checklist
+
+Before adding an image:
+- Does it reinforce Ounira's brand identity?
+- Does it feel authentic and natural?
+- Is its color palette consistent with the product?
+- Does it have a clear purpose?
+- Is its license suitable for the intended use?
+- Is it optimized for mobile performance?
+
+## 11. Accessibility
 
 - Meet WCAG contrast expectations where applicable.
 - Do not communicate status through color alone.
@@ -143,7 +229,7 @@ Avoid:
 - Ensure touch targets are large enough.
 - Test keyboard/focus behavior where relevant.
 
-## 11. Design quality checklist
+## 12. Design quality checklist
 
 Before considering a screen complete:
 - Is the primary action obvious?

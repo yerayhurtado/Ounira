@@ -1,28 +1,86 @@
 {
-  "brand": {
-    "tagline": "Més a prop del que importa."
+  "common": {
+    "loading": "S'està carregant",
+    "retry": "Torna-ho a provar",
+    "save": "Desa",
+    "continue": "Continua",
+    "showPassword": "Mostra la contrasenya",
+    "hidePassword": "Amaga la contrasenya"
   },
-  "foundation": {
-    "notice": "Aquesta és una vista prèvia de la base de l'app. L'inici de sessió i els espais familiars arribaran després.",
-    "language": {
-      "title": "Idioma",
-      "description": "L'app segueix l'idioma del teu dispositiu. Aquí pots provar els altres."
-    },
-    "greeting": {
-      "title": "Prova-ho",
-      "nameLabel": "El teu nom",
-      "nameHelper": "Només es fa servir en aquesta pantalla. No es desa res.",
-      "nameRequired": "Escriu un nom per continuar.",
-      "submit": "Saludar",
-      "result": "Hola, {{name}}."
-    },
-    "buttons": {
-      "title": "Botons",
-      "secondary": "Acció secundària",
-      "tertiary": "Acció terciària",
-      "destructive": "Acció destructiva",
-      "loading": "S'està desant",
-      "disabled": "No disponible"
+  "errors": {
+    "network": "No hi ha connexió. Comprova la xarxa i torna-ho a provar.",
+    "invalid_credentials": "El correu o la contrasenya no són correctes.",
+    "email_taken": "No hem pogut crear un compte amb aquest correu. Si ja en tens un, inicia la sessió.",
+    "weak_password": "Aquesta contrasenya és massa fàcil d'endevinar. Prova'n una de més llarga.",
+    "email_not_confirmed": "Abans d'entrar, confirma el correu amb l'enllaç que et vam enviar.",
+    "rate_limited": "Massa intents. Espera uns minuts i torna-ho a provar.",
+    "not_authorized": "No tens permís per fer això.",
+    "unknown": "Alguna cosa ha fallat. Torna-ho a provar."
+  },
+  "validation": {
+    "required": "Aquest camp és obligatori.",
+    "invalidEmail": "Escriu un correu vàlid.",
+    "tooShort": "Fes servir almenys {{min}} caràcters.",
+    "tooLong": "Fes servir {{max}} caràcters com a màxim."
+  },
+  "welcome": {
+    "skip": "Omet",
+    "createAccount": "Crea un compte",
+    "haveAccount": "Ja tinc un compte",
+    "slideLabel": "{{current}} de {{total}}. {{title}} {{body}}",
+    "slides": {
+      "care": {
+        "title": "Cuidar d'algú, entre tots",
+        "body": "Organitzeu visites, cites i encàrrecs perquè ningú ho carregui tot ni es quedi sense saber."
+      },
+      "coordination": {
+        "title": "Qui hi va, quan i on",
+        "body": "Recollides, activitats i canvis de plans, clars per a totes les persones implicades."
+      },
+      "everyday": {
+        "title": "El vostre dia a dia, en un sol lloc",
+        "body": "Un espai privat per a la gent que t'importa. Tu decideixes qui hi entra i què comparteixes."
+      }
     }
+  },
+  "auth": {
+    "email": "Correu electrònic",
+    "password": "Contrasenya",
+    "signIn": {
+      "title": "Hola de nou",
+      "subtitle": "Entra amb el teu correu i la teva contrasenya per estar al dia amb els teus.",
+      "submit": "Inicia la sessió",
+      "noAccount": "Encara no tens compte?",
+      "goToSignUp": "Crea un compte"
+    },
+    "signUp": {
+      "title": "Crea el teu compte",
+      "subtitle": "Només necessitem el teu nom, un correu i una contrasenya.",
+      "name": "El teu nom",
+      "nameHelper": "Així et veuran les persones de les teves famílies.",
+      "passwordHelper": "Almenys {{min}} caràcters.",
+      "submit": "Crea un compte",
+      "haveAccount": "Ja tens compte?",
+      "goToSignIn": "Inicia la sessió",
+      "confirmTitle": "Revisa el correu",
+      "confirmBody": "Hem enviat un enllaç de confirmació a {{email}}. Obre'l i després inicia la sessió.",
+      "successTitle": "Compte creat",
+      "successBody": "El teu compte està a punt. Et donem la benvinguda a Ounira."
+    }
+  },
+  "home": {
+    "greeting": "Hola, {{name}}",
+    "openAccount": "El teu compte"
+  },
+  "account": {
+    "title": "El teu compte",
+    "name": "El teu nom",
+    "nameHelper": "Així et veuran les persones de les teves famílies.",
+    "nameSaved": "Nom desat.",
+    "language": "Idioma",
+    "languageDescription": "Es desa al teu compte, així t'acompanya a qualsevol dispositiu.",
+    "session": "Sessió",
+    "signedInAs": "Has entrat com a {{email}}",
+    "signOut": "Tanca la sessió"
   }
 }

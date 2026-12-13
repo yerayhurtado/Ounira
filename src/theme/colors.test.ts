@@ -31,6 +31,7 @@ const textPairs: [ColorToken, ColorToken][] = [
   ]),
   ['textOnBrand', 'brand'],
   ['textOnBrand', 'brandPressed'],
+  ['textOnBrandSecondary', 'brand'],
   ['textOnDestructive', 'error'],
   ['textOnDestructive', 'errorPressed'],
   ['error', 'background'],

@@ -35,6 +35,8 @@ export const colors = {
   text: palette.charcoal,
   textSecondary: palette.slate,
   textOnBrand: palette.white,
+  /** Supporting copy on a brand-colored background. */
+  textOnBrandSecondary: palette.sage,
   textOnDestructive: palette.white,
 
   brand: palette.forest,

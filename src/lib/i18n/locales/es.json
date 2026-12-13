@@ -1,28 +1,86 @@
 {
-  "brand": {
-    "tagline": "Más cerca de lo que importa."
+  "common": {
+    "loading": "Cargando",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "continue": "Continuar",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
   },
-  "foundation": {
-    "notice": "Esta es una vista previa de la base de la app. El inicio de sesión y los espacios familiares llegarán después.",
-    "language": {
-      "title": "Idioma",
-      "description": "La app sigue el idioma de tu dispositivo. Aquí puedes probar los demás."
-    },
-    "greeting": {
-      "title": "Pruébalo",
-      "nameLabel": "Tu nombre",
-      "nameHelper": "Solo se usa en esta pantalla. No se guarda nada.",
-      "nameRequired": "Escribe un nombre para continuar.",
-      "submit": "Saludar",
-      "result": "Hola, {{name}}."
-    },
-    "buttons": {
-      "title": "Botones",
-      "secondary": "Acción secundaria",
-      "tertiary": "Acción terciaria",
-      "destructive": "Acción destructiva",
-      "loading": "Guardando",
-      "disabled": "No disponible"
+  "errors": {
+    "network": "No hay conexión. Comprueba tu red e inténtalo de nuevo.",
+    "invalid_credentials": "El email o la contraseña no son correctos.",
+    "email_taken": "No hemos podido crear una cuenta con ese email. Si ya tienes una, inicia sesión.",
+    "weak_password": "Esa contraseña es demasiado fácil de adivinar. Prueba con una más larga.",
+    "email_not_confirmed": "Antes de entrar, confirma tu email con el enlace que te enviamos.",
+    "rate_limited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+    "not_authorized": "No tienes permiso para hacer esto.",
+    "unknown": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "validation": {
+    "required": "Este campo es obligatorio.",
+    "invalidEmail": "Escribe un email válido.",
+    "tooShort": "Usa al menos {{min}} caracteres.",
+    "tooLong": "Usa {{max}} caracteres como máximo."
+  },
+  "welcome": {
+    "skip": "Saltar",
+    "createAccount": "Crear cuenta",
+    "haveAccount": "Ya tengo cuenta",
+    "slideLabel": "{{current}} de {{total}}. {{title}} {{body}}",
+    "slides": {
+      "care": {
+        "title": "Cuidar de alguien, entre todos",
+        "body": "Organizad visitas, citas y recados para que nadie cargue con todo ni se quede sin saber."
+      },
+      "coordination": {
+        "title": "Quién va, cuándo y dónde",
+        "body": "Recogidas, actividades y cambios de plan, claros para todas las personas implicadas."
+      },
+      "everyday": {
+        "title": "Vuestro día a día, en un solo lugar",
+        "body": "Un espacio privado para la gente que te importa. Tú decides quién entra y qué compartes."
+      }
     }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Contraseña",
+    "signIn": {
+      "title": "Hola de nuevo",
+      "subtitle": "Entra con tu email y tu contraseña para seguir al día con los tuyos.",
+      "submit": "Iniciar sesión",
+      "noAccount": "¿Aún no tienes cuenta?",
+      "goToSignUp": "Crear cuenta"
+    },
+    "signUp": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Solo necesitamos tu nombre, un email y una contraseña.",
+      "name": "Tu nombre",
+      "nameHelper": "Así te verán las personas de tus familias.",
+      "passwordHelper": "Al menos {{min}} caracteres.",
+      "submit": "Crear cuenta",
+      "haveAccount": "¿Ya tienes cuenta?",
+      "goToSignIn": "Iniciar sesión",
+      "confirmTitle": "Revisa tu correo",
+      "confirmBody": "Hemos enviado un enlace de confirmación a {{email}}. Ábrelo y después inicia sesión.",
+      "successTitle": "Cuenta creada",
+      "successBody": "Tu cuenta está lista. Te damos la bienvenida a Ounira."
+    }
+  },
+  "home": {
+    "greeting": "Hola, {{name}}",
+    "openAccount": "Tu cuenta"
+  },
+  "account": {
+    "title": "Tu cuenta",
+    "name": "Tu nombre",
+    "nameHelper": "Así te verán las personas de tus familias.",
+    "nameSaved": "Nombre guardado.",
+    "language": "Idioma",
+    "languageDescription": "Se guarda en tu cuenta, así te acompaña en cualquier dispositivo.",
+    "session": "Sesión",
+    "signedInAs": "Has entrado como {{email}}",
+    "signOut": "Cerrar sesión"
   }
 }

@@ -11,6 +11,8 @@ export const fontFamily = {
 } as const;
 
 export const typography = {
+  /** Welcome screens only. */
+  hero: { fontFamily: fontFamily.semibold, fontSize: 36, lineHeight: 44 },
   display: { fontFamily: fontFamily.semibold, fontSize: 30, lineHeight: 38 },
   title: { fontFamily: fontFamily.semibold, fontSize: 22, lineHeight: 30 },
   heading: { fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 24 },

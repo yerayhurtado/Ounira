@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, fontFamily, minTouchTarget, radii, spacing, typography } from '@/theme';
@@ -11,12 +11,15 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   helper?: string;
   /** When set, replaces the helper and marks the field as invalid. */
   error?: string;
+  /** A control shown inside the field at its trailing edge, such as a visibility toggle. */
+  trailing?: ReactNode;
 };
 
 export function TextField({
   label,
   helper,
   error,
+  trailing,
   editable = true,
   onFocus,
   onBlur,
@@ -28,28 +31,33 @@ export function TextField({
   return (
     <View style={styles.container}>
       <AppText variant="label">{label}</AppText>
-      <TextInput
-        accessibilityLabel={label}
-        accessibilityHint={message}
-        accessibilityState={{ disabled: !editable }}
-        {...rest}
-        editable={editable}
-        placeholderTextColor={colors.textSecondary}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
+      <View
         style={[
-          styles.input,
-          focused && styles.inputFocused,
-          error !== undefined && styles.inputError,
-          !editable && styles.inputDisabled,
+          styles.field,
+          focused && styles.fieldFocused,
+          error !== undefined && styles.fieldError,
+          !editable && styles.fieldDisabled,
         ]}
-      />
+      >
+        <TextInput
+          accessibilityLabel={label}
+          accessibilityHint={message}
+          accessibilityState={{ disabled: !editable }}
+          {...rest}
+          editable={editable}
+          placeholderTextColor={colors.textSecondary}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          style={styles.input}
+        />
+        {trailing}
+      </View>
       {message !== undefined ? (
         <AppText
           variant="caption"
@@ -67,27 +75,33 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing.sm,
   },
-  input: {
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
     minHeight: minTouchTarget,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
     borderRadius: radii.md,
     // Constant width so the field does not shift when the state changes.
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
+  },
+  fieldFocused: {
+    borderColor: colors.focus,
+  },
+  fieldError: {
+    borderColor: colors.error,
+  },
+  fieldDisabled: {
+    backgroundColor: colors.surfaceMuted,
+    opacity: 0.6,
+  },
+  input: {
+    flex: 1,
+    alignSelf: 'stretch',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     color: colors.text,
     fontFamily: fontFamily.regular,
     fontSize: typography.body.fontSize,
-  },
-  inputFocused: {
-    borderColor: colors.focus,
-  },
-  inputError: {
-    borderColor: colors.error,
-  },
-  inputDisabled: {
-    backgroundColor: colors.surfaceMuted,
-    opacity: 0.6,
   },
 });

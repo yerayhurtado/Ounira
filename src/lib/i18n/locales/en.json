@@ -1,28 +1,86 @@
 {
-  "brand": {
-    "tagline": "Closer to what matters."
+  "common": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "save": "Save",
+    "continue": "Continue",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
-  "foundation": {
-    "notice": "This is a preview of the app's foundations. Sign-in and family spaces come next.",
-    "language": {
-      "title": "Language",
-      "description": "The app follows your device language. You can try the others here."
-    },
-    "greeting": {
-      "title": "Try it",
-      "nameLabel": "Your name",
-      "nameHelper": "Only used on this screen. Nothing is saved.",
-      "nameRequired": "Enter a name to continue.",
-      "submit": "Say hello",
-      "result": "Hello, {{name}}."
-    },
-    "buttons": {
-      "title": "Buttons",
-      "secondary": "Secondary action",
-      "tertiary": "Tertiary action",
-      "destructive": "Destructive action",
-      "loading": "Saving",
-      "disabled": "Unavailable"
+  "errors": {
+    "network": "There is no connection. Check your network and try again.",
+    "invalid_credentials": "The email or password is not correct.",
+    "email_taken": "We could not create an account with that email. If you already have one, sign in.",
+    "weak_password": "That password is too easy to guess. Try a longer one.",
+    "email_not_confirmed": "Before signing in, confirm your email with the link we sent you.",
+    "rate_limited": "Too many attempts. Wait a few minutes and try again.",
+    "not_authorized": "You do not have permission to do this.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "tooShort": "Use at least {{min}} characters.",
+    "tooLong": "Use {{max}} characters or fewer."
+  },
+  "welcome": {
+    "skip": "Skip",
+    "createAccount": "Create account",
+    "haveAccount": "I already have an account",
+    "slideLabel": "{{current}} of {{total}}. {{title}} {{body}}",
+    "slides": {
+      "care": {
+        "title": "Caring for someone, together",
+        "body": "Plan visits, appointments and errands so no one carries it all, and no one is left guessing."
+      },
+      "coordination": {
+        "title": "Who is going, when and where",
+        "body": "Pickups, activities and changes of plan, clear to everyone involved."
+      },
+      "everyday": {
+        "title": "Your everyday, in one place",
+        "body": "A private space for the people who matter to you. You decide who joins and what you share."
+      }
     }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "signIn": {
+      "title": "Welcome back",
+      "subtitle": "Sign in with your email and password to keep up with your people.",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "goToSignUp": "Create account"
+    },
+    "signUp": {
+      "title": "Create your account",
+      "subtitle": "All we need is your name, an email and a password.",
+      "name": "Your name",
+      "nameHelper": "This is how people in your families will see you.",
+      "passwordHelper": "At least {{min}} characters.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "goToSignIn": "Sign in",
+      "confirmTitle": "Check your email",
+      "confirmBody": "We sent a confirmation link to {{email}}. Open it, then sign in.",
+      "successTitle": "Account created",
+      "successBody": "Your account is ready. Welcome to Ounira."
+    }
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "openAccount": "Your account"
+  },
+  "account": {
+    "title": "Your account",
+    "name": "Your name",
+    "nameHelper": "This is how people in your families will see you.",
+    "nameSaved": "Name saved.",
+    "language": "Language",
+    "languageDescription": "Saved to your account, so it follows you to any device.",
+    "session": "Session",
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out"
   }
 }

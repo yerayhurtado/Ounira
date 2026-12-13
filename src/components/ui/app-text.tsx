@@ -7,7 +7,7 @@ export type AppTextProps = TextProps & {
   color?: ColorToken;
 };
 
-const headingVariants: readonly TypographyVariant[] = ['display', 'title', 'heading'];
+const headingVariants: readonly TypographyVariant[] = ['hero', 'display', 'title', 'heading'];
 
 /**
  * The only way screens should render text, so type and color always come from tokens.

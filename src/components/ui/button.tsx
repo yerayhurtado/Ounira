@@ -4,7 +4,15 @@ import { colors, minTouchTarget, radii, spacing, type ColorToken } from '@/theme
 
 import { AppText } from './app-text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'destructive'
+  /** Main action on a brand-colored background. */
+  | 'inverse'
+  /** Quiet action on a brand-colored background. */
+  | 'inverseQuiet';
 
 export type ButtonProps = {
   label: string;
@@ -50,6 +58,18 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
     backgroundPressed: colors.errorPressed,
     border: colors.error,
     label: 'textOnDestructive',
+  },
+  inverse: {
+    background: colors.surface,
+    backgroundPressed: colors.surfaceBrandSubtle,
+    border: colors.surface,
+    label: 'brand',
+  },
+  inverseQuiet: {
+    background: 'transparent',
+    backgroundPressed: colors.brandPressed,
+    border: 'transparent',
+    label: 'textOnBrand',
   },
 };
 

@@ -1,0 +1,92 @@
+import { useMutation } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText, Button, InlineMessage, PasswordField, TextField } from '@/components/ui';
+import { toAppErrorCode } from '@/lib/errors';
+import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
+import { validateEmail, validateRequired } from '@/lib/validation/rules';
+import { spacing } from '@/theme';
+
+import { AuthFrame } from './auth-frame';
+import { signIn } from './auth-repository';
+
+export function SignInScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  // On success the session changes and the route guard opens the signed-in area.
+  const signInMutation = useMutation({ mutationFn: () => signIn(email, password) });
+
+  const emailIssue = validateEmail(email);
+  const passwordIssue = validateRequired(password);
+
+  function handleSubmit() {
+    setSubmitted(true);
+    if (emailIssue === null && passwordIssue === null) {
+      signInMutation.mutate();
+    }
+  }
+
+  return (
+    <AuthFrame title={t('auth.signIn.title')} subtitle={t('auth.signIn.subtitle')}>
+      <View style={styles.form}>
+        {signInMutation.isError ? (
+          <InlineMessage tone="error">
+            {t(`errors.${toAppErrorCode(signInMutation.error)}`)}
+          </InlineMessage>
+        ) : null}
+        <TextField
+          label={t('auth.email')}
+          value={email}
+          onChangeText={setEmail}
+          error={submitted ? fieldIssueMessage(t, emailIssue) : undefined}
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="username"
+          returnKeyType="next"
+        />
+        <PasswordField
+          label={t('auth.password')}
+          value={password}
+          onChangeText={setPassword}
+          error={submitted ? fieldIssueMessage(t, passwordIssue) : undefined}
+          autoComplete="current-password"
+          textContentType="password"
+          returnKeyType="done"
+          onSubmitEditing={handleSubmit}
+        />
+        <Button
+          label={t('auth.signIn.submit')}
+          loading={signInMutation.isPending}
+          onPress={handleSubmit}
+        />
+      </View>
+      <View style={styles.alternative}>
+        <AppText color="textSecondary">{t('auth.signIn.noAccount')}</AppText>
+        <Button
+          label={t('auth.signIn.goToSignUp')}
+          variant="tertiary"
+          onPress={() => router.replace('/sign-up')}
+        />
+      </View>
+    </AuthFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: {
+    gap: spacing.lg,
+  },
+  alternative: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+});

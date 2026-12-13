@@ -6,16 +6,33 @@ import {
   Manrope_600SemiBold,
   useFonts,
 } from '@expo-google-fonts/manrope';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useIntroState } from '@/features/auth/intro-store';
+import { SessionProvider, useSession } from '@/features/auth/session-provider';
+import { queryClient } from '@/lib/query/query-client';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </SessionProvider>
+    </QueryClientProvider>
+  );
+}
+
+function RootNavigator() {
+  const session = useSession();
+  const introState = useIntroState();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
     Manrope_500Medium,
@@ -23,7 +40,10 @@ export default function RootLayout() {
   });
 
   // If the fonts fail to load the app still opens, falling back to the system font.
-  const ready = fontsLoaded || fontError !== null;
+  const fontsReady = fontsLoaded || fontError !== null;
+  // Private screens must not render until we know whether there is a session, and the
+  // signed-out area needs to know whether to start with the welcome screens.
+  const ready = fontsReady && session.status !== 'loading' && introState !== 'unknown';
 
   useEffect(() => {
     if (ready) {
@@ -36,14 +56,19 @@ export default function RootLayout() {
   }
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
-    </>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      {/* These guards decide what is shown, not what is allowed: the database enforces access. */}
+      <Stack.Protected guard={session.status === 'signedIn'}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={session.status === 'signedOut'}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   );
 }

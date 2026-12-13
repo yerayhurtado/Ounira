@@ -20,7 +20,8 @@
           "backgroundColor": "#F8F8F4"
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
