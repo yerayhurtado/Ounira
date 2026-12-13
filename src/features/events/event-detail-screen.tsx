@@ -1,0 +1,340 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import type { ComponentProps } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { Screen } from '@/components/layout/screen';
+import {
+  AppText,
+  Button,
+  ConfirmDialog,
+  ErrorState,
+  InlineMessage,
+  LoadingState,
+} from '@/components/ui';
+import { useSignedInUser } from '@/features/auth/session-provider';
+import { useActiveFamily } from '@/features/families/active-family-provider';
+import { useFamilyMembers } from '@/features/families/use-families';
+import { toAppErrorCode } from '@/lib/errors';
+import { colors, radii, spacing, type ColorToken } from '@/theme';
+
+import { eventWhen, type EventWhen } from './event-format';
+import { canEditEvents } from './permissions';
+import {
+  attendanceAnswers,
+  type AttendanceStatus,
+  type EventParticipant,
+  type FamilyEvent,
+} from './types';
+import { useDeleteEvent, useEvent, useRespondToEvent } from './use-events';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+const statusLook: Record<AttendanceStatus, { icon: IconName; color: ColorToken }> = {
+  going: { icon: 'checkmark-circle', color: 'success' },
+  maybe: { icon: 'help-circle', color: 'warning' },
+  not_going: { icon: 'close-circle', color: 'error' },
+  pending: { icon: 'ellipse-outline', color: 'textSecondary' },
+};
+
+export function EventDetailScreen({ eventId }: { eventId: string }) {
+  const { t } = useTranslation();
+  const event = useEvent(eventId);
+
+  return (
+    <Screen scroll hasHeader>
+      {event.isPending ? (
+        <LoadingState label={t('common.loading')} />
+      ) : event.isError ? (
+        <ErrorState
+          message={t(`errors.${toAppErrorCode(event.error)}`)}
+          retryLabel={t('common.retry')}
+          onRetry={() => void event.refetch()}
+        />
+      ) : (
+        <EventDetail event={event.data} />
+      )}
+    </Screen>
+  );
+}
+
+function EventDetail({ event }: { event: FamilyEvent }) {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { userId } = useSignedInUser();
+  const { families } = useActiveFamily();
+  const members = useFamilyMembers(event.familyId);
+  const respond = useRespondToEvent(event.familyId, event.id);
+  const remove = useDeleteEvent(event.familyId, event.id);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  // The role that counts is the one held in the event's own family, which may not be
+  // the family currently on screen.
+  const role = families.find((family) => family.id === event.familyId)?.role;
+  const mayEdit = role !== undefined && canEditEvents(role);
+
+  const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
+  const people = event.participants
+    .filter((participant) => names.has(participant.userId))
+    .sort(
+      (a, b) =>
+        Number(b.isResponsible) - Number(a.isResponsible) ||
+        (names.get(a.userId) ?? '').localeCompare(names.get(b.userId) ?? ''),
+    );
+  const mine = event.participants.find((participant) => participant.userId === userId);
+
+  return (
+    <View style={styles.sections}>
+      <View style={styles.summary}>
+        <AppText variant="display">{event.title}</AppText>
+        <Fact icon="time-outline">{whenText(eventWhen(event, i18n.language), t)}</Fact>
+        {event.locationLabel !== null ? (
+          <Fact icon="location-outline">{event.locationLabel}</Fact>
+        ) : null}
+        {event.description !== null ? (
+          <AppText color="textSecondary" style={styles.description}>
+            {event.description}
+          </AppText>
+        ) : null}
+      </View>
+
+      {mine !== undefined ? (
+        <View style={styles.section}>
+          <AppText variant="heading">{t('events.answer.title')}</AppText>
+          <View style={styles.answers}>
+            {attendanceAnswers.map((answer) => (
+              <View key={answer} style={styles.answer}>
+                <Button
+                  label={t(`events.answer.${answer}`)}
+                  variant={mine.status === answer ? 'primary' : 'secondary'}
+                  selected={mine.status === answer}
+                  loading={respond.isPending && respond.variables === answer}
+                  disabled={respond.isPending}
+                  onPress={() => respond.mutate(answer)}
+                />
+              </View>
+            ))}
+          </View>
+          {respond.isError ? (
+            <InlineMessage tone="error">
+              {t(`errors.${toAppErrorCode(respond.error)}`)}
+            </InlineMessage>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View style={styles.section}>
+        <AppText variant="heading">{t('events.people')}</AppText>
+        {members.isPending ? (
+          <LoadingState label={t('common.loading')} />
+        ) : people.length === 0 ? (
+          <AppText color="textSecondary">{t('events.noPeople')}</AppText>
+        ) : (
+          <View style={styles.people}>
+            {people.map((participant, index) => (
+              <Person
+                key={participant.userId}
+                participant={participant}
+                name={names.get(participant.userId) ?? ''}
+                isSelf={participant.userId === userId}
+                first={index === 0}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+
+      {mayEdit ? (
+        <View style={styles.actions}>
+          <Button
+            label={t('events.edit')}
+            variant="secondary"
+            onPress={() =>
+              router.push({ pathname: '/event/[eventId]/edit', params: { eventId: event.id } })
+            }
+          />
+          <Button
+            label={t('events.delete.action')}
+            variant="destructiveQuiet"
+            onPress={() => {
+              remove.reset();
+              setConfirmingDelete(true);
+            }}
+          />
+        </View>
+      ) : null}
+
+      <ConfirmDialog
+        visible={confirmingDelete}
+        title={t('events.delete.title')}
+        message={t('events.delete.message')}
+        confirmLabel={t('events.delete.confirm')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        loading={remove.isPending}
+        error={remove.isError ? t(`errors.${toAppErrorCode(remove.error)}`) : undefined}
+        onConfirm={() =>
+          remove.mutate(undefined, {
+            onSuccess: () => {
+              setConfirmingDelete(false);
+              router.back();
+            },
+          })
+        }
+        onCancel={() => setConfirmingDelete(false)}
+      />
+    </View>
+  );
+}
+
+function whenText(when: EventWhen, t: ReturnType<typeof useTranslation>['t']): string {
+  switch (when.kind) {
+    case 'timed':
+      return t('events.when.timed', when);
+    case 'allDay':
+      return t('events.when.allDay', when);
+    case 'range':
+      return t('events.when.range', when);
+    case 'allDayRange':
+      return t('events.when.allDayRange', when);
+  }
+}
+
+function Fact({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <View style={styles.fact}>
+      <Ionicons name={icon} size={20} color={colors.brand} style={styles.factIcon} />
+      <AppText style={styles.factText}>{children}</AppText>
+    </View>
+  );
+}
+
+function Person({
+  participant,
+  name,
+  isSelf,
+  first,
+}: {
+  participant: EventParticipant;
+  name: string;
+  isSelf: boolean;
+  first: boolean;
+}) {
+  const { t } = useTranslation();
+  const shownName = isSelf ? t('family.memberYou', { name }) : name;
+  const status = t(`events.status.${participant.status}`);
+  const look = statusLook[participant.status];
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={t(
+        participant.isResponsible
+          ? 'events.participantResponsibleLabel'
+          : 'events.participantLabel',
+        { name: shownName, status },
+      )}
+      style={[styles.person, !first && styles.personDivider]}
+    >
+      <View style={styles.initial}>
+        <AppText variant="bodyStrong" color="brand">
+          {name.trim().charAt(0).toLocaleUpperCase()}
+        </AppText>
+      </View>
+      <View style={styles.personText}>
+        <AppText variant="bodyStrong">{shownName}</AppText>
+        {participant.isResponsible ? (
+          <View style={styles.tag}>
+            <AppText variant="caption" color="brand">
+              {t('events.responsibleTag')}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.status}>
+        <Ionicons name={look.icon} size={18} color={colors[look.color]} />
+        <AppText variant="caption" color="textSecondary">
+          {status}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  sections: {
+    gap: spacing.xxl,
+  },
+  summary: {
+    gap: spacing.md,
+  },
+  description: {
+    marginTop: spacing.xs,
+  },
+  fact: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  factIcon: {
+    // Sits on the first line of the text beside it.
+    marginTop: 2,
+  },
+  factText: {
+    flex: 1,
+  },
+  section: {
+    gap: spacing.md,
+  },
+  answers: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  answer: {
+    flex: 1,
+  },
+  people: {
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  person: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+  },
+  personDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  initial: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
+  personText: {
+    flex: 1,
+    alignItems: 'flex-start',
+    gap: spacing.xxs,
+  },
+  tag: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    borderRadius: radii.full,
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  actions: {
+    gap: spacing.sm,
+  },
+});

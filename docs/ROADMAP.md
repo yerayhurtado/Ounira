@@ -38,6 +38,8 @@ This roadmap is a proposed sequence, not a promise of dates. Prioritize security
 
 **Exit criteria:** family members can coordinate events and clearly see who is responsible and who has confirmed.
 
+Status: built and verified in the browser against the local database, except event filtering, which has not been started. Not yet tried on a phone. Recurring events remain P1.
+
 ## Phase 3 — Tasks
 
 - Create and edit tasks.

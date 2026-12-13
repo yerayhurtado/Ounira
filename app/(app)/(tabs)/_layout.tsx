@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
 
 import { AppTabBar } from '@/components/navigation/app-tab-bar';
+import { canEditEvents } from '@/features/events/permissions';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { canManageInvitations } from '@/features/families/permissions';
 import { CreateSheet } from '@/features/navigation/create-sheet';
@@ -38,7 +39,13 @@ export default function TabsLayout() {
   const family = useRequiredActiveFamily();
   const [creating, setCreating] = useState(false);
 
-  // Decides what is offered. Whether an invitation can really be created is the database's call.
+  // These decide what is offered. Whether each thing can really be done is the database's call.
+  const addEvent = canEditEvents(family.role)
+    ? () => {
+        setCreating(false);
+        router.push('/event/new');
+      }
+    : undefined;
   const invite = canManageInvitations(family.role)
     ? () => {
         setCreating(false);
@@ -71,7 +78,12 @@ export default function TabsLayout() {
           options={{ title: t('tabs.family'), tabBarIcon: icon('people-outline', 'people') }}
         />
       </Tabs>
-      <CreateSheet visible={creating} onInvite={invite} onClose={() => setCreating(false)} />
+      <CreateSheet
+        visible={creating}
+        onEvent={addEvent}
+        onInvite={invite}
+        onClose={() => setCreating(false)}
+      />
     </>
   );
 }

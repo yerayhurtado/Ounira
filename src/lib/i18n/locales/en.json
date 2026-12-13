@@ -24,7 +24,9 @@
     "invitation_limit_reached": "This family has too many pending invitations. Revoke one before creating another.",
     "reset_code_invalid": "That code is not correct or has expired. Ask for a new one.",
     "same_password": "Choose a password different from your previous one. Ask for a new code to try again.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "Something went wrong. Please try again.",
+    "event_not_found": "This event no longer exists or you do not have access to it.",
+    "invalid_participants": "One of the people you chose is no longer in the family. Check the list and try again."
   },
   "validation": {
     "required": "This field is required.",
@@ -216,10 +218,6 @@
     "signOut": "Sign out"
   },
   "upcoming": {
-    "calendar": {
-      "title": "The shared calendar is coming soon",
-      "body": "This is where you will see your family's plans and who is taking care of what."
-    },
     "tasks": {
       "title": "Tasks are coming soon",
       "body": "This is where you will share out what needs doing and see what is done."
@@ -234,5 +232,94 @@
     "invite": "Invite someone",
     "inviteHint": "Share a code so they can join your family.",
     "soon": "Coming soon"
+  },
+  "calendar": {
+    "today": "Today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dayWithEvents_one": "{{date}}, {{count}} event",
+    "dayWithEvents_other": "{{date}}, {{count}} events",
+    "empty": "Nothing on this day.",
+    "addEvent": "Add event"
+  },
+  "events": {
+    "title": "Event",
+    "newTitle": "New event",
+    "editTitle": "Edit event",
+    "allDay": "All day",
+    "agenda": {
+      "from": "From {{time}}",
+      "until": "Until {{time}}"
+    },
+    "when": {
+      "timed": "{{day}} · {{start}} – {{end}}",
+      "allDay": "{{day}} · All day",
+      "range": "{{start}} – {{end}}",
+      "allDayRange": "{{start}} – {{end}} · All day"
+    },
+    "responsible_one": "Responsible: {{names}}",
+    "responsible_other": "Responsible: {{names}}",
+    "noResponsible": "Nobody responsible",
+    "responsibleTag": "Responsible",
+    "rowLabel": "{{title}}. {{time}}. {{responsible}}",
+    "status": {
+      "pending": "No answer yet",
+      "going": "Going",
+      "maybe": "Maybe",
+      "not_going": "Not going"
+    },
+    "myStatus": {
+      "pending": "You have not answered",
+      "going": "You are going",
+      "maybe": "You might go",
+      "not_going": "You are not going"
+    },
+    "answer": {
+      "title": "Are you going?",
+      "going": "Going",
+      "maybe": "Maybe",
+      "not_going": "Not going"
+    },
+    "people": "People",
+    "noPeople": "Nobody is included in this event yet.",
+    "participantLabel": "{{name}}, {{status}}",
+    "participantResponsibleLabel": "{{name}}, responsible, {{status}}",
+    "edit": "Edit",
+    "delete": {
+      "action": "Delete event",
+      "title": "Delete this event?",
+      "message": "It will be deleted for the whole family. This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "form": {
+      "title": "Title",
+      "allDay": "All day",
+      "starts": "Starts",
+      "ends": "Ends",
+      "startDate": "Start day: {{value}}",
+      "startTime": "Start time: {{value}}",
+      "endDate": "End day: {{value}}",
+      "endTime": "End time: {{value}}",
+      "location": "Place",
+      "locationHelper": "Optional. For example: \"School gate\".",
+      "notes": "Notes",
+      "notesHelper": "Optional.",
+      "people": "Who takes part?",
+      "peopleHelper": "Mark who the event includes and who is in charge.",
+      "includes": "Include {{name}}",
+      "responsible": "Responsible",
+      "responsibleFor": "{{name}} is in charge",
+      "create": "Create event",
+      "save": "Save changes",
+      "endBeforeStart": "The end must be after the start.",
+      "timeChangeNotice": "If you change the day or the time, everyone will be asked to answer again.",
+      "pickDay": "Choose the day",
+      "pickTime": "Choose the time",
+      "hour": "Hour",
+      "minutes": "Minutes",
+      "done": "Done",
+      "tooLong": "An event can last one year at most.",
+      "viewerNotice": "With your role you can see the calendar, but not create or change events."
+    }
   }
 }

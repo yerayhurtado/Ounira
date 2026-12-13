@@ -24,7 +24,9 @@
     "invitation_limit_reached": "Esta familia tiene demasiadas invitaciones pendientes. Revoca alguna antes de crear otra.",
     "reset_code_invalid": "Ese código no es correcto o ha caducado. Pide uno nuevo.",
     "same_password": "Elige una contraseña distinta de la que tenías. Pide un código nuevo para intentarlo otra vez.",
-    "unknown": "Algo ha fallado. Inténtalo de nuevo."
+    "unknown": "Algo ha fallado. Inténtalo de nuevo.",
+    "event_not_found": "Este evento ya no existe o no tienes acceso a él.",
+    "invalid_participants": "Alguna de las personas elegidas ya no está en la familia. Revisa la lista e inténtalo de nuevo."
   },
   "validation": {
     "required": "Este campo es obligatorio.",
@@ -216,10 +218,6 @@
     "signOut": "Cerrar sesión"
   },
   "upcoming": {
-    "calendar": {
-      "title": "El calendario compartido llegará pronto",
-      "body": "Aquí verás los planes de tu familia y quién se encarga de cada cosa."
-    },
     "tasks": {
       "title": "Las tareas llegarán pronto",
       "body": "Aquí repartiréis lo que hay que hacer y veréis qué está hecho."
@@ -234,5 +232,94 @@
     "invite": "Invitar a alguien",
     "inviteHint": "Comparte un código para que se una a tu familia.",
     "soon": "Próximamente"
+  },
+  "calendar": {
+    "today": "Hoy",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "dayWithEvents_one": "{{date}}, {{count}} evento",
+    "dayWithEvents_other": "{{date}}, {{count}} eventos",
+    "empty": "No hay nada este día.",
+    "addEvent": "Añadir evento"
+  },
+  "events": {
+    "title": "Evento",
+    "newTitle": "Nuevo evento",
+    "editTitle": "Editar evento",
+    "allDay": "Todo el día",
+    "agenda": {
+      "from": "Desde las {{time}}",
+      "until": "Hasta las {{time}}"
+    },
+    "when": {
+      "timed": "{{day}} · {{start}} – {{end}}",
+      "allDay": "{{day}} · Todo el día",
+      "range": "{{start}} – {{end}}",
+      "allDayRange": "{{start}} – {{end}} · Todo el día"
+    },
+    "responsible_one": "Responsable: {{names}}",
+    "responsible_other": "Responsables: {{names}}",
+    "noResponsible": "Sin responsable",
+    "responsibleTag": "Responsable",
+    "rowLabel": "{{title}}. {{time}}. {{responsible}}",
+    "status": {
+      "pending": "Sin responder",
+      "going": "Va",
+      "maybe": "Quizá",
+      "not_going": "No va"
+    },
+    "myStatus": {
+      "pending": "Te falta responder",
+      "going": "Vas",
+      "maybe": "Quizá vayas",
+      "not_going": "No vas"
+    },
+    "answer": {
+      "title": "¿Vas a ir?",
+      "going": "Voy",
+      "maybe": "Quizá",
+      "not_going": "No voy"
+    },
+    "people": "Personas",
+    "noPeople": "Todavía no hay nadie incluido en este evento.",
+    "participantLabel": "{{name}}, {{status}}",
+    "participantResponsibleLabel": "{{name}}, responsable, {{status}}",
+    "edit": "Editar",
+    "delete": {
+      "action": "Eliminar evento",
+      "title": "¿Eliminar este evento?",
+      "message": "Se eliminará para toda la familia. No se puede deshacer.",
+      "confirm": "Eliminar"
+    },
+    "form": {
+      "title": "Título",
+      "allDay": "Todo el día",
+      "starts": "Empieza",
+      "ends": "Termina",
+      "startDate": "Día de inicio: {{value}}",
+      "startTime": "Hora de inicio: {{value}}",
+      "endDate": "Día de fin: {{value}}",
+      "endTime": "Hora de fin: {{value}}",
+      "location": "Lugar",
+      "locationHelper": "Opcional. Por ejemplo: «Puerta del colegio».",
+      "notes": "Notas",
+      "notesHelper": "Opcional.",
+      "people": "¿Quién participa?",
+      "peopleHelper": "Marca a quién incluye el evento y quién se encarga.",
+      "includes": "Incluir a {{name}}",
+      "responsible": "Responsable",
+      "responsibleFor": "{{name}} se encarga",
+      "create": "Crear evento",
+      "save": "Guardar cambios",
+      "endBeforeStart": "El final debe ser posterior al inicio.",
+      "timeChangeNotice": "Al cambiar el día o la hora, se pedirá a todas las personas que respondan de nuevo.",
+      "pickDay": "Elige el día",
+      "pickTime": "Elige la hora",
+      "hour": "Hora",
+      "minutes": "Minutos",
+      "done": "Listo",
+      "tooLong": "Un evento puede durar un año como máximo.",
+      "viewerNotice": "Con tu rol puedes ver el calendario, pero no crear ni cambiar eventos."
+    }
   }
 }

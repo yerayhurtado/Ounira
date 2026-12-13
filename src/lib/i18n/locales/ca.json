@@ -24,7 +24,9 @@
     "invitation_limit_reached": "Aquesta família té massa invitacions pendents. Revoca'n alguna abans de crear-ne una altra.",
     "reset_code_invalid": "Aquest codi no és correcte o ha caducat. Demana'n un de nou.",
     "same_password": "Tria una contrasenya diferent de la que tenies. Demana un codi nou per tornar-ho a provar.",
-    "unknown": "Alguna cosa ha fallat. Torna-ho a provar."
+    "unknown": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "event_not_found": "Aquest esdeveniment ja no existeix o no hi tens accés.",
+    "invalid_participants": "Alguna de les persones triades ja no és a la família. Revisa la llista i torna-ho a provar."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
@@ -216,10 +218,6 @@
     "signOut": "Tanca la sessió"
   },
   "upcoming": {
-    "calendar": {
-      "title": "El calendari compartit arribarà aviat",
-      "body": "Aquí veuràs els plans de la teva família i qui s'encarrega de cada cosa."
-    },
     "tasks": {
       "title": "Les tasques arribaran aviat",
       "body": "Aquí repartireu el que cal fer i veureu què està fet."
@@ -234,5 +232,94 @@
     "invite": "Convida algú",
     "inviteHint": "Comparteix un codi perquè s'uneixi a la teva família.",
     "soon": "Aviat"
+  },
+  "calendar": {
+    "today": "Avui",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes següent",
+    "dayWithEvents_one": "{{date}}, {{count}} esdeveniment",
+    "dayWithEvents_other": "{{date}}, {{count}} esdeveniments",
+    "empty": "No hi ha res aquest dia.",
+    "addEvent": "Afegeix un esdeveniment"
+  },
+  "events": {
+    "title": "Esdeveniment",
+    "newTitle": "Nou esdeveniment",
+    "editTitle": "Edita l'esdeveniment",
+    "allDay": "Tot el dia",
+    "agenda": {
+      "from": "Des de les {{time}}",
+      "until": "Fins a les {{time}}"
+    },
+    "when": {
+      "timed": "{{day}} · {{start}} – {{end}}",
+      "allDay": "{{day}} · Tot el dia",
+      "range": "{{start}} – {{end}}",
+      "allDayRange": "{{start}} – {{end}} · Tot el dia"
+    },
+    "responsible_one": "Responsable: {{names}}",
+    "responsible_other": "Responsables: {{names}}",
+    "noResponsible": "Sense responsable",
+    "responsibleTag": "Responsable",
+    "rowLabel": "{{title}}. {{time}}. {{responsible}}",
+    "status": {
+      "pending": "Sense resposta",
+      "going": "Hi va",
+      "maybe": "Potser",
+      "not_going": "No hi va"
+    },
+    "myStatus": {
+      "pending": "Et falta respondre",
+      "going": "Hi vas",
+      "maybe": "Potser hi vas",
+      "not_going": "No hi vas"
+    },
+    "answer": {
+      "title": "Hi aniràs?",
+      "going": "Hi vaig",
+      "maybe": "Potser",
+      "not_going": "No hi vaig"
+    },
+    "people": "Persones",
+    "noPeople": "Encara no hi ha ningú inclòs en aquest esdeveniment.",
+    "participantLabel": "{{name}}, {{status}}",
+    "participantResponsibleLabel": "{{name}}, responsable, {{status}}",
+    "edit": "Edita",
+    "delete": {
+      "action": "Elimina l'esdeveniment",
+      "title": "Vols eliminar aquest esdeveniment?",
+      "message": "S'eliminarà per a tota la família. No es pot desfer.",
+      "confirm": "Elimina"
+    },
+    "form": {
+      "title": "Títol",
+      "allDay": "Tot el dia",
+      "starts": "Comença",
+      "ends": "Acaba",
+      "startDate": "Dia d'inici: {{value}}",
+      "startTime": "Hora d'inici: {{value}}",
+      "endDate": "Dia de fi: {{value}}",
+      "endTime": "Hora de fi: {{value}}",
+      "location": "Lloc",
+      "locationHelper": "Opcional. Per exemple: «Porta de l'escola».",
+      "notes": "Notes",
+      "notesHelper": "Opcional.",
+      "people": "Qui hi participa?",
+      "peopleHelper": "Marca qui inclou l'esdeveniment i qui se n'encarrega.",
+      "includes": "Inclou {{name}}",
+      "responsible": "Responsable",
+      "responsibleFor": "{{name}} se n'encarrega",
+      "create": "Crea l'esdeveniment",
+      "save": "Desa els canvis",
+      "endBeforeStart": "El final ha de ser posterior a l'inici.",
+      "timeChangeNotice": "En canviar el dia o l'hora, es demanarà a totes les persones que tornin a respondre.",
+      "pickDay": "Tria el dia",
+      "pickTime": "Tria l'hora",
+      "hour": "Hora",
+      "minutes": "Minuts",
+      "done": "Fet",
+      "tooLong": "Un esdeveniment pot durar un any com a màxim.",
+      "viewerNotice": "Amb el teu rol pots veure el calendari, però no crear ni canviar esdeveniments."
+    }
   }
 }

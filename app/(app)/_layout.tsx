@@ -44,6 +44,9 @@ export default function AppLayout() {
           <Stack.Screen name="rename-family" options={{ title: t('family.rename') }} />
           <Stack.Screen name="member/[userId]" options={{ title: t('member.title') }} />
           <Stack.Screen name="invite" options={{ title: t('invitations.create.title') }} />
+          <Stack.Screen name="event/new" options={{ title: t('events.newTitle') }} />
+          <Stack.Screen name="event/[eventId]/index" options={{ title: t('events.title') }} />
+          <Stack.Screen name="event/[eventId]/edit" options={{ title: t('events.editTitle') }} />
         </Stack.Protected>
         <Stack.Protected guard={!hasFamily} redirectTo={{ name: '(tabs)' }}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />

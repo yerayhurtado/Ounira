@@ -164,7 +164,18 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Content scrolls underneath and dissolves into the page color. Screens inside the tabs leave room for the bar through `Screen`, which reads the bar's height.
 - The bar steps aside while the keyboard is open.
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
-- Calendar and Tasks currently open a notice saying they are coming. They are placeholders, not features.
+- Tasks currently opens a notice saying it is coming. It is a placeholder, not a feature.
+
+Calendar and events (`src/features/events`):
+- The Calendar tab is one month as a grid, and under it everything that happens on the chosen day. A dot marks the days that have something. Today is outlined; the chosen day is filled. Moving to another month chooses its first day, so the list below always belongs to a day that is on screen, and a "Today" control appears whenever the view has left today.
+- Each line of the day says when, what, and who is responsible, so nobody has to open an event to learn whose job it is. An event with nobody responsible says so in the warning color. A person the event includes also sees their own answer, highlighted while they have not answered.
+- All-day events come first, then the rest by start time. An event that crosses midnight appears on each of its days, reading "From 22:00" and "Until 02:00".
+- The event screen shows the event, the person's own answer as three buttons (going, maybe, not going), and every participant with their answer as an icon plus words, never color alone. Editing and deleting are offered to the roles that may do them; deleting asks first.
+- The event form is shared by creating and editing. A new event starts at the next full hour, lasts an hour, and includes its creator as responsible; all of it can be changed. Moving the start moves the end with it. An end before the start is flagged next to the fields as soon as it happens.
+- Days are chosen on the same month grid as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen with two taps, an hour and the minutes in steps of five, with every option visible. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
+- Editing an event that people have answered warns, before saving, that moving its day or time asks everyone again.
+- Week starts on the day the person's region uses. Dates and times are written by the platform in the app's language; an all-day event is the same date for everyone, whatever their timezone.
+- Not built yet: recurring events, filters, colors or categories, and any notification about events.
 
 Launch screen (`LaunchScreen` in `src/components/brand`):
 - While the app starts, the person sees forest green with the reverse symbol in the exact center and the wordmark arriving just under it. When the app is ready the screen fades away.

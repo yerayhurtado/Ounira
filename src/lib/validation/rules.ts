@@ -11,6 +11,9 @@ export type FieldIssue =
 
 export const displayNameMaxLength = 80;
 export const familyNameMaxLength = 80;
+export const eventTitleMaxLength = 120;
+export const eventLocationMaxLength = 160;
+export const eventDescriptionMaxLength = 2000;
 export const passwordMinLength = 8;
 /** bcrypt, which hashes the password on the server, ignores anything past 72 bytes. */
 export const passwordMaxLength = 72;
@@ -35,6 +38,15 @@ export function validateDisplayName(value: string): FieldIssue | null {
 
 export function validateFamilyName(value: string): FieldIssue | null {
   return validateName(value, familyNameMaxLength);
+}
+
+export function validateEventTitle(value: string): FieldIssue | null {
+  return validateName(value, eventTitleMaxLength);
+}
+
+/** For text a person may leave empty: only its length can be wrong. */
+export function validateOptionalText(value: string, max: number): FieldIssue | null {
+  return value.trim().length > max ? { kind: 'tooLong', max } : null;
 }
 
 export function validateEmail(value: string): FieldIssue | null {

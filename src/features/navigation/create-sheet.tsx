@@ -6,6 +6,8 @@ import { spacing } from '@/theme';
 
 export type CreateSheetProps = {
   visible: boolean;
+  /** Leave undefined when the person's role cannot add events: the option is then not offered. */
+  onEvent?: () => void;
   /** Leave undefined when the person's role cannot invite: the option is then not offered. */
   onInvite?: () => void;
   onClose: () => void;
@@ -13,9 +15,9 @@ export type CreateSheetProps = {
 
 /**
  * What the middle button of the tab bar opens: the things a person can add to the
- * family. Events and tasks are not built yet, so they are listed as coming, not faked.
+ * family. Tasks are not built yet, so they are listed as coming, not faked.
  */
-export function CreateSheet({ visible, onInvite, onClose }: CreateSheetProps) {
+export function CreateSheet({ visible, onEvent, onInvite, onClose }: CreateSheetProps) {
   const { t } = useTranslation();
 
   return (
@@ -26,12 +28,14 @@ export function CreateSheet({ visible, onInvite, onClose }: CreateSheetProps) {
       onClose={onClose}
     >
       <View style={styles.options}>
-        <SheetOption
-          icon="calendar-outline"
-          label={t('create.event')}
-          hint={t('create.eventHint')}
-          unavailableLabel={t('create.soon')}
-        />
+        {onEvent !== undefined ? (
+          <SheetOption
+            icon="calendar-outline"
+            label={t('create.event')}
+            hint={t('create.eventHint')}
+            onPress={onEvent}
+          />
+        ) : null}
         <SheetOption
           icon="checkbox-outline"
           label={t('create.task')}

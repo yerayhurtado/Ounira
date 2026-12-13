@@ -1,0 +1,135 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Screen } from '@/components/layout/screen';
+import { ErrorState, InlineMessage, LoadingState } from '@/components/ui';
+import { useSignedInUser } from '@/features/auth/session-provider';
+import {
+  useActiveFamily,
+  useRequiredActiveFamily,
+} from '@/features/families/active-family-provider';
+import { useFamilyMembers } from '@/features/families/use-families';
+import { toAppErrorCode } from '@/lib/errors';
+
+import { localDay, parseDayKey } from './calendar-dates';
+import { EventForm } from './event-form';
+import { formFromEvent, newEventForm } from './event-form-model';
+import { canEditEvents } from './permissions';
+import type { FamilyEvent } from './types';
+import { useCreateEvent, useEvent, useUpdateEvent } from './use-events';
+
+/** Creating an event in the active family, on the given day when one was chosen. */
+export function NewEventScreen({ day }: { day?: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const family = useRequiredActiveFamily();
+  const { userId } = useSignedInUser();
+  const members = useFamilyMembers(family.id);
+  const create = useCreateEvent(family.id);
+  const [initial] = useState(() => {
+    const now = new Date();
+    return newEventForm(
+      (day !== undefined ? parseDayKey(day) : null) ?? localDay(now),
+      now,
+      userId,
+    );
+  });
+
+  return (
+    <Screen scroll hasHeader>
+      {!canEditEvents(family.role) ? (
+        <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
+      ) : members.isPending ? (
+        <LoadingState label={t('common.loading')} />
+      ) : members.isError ? (
+        <ErrorState
+          message={t(`errors.${toAppErrorCode(members.error)}`)}
+          retryLabel={t('common.retry')}
+          onRetry={() => void members.refetch()}
+        />
+      ) : (
+        <EventForm
+          initial={initial}
+          members={members.data}
+          userId={userId}
+          submitLabel={t('events.form.create')}
+          pending={create.isPending}
+          error={create.error}
+          onSubmit={(draft) =>
+            create.mutate(draft, {
+              // The new event takes this screen's place, so going back returns to where it began.
+              onSuccess: (eventId) =>
+                router.replace({ pathname: '/event/[eventId]', params: { eventId } }),
+            })
+          }
+        />
+      )}
+    </Screen>
+  );
+}
+
+export function EditEventScreen({ eventId }: { eventId: string }) {
+  const { t } = useTranslation();
+  const event = useEvent(eventId);
+
+  return (
+    <Screen scroll hasHeader>
+      {event.isPending ? (
+        <LoadingState label={t('common.loading')} />
+      ) : event.isError ? (
+        <ErrorState
+          message={t(`errors.${toAppErrorCode(event.error)}`)}
+          retryLabel={t('common.retry')}
+          onRetry={() => void event.refetch()}
+        />
+      ) : (
+        <EditEvent event={event.data} />
+      )}
+    </Screen>
+  );
+}
+
+function EditEvent({ event }: { event: FamilyEvent }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { userId } = useSignedInUser();
+  const { families } = useActiveFamily();
+  const members = useFamilyMembers(event.familyId);
+  const update = useUpdateEvent(event.familyId, event.id);
+  // The form starts from the event as it was when the screen opened. A refresh in the
+  // background must not overwrite what the person is typing.
+  const [initial] = useState(() => formFromEvent(event));
+
+  const role = families.find((family) => family.id === event.familyId)?.role;
+  if (role === undefined || !canEditEvents(role)) {
+    return <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>;
+  }
+  if (members.isPending) {
+    return <LoadingState label={t('common.loading')} />;
+  }
+  if (members.isError) {
+    return (
+      <ErrorState
+        message={t(`errors.${toAppErrorCode(members.error)}`)}
+        retryLabel={t('common.retry')}
+        onRetry={() => void members.refetch()}
+      />
+    );
+  }
+
+  return (
+    <EventForm
+      initial={initial}
+      members={members.data}
+      userId={userId}
+      submitLabel={t('events.form.save')}
+      pending={update.isPending}
+      error={update.error}
+      warnWhenPeriodChanges={event.participants.some(
+        (participant) => participant.status !== 'pending',
+      )}
+      onSubmit={(draft) => update.mutate(draft, { onSuccess: () => router.back() })}
+    />
+  );
+}

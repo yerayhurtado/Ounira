@@ -88,7 +88,7 @@ Location, notifications and permissions should be isolated behind small adapters
 - Public routes: sign-in, sign-up and password recovery as required.
 - Authenticated onboarding: profile setup and family creation/joining.
 - Main tabs: Home, Calendar, Tasks, Family, Map.
-  - As built: the bar shows Home, Calendar, Tasks and Family around a middle button that opens the add menu. Home and Family are real; Calendar and Tasks are placeholders that say so. Map is not in the bar until location sharing is built. See `docs/DESIGN_SYSTEM.md`, section 8.
+  - As built: the bar shows Home, Calendar, Tasks and Family around a middle button that opens the add menu. Home, Calendar and Family are real; Tasks is a placeholder that says so. Events open on their own screens above the tabs (`event/new`, `event/[eventId]`, `event/[eventId]/edit`). The calendar feature lives in `src/features/events`: calendar arithmetic and the form's rules are plain functions with their own tests (`calendar-dates.ts`, `event-form-model.ts`), separate from the screens. Map is not in the bar until location sharing is built. See `docs/DESIGN_SYSTEM.md`, section 8.
 - Family context must be explicit and consistently available.
 - Protected routes must wait for session resolution before rendering private content.
 - Handle deep links for invitations securely.
