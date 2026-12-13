@@ -1,0 +1,12 @@
+node_modules
+.expo
+dist
+coverage
+ios
+android
+package-lock.json
+supabase/.temp
+supabase/.branches
+CLAUDE.md
+docs
+supabase/config.jsonc

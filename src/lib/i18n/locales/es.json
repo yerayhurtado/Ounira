@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "tagline": "Más cerca de lo que importa."
+  },
+  "foundation": {
+    "notice": "Esta es una vista previa de la base de la app. El inicio de sesión y los espacios familiares llegarán después.",
+    "language": {
+      "title": "Idioma",
+      "description": "La app sigue el idioma de tu dispositivo. Aquí puedes probar los demás."
+    },
+    "greeting": {
+      "title": "Pruébalo",
+      "nameLabel": "Tu nombre",
+      "nameHelper": "Solo se usa en esta pantalla. No se guarda nada.",
+      "nameRequired": "Escribe un nombre para continuar.",
+      "submit": "Saludar",
+      "result": "Hola, {{name}}."
+    },
+    "buttons": {
+      "title": "Botones",
+      "secondary": "Acción secundaria",
+      "tertiary": "Acción terciaria",
+      "destructive": "Acción destructiva",
+      "loading": "Guardando",
+      "disabled": "No disponible"
+    }
+  }
+}

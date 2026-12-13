@@ -42,7 +42,7 @@ Suggested starting palette (validate against the actual supplied logo asset):
 - Warm off-white: `#F8F8F4`
 - White: `#FFFFFF`
 - Charcoal: `#202622`
-- Secondary text: `#68736B`
+- Secondary text: `#5E6961` (darkened from the first suggestion, `#68736B`, which fell below 4.5:1 on the muted and sage surfaces)
 - Border: `#E4E8E3`
 - Muted surface: `#F0F3EF`
 
@@ -54,9 +54,13 @@ Status colors must be semantic and accessible:
 
 Do not use the brand green for every element. Use it for primary actions, selected states and important brand moments. Check text contrast in all themes and states.
 
+The tokens live in `src/theme/colors.ts`. `src/theme/colors.test.ts` fails if an approved text or control pairing drops below WCAG AA, so add new pairings there. Only a light theme exists for now.
+
 ## 4. Typography
 
 Use a highly legible modern sans-serif such as Inter, Geist or Manrope, subject to platform and licensing compatibility.
+
+The app currently uses Manrope (SIL Open Font License) in three weights: regular, medium and semibold. The choice is isolated in `src/theme/typography.ts` and the root layout.
 
 Hierarchy:
 - Display/page title: confident, clear, not oversized.

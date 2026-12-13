@@ -7,14 +7,16 @@ Build a maintainable iOS and Android app with secure multi-family data access, a
 ## 2. Proposed stack
 
 - React Native
-- Expo
+- Expo (SDK 58)
 - TypeScript with strict mode
 - Expo Router
 - Supabase Auth and PostgreSQL
 - Supabase RLS
-- An Expo-compatible i18n solution
+- i18n: i18next and react-i18next, with expo-localization for device language detection
 - A form validation library only if it materially improves consistency
-- Expo-compatible testing and linting tools
+- Testing: Jest (jest-expo) and React Native Testing Library
+- Linting and formatting: ESLint (eslint-config-expo) and Prettier
+- Supabase CLI as a dev dependency, for local development and migrations
 
 Check the existing repository and current Expo SDK before adding or upgrading packages. Do not blindly install a package because it appears in this document.
 
@@ -64,6 +66,8 @@ docs/
 ```
 
 Adapt this structure to the repository if a sound structure already exists. Do not reorganize everything without a concrete reason.
+
+Directories are created when the first file that belongs in them is written, so not all of them exist yet. Files use kebab-case names, and tests sit next to the code they cover as `*.test.ts(x)`.
 
 ## 4. Architectural boundaries
 

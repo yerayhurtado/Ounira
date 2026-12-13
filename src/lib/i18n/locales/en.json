@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "tagline": "Closer to what matters."
+  },
+  "foundation": {
+    "notice": "This is a preview of the app's foundations. Sign-in and family spaces come next.",
+    "language": {
+      "title": "Language",
+      "description": "The app follows your device language. You can try the others here."
+    },
+    "greeting": {
+      "title": "Try it",
+      "nameLabel": "Your name",
+      "nameHelper": "Only used on this screen. Nothing is saved.",
+      "nameRequired": "Enter a name to continue.",
+      "submit": "Say hello",
+      "result": "Hello, {{name}}."
+    },
+    "buttons": {
+      "title": "Buttons",
+      "secondary": "Secondary action",
+      "tertiary": "Tertiary action",
+      "destructive": "Destructive action",
+      "loading": "Saving",
+      "disabled": "Unavailable"
+    }
+  }
+}

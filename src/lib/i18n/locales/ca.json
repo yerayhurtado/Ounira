@@ -1,0 +1,28 @@
+{
+  "brand": {
+    "tagline": "Més a prop del que importa."
+  },
+  "foundation": {
+    "notice": "Aquesta és una vista prèvia de la base de l'app. L'inici de sessió i els espais familiars arribaran després.",
+    "language": {
+      "title": "Idioma",
+      "description": "L'app segueix l'idioma del teu dispositiu. Aquí pots provar els altres."
+    },
+    "greeting": {
+      "title": "Prova-ho",
+      "nameLabel": "El teu nom",
+      "nameHelper": "Només es fa servir en aquesta pantalla. No es desa res.",
+      "nameRequired": "Escriu un nom per continuar.",
+      "submit": "Saludar",
+      "result": "Hola, {{name}}."
+    },
+    "buttons": {
+      "title": "Botons",
+      "secondary": "Acció secundària",
+      "tertiary": "Acció terciària",
+      "destructive": "Acció destructiva",
+      "loading": "S'està desant",
+      "disabled": "No disponible"
+    }
+  }
+}
