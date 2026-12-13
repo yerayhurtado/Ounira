@@ -1,21 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/tabs';
-import { use, useEffect } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { use } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
 import { useKeyboardVisible } from '@/lib/layout/use-keyboard-visible';
-import { useAnimatedValue, useNativeDriver, useReduceMotion } from '@/lib/motion/entrance';
-import {
-  colors,
-  duration,
-  easing,
-  fadeInto,
-  fontFamily,
-  minTouchTarget,
-  radii,
-  spacing,
-} from '@/theme';
+import { colors, fadeInto, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
 
 export type AppTabBarProps = BottomTabBarProps & {
   /** Accessible name of the middle button. */
@@ -120,20 +110,7 @@ type TabProps = {
 };
 
 function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
-  const reduceMotion = useReduceMotion();
-  const selection = useAnimatedValue(focused ? 1 : 0);
   const color = focused ? colors.brand : colors.textSecondary;
-
-  useEffect(() => {
-    const animation = Animated.timing(selection, {
-      toValue: focused ? 1 : 0,
-      duration: duration.quick,
-      easing: focused ? easing.enter : easing.exit,
-      useNativeDriver,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [focused, selection]);
 
   return (
     <Pressable
@@ -144,29 +121,7 @@ function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}
     >
-      <View style={styles.iconHolder}>
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.selection,
-            {
-              opacity: selection,
-              transform:
-                reduceMotion === true
-                  ? []
-                  : [
-                      {
-                        scaleX: selection.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [0.6, 1],
-                        }),
-                      },
-                    ],
-            },
-          ]}
-        />
-        {renderIcon?.({ focused, color, size: iconSize })}
-      </View>
+      <View style={styles.iconHolder}>{renderIcon?.({ focused, color, size: iconSize })}</View>
       <AppText
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -216,14 +171,9 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   iconHolder: {
-    width: 52,
-    height: 30,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  selection: {
-    borderRadius: radii.full,
-    backgroundColor: colors.surfaceBrandSubtle,
   },
   label: {
     fontFamily: fontFamily.medium,
