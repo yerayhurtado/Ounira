@@ -1,0 +1,173 @@
+# OUNIRA — Claude Code Project Instructions
+
+## 1. Product identity
+
+**Product:** Ounira  
+**Tagline:** Closer to what matters.  
+**Category:** Family organization and coordination  
+**Platforms:** iOS and Android  
+**Business model:** Freemium  
+**Languages at launch:** Spanish (`es`), Catalan (`ca`), English (`en`)
+
+Ounira helps families coordinate everyday life, shared responsibilities and care. It is not merely a task manager or calendar. It is a trusted shared space for the people who matter.
+
+The product must support different family realities without assuming that every family has the same structure:
+1. Siblings and relatives coordinating care for older parents.
+2. Separated or co-parenting families coordinating custody, school pickups and activities.
+3. Families organizing everyday schedules, tasks and commitments.
+
+Use inclusive language. Never assume a family consists of two parents and children.
+
+## 2. Product principles
+
+- Human and calm: reduce stress rather than create more notifications.
+- Clarity: every event and task should make responsibility obvious.
+- Consent and privacy: especially for location sharing and family membership.
+- Low friction: common actions should be quick and understandable.
+- Flexible family structures: support different relationships and household arrangements.
+- Reliable foundations: security, data integrity and accessibility are product features.
+- Premium restraint: polished, warm and purposeful; never decorative at the expense of usability.
+
+## 3. Non-negotiable decisions
+
+- Build for iOS and Android using React Native, Expo and TypeScript.
+- Use Expo Router for navigation.
+- Use Supabase with PostgreSQL for authentication, database and backend capabilities.
+- Enforce authorization in the backend and with Supabase Row Level Security (RLS). UI checks are never security boundaries.
+- A user may belong to multiple families.
+- Any authenticated user may create a family and invite other people, subject to sensible abuse protections.
+- Location sharing is optional, explicit, revocable and time-limited. Do not retain location history by default.
+- Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
+- Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
+- Keep the product useful when location permission is denied or unavailable.
+
+## 4. Core MVP
+
+### P0 — required foundation
+- Authentication and profile.
+- Create a family.
+- Join a family through an invitation.
+- Membership in multiple families and family switching.
+- Family roles and permissions.
+- Shared calendar and event details.
+- Event participants and attendance confirmation.
+- Tasks, assignment and completion.
+- Optional consent-based location sharing with expiry.
+- In-app notification foundation and notification preferences.
+- Language and basic account settings.
+
+### P1 — after the core is stable
+- Recurring events and tasks.
+- Better calendar filters and agenda views.
+- Activity feed.
+- Push notifications.
+- More granular family administration.
+- Premium plan foundations, only after product rules are defined.
+
+### Explicitly out of scope until separately approved
+- Full chat or social network.
+- Video calls.
+- Continuous GPS tracking or location history.
+- Medical records or clinical decision support.
+- AI assistants.
+- Payments and subscription billing implementation.
+- Public family profiles or discoverability.
+
+## 5. Technical baseline
+
+- React Native + Expo + TypeScript.
+- Expo Router.
+- Supabase Auth and PostgreSQL.
+- Supabase RLS on every user/family-scoped table.
+- A feature-oriented source structure.
+- Centralized design tokens and reusable UI primitives.
+- i18n from the beginning.
+- Form validation at the UI boundary and again on trusted server/database boundaries where applicable.
+
+Do not add libraries casually. Check current project dependencies and installed skills before selecting a package. Prefer Expo-compatible packages and official documentation.
+
+## 6. Design identity
+
+Ounira's supplied family symbol is the official logo. Do not redesign, reinterpret, stretch, crop, rotate or distort it.
+
+Brand direction:
+- Premium, warm, minimal, human and international.
+- Forest green as the central brand color.
+- Warm off-white and neutral surfaces.
+- Dark charcoal typography.
+- Restrained sage/green supporting tones.
+- Generous whitespace, clear hierarchy and purposeful motion.
+
+Logo variants:
+- Primary: forest-green symbol on a light background.
+- Reverse: white symbol on forest-green background.
+- Monochrome: dark charcoal when needed.
+- Symbol-only for app icon and compact contexts.
+- Wordmark may pair the supplied symbol with the OUNIRA name; do not alter the symbol.
+
+The interface should feel calm and confident. Avoid generic SaaS dashboards, excessive gradients, heavy glassmorphism, gratuitous rounded cards, emoji navigation and visual clutter. See `docs/DESIGN_SYSTEM.md`.
+
+## 7. Architecture and code quality
+
+- Keep UI, domain logic and data access separated.
+- Use feature-based modules.
+- Prefer small, composable components.
+- Use strict TypeScript; avoid `any`.
+- Use explicit types for database entities and domain models.
+- Keep Supabase queries in repositories/services, not scattered across components.
+- Never put secrets or service-role credentials in the client.
+- Avoid duplicated business rules.
+- Handle loading, empty, error, offline and permission-denied states.
+- Add tests for critical domain logic and authorization-sensitive flows.
+
+See `docs/ARCHITECTURE.md`, `docs/DATABASE.md` and the rules in `.claude/rules/`.
+
+## 8. Security and privacy
+
+Treat family data as private. Every read and write must be scoped to an authorized family membership or the user's own profile.
+
+Location:
+- Must be opt-in per user.
+- Must communicate what is shared, with whom and for how long.
+- Must be easy to stop.
+- Must expire automatically.
+- Must not be available to non-members or unauthorized roles.
+- Do not store a location trail by default.
+
+Never rely on client-side role checks alone. Use RLS and trusted server-side validation. See `docs/SECURITY.md`.
+
+## 9. Internationalization and accessibility
+
+- All user-facing text must use translation keys.
+- Provide `es`, `ca` and `en` translations.
+- Avoid concatenating translated fragments.
+- Support dynamic text expansion.
+- Use semantic labels, accessible touch targets, sufficient contrast and screen-reader-friendly controls.
+- Dates, times and numbers must respect locale and timezone.
+
+## 10. Claude Code workflow
+
+Before making changes:
+1. Inspect the repository and current branch.
+2. Read this file and the relevant files in `docs/` and `.claude/rules/`.
+3. Inspect existing implementation and package versions. Do not assume the project is empty.
+4. Check relevant installed skills and use them when applicable.
+5. Identify the smallest coherent implementation plan.
+
+While working:
+- Do not rewrite unrelated code.
+- Do not silently change product decisions, architecture or dependencies.
+- Ask before introducing a significant new dependency or changing a core decision.
+- Implement in small, reviewable steps.
+- Keep documentation aligned with implementation.
+- Never claim a feature is complete if it is only mocked.
+
+After working:
+1. Run relevant linting, type checks and tests available in the repository.
+2. Fix issues caused by the change.
+3. Summarize files changed, behavior implemented, checks run and known limitations.
+4. Call out any manual setup still required.
+
+## 11. Communication
+
+Speak to the user in Spanish unless asked otherwise. Write code, identifiers, branch names and technical documentation in English. Be direct and explain trade-offs clearly. If a requirement is ambiguous and materially affects architecture, security or product behavior, ask one focused question rather than inventing a decision.

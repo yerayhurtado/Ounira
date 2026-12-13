@@ -1,0 +1,153 @@
+# Ounira — Application Architecture
+
+## 1. Goals
+
+Build a maintainable iOS and Android app with secure multi-family data access, a consistent design system and clear separation between presentation and business logic.
+
+## 2. Proposed stack
+
+- React Native
+- Expo
+- TypeScript with strict mode
+- Expo Router
+- Supabase Auth and PostgreSQL
+- Supabase RLS
+- An Expo-compatible i18n solution
+- A form validation library only if it materially improves consistency
+- Expo-compatible testing and linting tools
+
+Check the existing repository and current Expo SDK before adding or upgrading packages. Do not blindly install a package because it appears in this document.
+
+## 3. Suggested structure
+
+```text
+app/
+  _layout.tsx
+  index.tsx
+  (auth)/
+  (onboarding)/
+  (tabs)/
+    _layout.tsx
+    index.tsx
+    calendar.tsx
+    tasks.tsx
+    family.tsx
+    map.tsx
+src/
+  components/
+    ui/
+    layout/
+  features/
+    auth/
+    families/
+    calendar/
+    tasks/
+    location/
+    notifications/
+    profile/
+  lib/
+    supabase/
+    i18n/
+    validation/
+  hooks/
+  services/
+  types/
+  theme/
+  utils/
+supabase/
+  migrations/
+  tests/
+assets/
+  brand/
+docs/
+.claude/
+```
+
+Adapt this structure to the repository if a sound structure already exists. Do not reorganize everything without a concrete reason.
+
+## 4. Architectural boundaries
+
+### Presentation
+Screens and components render state and dispatch user intent. They should not contain raw database queries or authorization logic.
+
+### Feature/domain
+Feature modules own domain-specific types, validation and use cases. Keep business rules explicit and testable.
+
+### Data access
+Repositories/services encapsulate Supabase queries and map database records to domain models. Avoid duplicating query definitions across screens.
+
+### Platform integrations
+Location, notifications and permissions should be isolated behind small adapters so platform behavior can be tested and replaced.
+
+## 5. Navigation and session flow
+
+- Public routes: sign-in, sign-up and password recovery as required.
+- Authenticated onboarding: profile setup and family creation/joining.
+- Main tabs: Home, Calendar, Tasks, Family, Map.
+- Family context must be explicit and consistently available.
+- Protected routes must wait for session resolution before rendering private content.
+- Handle deep links for invitations securely.
+
+Do not treat hiding a screen or button as authorization. Backend RLS remains authoritative.
+
+## 6. State management
+
+Use local component state for local UI concerns. Use a shared state mechanism only for genuinely cross-screen state such as:
+- Authenticated session/profile.
+- Active family selection.
+- User preferences.
+
+Server state should have a clear caching, invalidation and error strategy. Avoid duplicating server data into unrelated global state.
+
+## 7. Data and offline behavior
+
+The first version should prioritize reliable online behavior and clear network error states. Do not imply offline writes are synchronized unless an explicit queue/conflict strategy has been implemented.
+
+Show:
+- Loading state.
+- Empty state.
+- Error/retry state.
+- Stale data state where relevant.
+- Permission-denied state.
+
+## 8. Forms and validation
+
+- Validate required fields and date ranges.
+- Trim user-entered strings.
+- Enforce domain rules in trusted layers, not only in the UI.
+- Provide field-level, accessible error messages.
+- Prevent accidental duplicate submissions.
+
+## 9. Testing strategy
+
+Prioritize tests for:
+- Family membership and switching.
+- Role-based actions.
+- Invitation acceptance, expiry and replay protection.
+- Event participant membership.
+- Task assignment membership.
+- Location consent, expiry and revocation.
+- Locale and timezone handling.
+- Critical navigation and authentication states.
+
+Use database/RLS tests with multiple test users and families. A single-user happy-path test is insufficient for a multi-tenant product.
+
+## 10. Environment configuration
+
+- Use environment variables for public client configuration.
+- Never bundle service-role secrets.
+- Keep `.env` files out of version control.
+- Provide an `.env.example` with placeholder values only.
+- Document Supabase project setup and migrations.
+
+## 11. Implementation approach
+
+Build vertical slices:
+1. App shell, theme, i18n and auth.
+2. Family creation, invitations and membership.
+3. Calendar and attendance.
+4. Tasks and assignments.
+5. Consent-based location.
+6. Notifications and polish.
+
+Each slice should include UI, data access, authorization, error states and tests before moving on.
