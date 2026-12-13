@@ -2,7 +2,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
 import { takeIntroDestination, useIntroState } from '@/features/auth/intro-store';
-import { colors } from '@/theme';
+import { colors, duration } from '@/theme';
 
 export default function AuthLayout() {
   const router = useRouter();
@@ -20,13 +20,17 @@ export default function AuthLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.brand },
+        // A short cross-fade: the photograph changes, the form stays in place.
+        animation: 'fade',
+        animationDuration: duration.standard,
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
       {/* Until the welcome screens have been seen on this device, they come first. */}
       <Stack.Protected guard={introSeen} redirectTo={{ name: 'welcome' }}>
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
+        <Stack.Screen name="forgot-password" />
       </Stack.Protected>
       <Stack.Screen name="welcome" />
     </Stack>

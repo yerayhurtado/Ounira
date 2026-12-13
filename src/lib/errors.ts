@@ -10,6 +10,8 @@ export const appErrorCodes = [
   'weak_password',
   'email_not_confirmed',
   'rate_limited',
+  'reset_code_invalid',
+  'same_password',
   'not_authorized',
   'owner_cannot_leave',
   'family_limit_reached',

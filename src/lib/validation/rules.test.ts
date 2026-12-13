@@ -1,6 +1,7 @@
 import {
   validateDisplayName,
   validateEmail,
+  validateEmailCode,
   validateFamilyName,
   validateNewPassword,
   validateRequired,
@@ -69,5 +70,19 @@ describe('validateRequired', () => {
   it('only checks presence', () => {
     expect(validateRequired('')).toEqual({ kind: 'required' });
     expect(validateRequired('x')).toBeNull();
+  });
+});
+
+describe('validateEmailCode', () => {
+  it('accepts exactly six digits', () => {
+    expect(validateEmailCode('048213')).toBeNull();
+  });
+
+  it.each(['12345', '1234567', '12a456', '12 456'])('rejects %p', (code) => {
+    expect(validateEmailCode(code)).toEqual({ kind: 'invalidCode', length: 6 });
+  });
+
+  it('reports an empty value as required', () => {
+    expect(validateEmailCode('')).toEqual({ kind: 'required' });
   });
 });

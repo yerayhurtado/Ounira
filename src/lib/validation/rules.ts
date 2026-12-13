@@ -5,6 +5,7 @@
 export type FieldIssue =
   | { kind: 'required' }
   | { kind: 'invalidEmail' }
+  | { kind: 'invalidCode'; length: number }
   | { kind: 'tooShort'; min: number }
   | { kind: 'tooLong'; max: number };
 
@@ -64,4 +65,16 @@ export function validateNewPassword(value: string): FieldIssue | null {
 /** For signing in: only presence, so older passwords are never rejected client-side. */
 export function validateRequired(value: string): FieldIssue | null {
   return value === '' ? { kind: 'required' } : null;
+}
+
+/** Length of the one-time code sent by email. Must match `otp_length` in the auth settings. */
+export const emailCodeLength = 6;
+
+export function validateEmailCode(value: string): FieldIssue | null {
+  if (value === '') {
+    return { kind: 'required' };
+  }
+  return new RegExp(`^\\d{${emailCodeLength}}$`).test(value)
+    ? null
+    : { kind: 'invalidCode', length: emailCodeLength };
 }

@@ -11,6 +11,8 @@ export function fieldIssueMessage(t: TFunction, issue: FieldIssue | null): strin
       return t('validation.required');
     case 'invalidEmail':
       return t('validation.invalidEmail');
+    case 'invalidCode':
+      return t('validation.invalidCode', { length: issue.length });
     case 'tooShort':
       return t('validation.tooShort', { min: issue.min });
     case 'tooLong':

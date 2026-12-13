@@ -21,13 +21,16 @@
     "family_limit_reached": "You have reached the maximum number of families you can create.",
     "invitation_invalid": "That code is not valid or can no longer be used. Ask the person who invited you for a new one.",
     "invitation_limit_reached": "This family has too many pending invitations. Revoke one before creating another.",
+    "reset_code_invalid": "That code is not correct or has expired. Ask for a new one.",
+    "same_password": "Choose a password different from your previous one. Ask for a new code to try again.",
     "unknown": "Something went wrong. Please try again."
   },
   "validation": {
     "required": "This field is required.",
     "invalidEmail": "Enter a valid email address.",
     "tooShort": "Use at least {{min}} characters.",
-    "tooLong": "Use {{max}} characters or fewer."
+    "tooLong": "Use {{max}} characters or fewer.",
+    "invalidCode": "The code has {{length}} digits."
   },
   "welcome": {
     "skip": "Skip",
@@ -57,10 +60,11 @@
       "subtitle": "Sign in with your email and password to keep up with your people.",
       "submit": "Sign in",
       "noAccount": "Don't have an account?",
-      "goToSignUp": "Create account"
+      "goToSignUp": "Create account",
+      "forgotPassword": "Forgot your password?"
     },
     "signUp": {
-      "title": "Create your account",
+      "title": "Welcome to Ounira",
       "subtitle": "All we need is your name, an email and a password.",
       "name": "Your name",
       "nameHelper": "This is how people in your families will see you.",
@@ -72,6 +76,20 @@
       "confirmBody": "We sent a confirmation link to {{email}}. Open it, then sign in.",
       "successTitle": "Account created",
       "successBody": "Your account is ready. Welcome to Ounira."
+    },
+    "recovery": {
+      "title": "Let's get you back in",
+      "subtitle": "It happens to everyone. Enter your email and we will send you a code to choose a new password.",
+      "submit": "Send code",
+      "backToSignIn": "Back to sign in",
+      "codeTitle": "Check your email",
+      "codeSubtitle": "If there is an account for {{email}}, we have just sent it a code. Enter it here with your new password.",
+      "code": "Code",
+      "codeHelper": "{{length}} digits. Expires in one hour.",
+      "newPassword": "New password",
+      "submitReset": "Change password",
+      "resend": "Send another code",
+      "resent": "We have sent you a new code. The previous one no longer works."
     }
   },
   "tabs": {

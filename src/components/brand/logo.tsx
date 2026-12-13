@@ -56,8 +56,19 @@ export function LogoSymbol({ variant, size, decorative = false }: LogoSymbolProp
   );
 }
 
-/** The symbol with the product name beside it. */
-export function LogoLockup({ variant, size }: { variant: LogoVariant; size: number }) {
+/**
+ * The symbol with the product name beside it. `compact` sets the name smaller, for
+ * small placements such as a badge.
+ */
+export function LogoLockup({
+  variant,
+  size,
+  compact = false,
+}: {
+  variant: LogoVariant;
+  size: number;
+  compact?: boolean;
+}) {
   return (
     <View
       style={styles.lockup}
@@ -67,7 +78,11 @@ export function LogoLockup({ variant, size }: { variant: LogoVariant; size: numb
     >
       <LogoSymbol variant={variant} size={size} decorative />
       {/* No gap is added: the clear space built into the file separates symbol and name. */}
-      <AppText variant="title" color={nameColor[variant]} accessibilityRole="text">
+      <AppText
+        variant={compact ? 'heading' : 'title'}
+        color={nameColor[variant]}
+        accessibilityRole="text"
+      >
         {productName}
       </AppText>
     </View>

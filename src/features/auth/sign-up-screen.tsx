@@ -64,6 +64,7 @@ export function SignUpScreen() {
   if (pendingEmail !== null) {
     return (
       <AuthFrame
+        photo="signUp"
         title={t('auth.signUp.confirmTitle')}
         subtitle={t('auth.signUp.confirmBody', { email: pendingEmail })}
       >
@@ -79,7 +80,7 @@ export function SignUpScreen() {
   }
 
   return (
-    <AuthFrame title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')}>
+    <AuthFrame photo="signUp" title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')}>
       <View style={styles.form}>
         {signUpMutation.isError ? (
           <InlineMessage tone="error">
@@ -143,7 +144,10 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   alternative: {
+    // One line where it fits; the link drops below the question at large text sizes.
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.xs,
+    justifyContent: 'center',
   },
 });

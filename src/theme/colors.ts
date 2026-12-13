@@ -64,6 +64,8 @@ export const colors = {
 
   /** Dims the screen behind a sheet or dialog. Charcoal at 45%. */
   scrim: 'rgba(30, 36, 34, 0.45)',
+  /** A light veil over photographs. Charcoal at 14%. */
+  photoTint: 'rgba(30, 36, 34, 0.14)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

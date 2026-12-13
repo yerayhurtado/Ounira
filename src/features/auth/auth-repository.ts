@@ -31,6 +31,11 @@ function toAuthAppError(error: AuthError): AppError {
       return new AppError('weak_password', error);
     case 'email_not_confirmed':
       return new AppError('email_not_confirmed', error);
+    case 'otp_expired':
+    case 'otp_disabled':
+      return new AppError('reset_code_invalid', error);
+    case 'same_password':
+      return new AppError('same_password', error);
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return new AppError('rate_limited', error);
@@ -80,10 +85,68 @@ export async function signOut(): Promise<void> {
   }
 }
 
+/**
+ * Sends a 6-digit code to the address if an account exists for it. The answer is
+ * the same either way, so this cannot be used to find out who has an account.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  if (error) {
+    throw toAuthAppError(error);
+  }
+}
+
+/**
+ * While a password reset is being completed, session changes are held back.
+ * Checking the emailed code already opens a session, and without this the app would
+ * jump to the signed-in area before the new password is saved, or after it failed.
+ */
+let resetInProgress = false;
+let heldNotification: (() => void) | null = null;
+
+/**
+ * Checks the emailed code and saves the new password. On success the person is
+ * signed in. If the password cannot be saved, the half-open session is closed
+ * again, so a failed reset never leaves someone signed in with the old password.
+ */
+export async function completePasswordReset(input: {
+  email: string;
+  code: string;
+  password: string;
+}): Promise<void> {
+  resetInProgress = true;
+  try {
+    const { error: codeError } = await supabase.auth.verifyOtp({
+      email: input.email.trim(),
+      token: input.code,
+      type: 'recovery',
+    });
+    if (codeError) {
+      throw toAuthAppError(codeError);
+    }
+    const { error: passwordError } = await supabase.auth.updateUser({ password: input.password });
+    if (passwordError) {
+      await supabase.auth.signOut({ scope: 'local' });
+      throw toAuthAppError(passwordError);
+    }
+  } finally {
+    resetInProgress = false;
+    const notify = heldNotification;
+    heldNotification = null;
+    notify?.();
+  }
+}
+
 /** Calls back with the stored session once on subscribe, then on every change. */
 export function onSessionChange(callback: (user: SessionUser | null) => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(toSessionUser(session));
+    const notify = () => callback(toSessionUser(session));
+    if (resetInProgress) {
+      // Only the latest state matters once the reset finishes.
+      heldNotification = notify;
+    } else {
+      notify();
+    }
   });
   return () => data.subscription.unsubscribe();
 }

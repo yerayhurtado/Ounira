@@ -34,7 +34,7 @@ export function SignInScreen() {
   }
 
   return (
-    <AuthFrame title={t('auth.signIn.title')} subtitle={t('auth.signIn.subtitle')}>
+    <AuthFrame photo="signIn" title={t('auth.signIn.title')} subtitle={t('auth.signIn.subtitle')}>
       <View style={styles.form}>
         {signInMutation.isError ? (
           <InlineMessage tone="error">
@@ -63,6 +63,13 @@ export function SignInScreen() {
           returnKeyType="done"
           onSubmitEditing={handleSubmit}
         />
+        <View style={styles.forgot}>
+          <Button
+            label={t('auth.signIn.forgotPassword')}
+            variant="tertiary"
+            onPress={() => router.push('/forgot-password')}
+          />
+        </View>
         <Button
           label={t('auth.signIn.submit')}
           loading={signInMutation.isPending}
@@ -85,8 +92,17 @@ const styles = StyleSheet.create({
   form: {
     gap: spacing.lg,
   },
+  forgot: {
+    alignItems: 'flex-end',
+    // Sits close under the password field it belongs to.
+    marginTop: -spacing.sm,
+    marginRight: -spacing.lg,
+  },
   alternative: {
+    // One line where it fits; the link drops below the question at large text sizes.
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.xs,
+    justifyContent: 'center',
   },
 });

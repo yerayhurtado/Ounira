@@ -21,13 +21,16 @@
     "family_limit_reached": "Has arribat al màxim de famílies que pots crear.",
     "invitation_invalid": "Aquest codi no és vàlid o ja no es pot fer servir. Demana'n un de nou a qui et va convidar.",
     "invitation_limit_reached": "Aquesta família té massa invitacions pendents. Revoca'n alguna abans de crear-ne una altra.",
+    "reset_code_invalid": "Aquest codi no és correcte o ha caducat. Demana'n un de nou.",
+    "same_password": "Tria una contrasenya diferent de la que tenies. Demana un codi nou per tornar-ho a provar.",
     "unknown": "Alguna cosa ha fallat. Torna-ho a provar."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
     "invalidEmail": "Escriu un correu vàlid.",
     "tooShort": "Fes servir almenys {{min}} caràcters.",
-    "tooLong": "Fes servir {{max}} caràcters com a màxim."
+    "tooLong": "Fes servir {{max}} caràcters com a màxim.",
+    "invalidCode": "El codi té {{length}} dígits."
   },
   "welcome": {
     "skip": "Omet",
@@ -57,10 +60,11 @@
       "subtitle": "Entra amb el teu correu i la teva contrasenya per estar al dia amb els teus.",
       "submit": "Inicia la sessió",
       "noAccount": "Encara no tens compte?",
-      "goToSignUp": "Crea un compte"
+      "goToSignUp": "Crea un compte",
+      "forgotPassword": "Has oblidat la contrasenya?"
     },
     "signUp": {
-      "title": "Crea el teu compte",
+      "title": "Et donem la benvinguda a Ounira",
       "subtitle": "Només necessitem el teu nom, un correu i una contrasenya.",
       "name": "El teu nom",
       "nameHelper": "Així et veuran les persones de les teves famílies.",
@@ -72,6 +76,20 @@
       "confirmBody": "Hem enviat un enllaç de confirmació a {{email}}. Obre'l i després inicia la sessió.",
       "successTitle": "Compte creat",
       "successBody": "El teu compte està a punt. Et donem la benvinguda a Ounira."
+    },
+    "recovery": {
+      "title": "Recuperem el teu accés",
+      "subtitle": "Li passa a tothom. Escriu el teu correu i t'enviarem un codi per triar una contrasenya nova.",
+      "submit": "Envia el codi",
+      "backToSignIn": "Torna a iniciar sessió",
+      "codeTitle": "Revisa el teu correu",
+      "codeSubtitle": "Si hi ha un compte amb {{email}}, li acabem d'enviar un codi. Escriu-lo aquí amb la teva nova contrasenya.",
+      "code": "Codi",
+      "codeHelper": "{{length}} dígits. Caduca en una hora.",
+      "newPassword": "Nova contrasenya",
+      "submitReset": "Canvia la contrasenya",
+      "resend": "Envia un altre codi",
+      "resent": "T'hem enviat un codi nou. L'anterior ja no serveix."
     }
   },
   "tabs": {

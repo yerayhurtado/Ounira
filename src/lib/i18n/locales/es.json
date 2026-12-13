@@ -21,13 +21,16 @@
     "family_limit_reached": "Has llegado al máximo de familias que puedes crear.",
     "invitation_invalid": "Ese código no es válido o ya no se puede usar. Pide uno nuevo a quien te invitó.",
     "invitation_limit_reached": "Esta familia tiene demasiadas invitaciones pendientes. Revoca alguna antes de crear otra.",
+    "reset_code_invalid": "Ese código no es correcto o ha caducado. Pide uno nuevo.",
+    "same_password": "Elige una contraseña distinta de la que tenías. Pide un código nuevo para intentarlo otra vez.",
     "unknown": "Algo ha fallado. Inténtalo de nuevo."
   },
   "validation": {
     "required": "Este campo es obligatorio.",
     "invalidEmail": "Escribe un email válido.",
     "tooShort": "Usa al menos {{min}} caracteres.",
-    "tooLong": "Usa {{max}} caracteres como máximo."
+    "tooLong": "Usa {{max}} caracteres como máximo.",
+    "invalidCode": "El código tiene {{length}} dígitos."
   },
   "welcome": {
     "skip": "Saltar",
@@ -57,10 +60,11 @@
       "subtitle": "Entra con tu email y tu contraseña para seguir al día con los tuyos.",
       "submit": "Iniciar sesión",
       "noAccount": "¿Aún no tienes cuenta?",
-      "goToSignUp": "Crear cuenta"
+      "goToSignUp": "Crear cuenta",
+      "forgotPassword": "¿Has olvidado tu contraseña?"
     },
     "signUp": {
-      "title": "Crea tu cuenta",
+      "title": "Te damos la bienvenida a Ounira",
       "subtitle": "Solo necesitamos tu nombre, un email y una contraseña.",
       "name": "Tu nombre",
       "nameHelper": "Así te verán las personas de tus familias.",
@@ -72,6 +76,20 @@
       "confirmBody": "Hemos enviado un enlace de confirmación a {{email}}. Ábrelo y después inicia sesión.",
       "successTitle": "Cuenta creada",
       "successBody": "Tu cuenta está lista. Te damos la bienvenida a Ounira."
+    },
+    "recovery": {
+      "title": "Recuperemos tu acceso",
+      "subtitle": "Le pasa a cualquiera. Escribe tu email y te enviaremos un código para elegir una contraseña nueva.",
+      "submit": "Enviar código",
+      "backToSignIn": "Volver a iniciar sesión",
+      "codeTitle": "Revisa tu correo",
+      "codeSubtitle": "Si hay una cuenta con {{email}}, acabamos de enviarle un código. Escríbelo aquí junto con tu nueva contraseña.",
+      "code": "Código",
+      "codeHelper": "{{length}} dígitos. Caduca en una hora.",
+      "newPassword": "Nueva contraseña",
+      "submitReset": "Cambiar contraseña",
+      "resend": "Enviar otro código",
+      "resent": "Te hemos enviado un código nuevo. El anterior ya no sirve."
     }
   },
   "tabs": {
