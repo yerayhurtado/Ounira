@@ -177,7 +177,22 @@ On the phone:
   happening (a persistent notification on Android, the location indicator on iOS).
 - The phone reads its position only while a share of its owner is running. If the server
   answers that nothing took the position (paused, or ended by an adult), the task stops
-  itself. Signing out stops it.
+  itself. Signing out stops it, and so does a position that arrives when nobody is signed
+  in on the phone (a session that ended while the app was closed).
+- The task is declared in the app's entry file (`index.js`), before the router: the
+  system can start the app with no screen just to deliver a position, and then no route
+  file is loaded.
+- On Android 13 and later the notice needs the permission to show notifications, so it
+  is asked for together with the location. Refusing it does not stop the sharing;
+  Android then lists it among the active apps instead.
+- What iOS shows when it asks for the location is written in English, Spanish and
+  Catalan (`assets/permissions/`), and says who will see it and that it also works with
+  the app closed.
+- A limit of the platforms, not a choice: if the person closes the app by swiping it
+  away, the phone stops reading its position until the app is opened again (always on
+  iOS; on Android it depends on the manufacturer). The adults then see an old "last
+  seen" time, not a pause. A child can therefore stop being located this way. Telling
+  the adults when a phone has stopped sending is not built yet.
 - The key that decrypts the stored session is kept in the Keychain / Keystore as
   "after first unlock, this device only", so a locked phone in a pocket can still send
   its position. It is not included in backups; restoring a phone means signing in again.

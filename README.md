@@ -23,7 +23,8 @@ and Android bundles. Not yet run on a phone or simulator.
 ## Requirements
 
 - Node.js 22.13 or later (an even-numbered LTS release such as 24 or 26) and npm.
-- The Expo Go app on a phone, or Xcode / Android Studio for a simulator.
+- The Expo Go app on a phone, or Xcode / Android Studio for a simulator. Expo Go runs
+  everything except location with the app closed: that needs a build (see below).
 - Docker, only for running Supabase locally.
 
 ## Getting started
@@ -35,6 +36,39 @@ npm start
 
 Scan the QR code with the phone camera (iOS) or from Expo Go (Android). The phone and the
 computer must be on the same network.
+
+## A build for a real phone
+
+Location with the app closed does not exist in Expo Go. It needs a build of Ounira
+itself, made in Expo's cloud with EAS (`eas.json`), so no Xcode or Android Studio is
+needed on the computer. Two kinds are set up:
+
+- `preview`: the app as a person would have it, with its code inside. This is the one to
+  test location in the background with, because it runs with no computer nearby.
+- `development`: the app without its code, which it loads from `npm start` on the
+  computer. For everyday work on things Expo Go cannot run.
+
+Once, with an Expo account:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init                                  # links the project to the account
+npx eas-cli@latest env:push preview --path .env          # the public Supabase values, for the build
+npx eas-cli@latest env:push development --path .env
+```
+
+Then, for each build:
+
+```bash
+npx eas-cli@latest build --profile preview --platform android   # an .apk to install from a link
+npx eas-cli@latest device:create                                # iPhone only: register the phone first
+npx eas-cli@latest build --profile preview --platform ios       # needs an Apple Developer account
+```
+
+The first build asks for the app's identifier (`ios.bundleIdentifier`, `android.package`)
+and writes it to `app.json`. An Android build shows the map only once a Google Maps key
+is set in `app.json` (`android.config.googleMaps.apiKey`); without one the map's place
+says so and the rest of the Location tab works.
 
 ## Scripts
 

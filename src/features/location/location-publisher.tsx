@@ -11,8 +11,7 @@ import {
 } from '@/lib/location/device-location';
 import { colors } from '@/theme';
 
-import { locationTaskName } from './background-task';
-import { isPaused } from './location-model';
+import { isPaused, locationTaskName } from './location-model';
 import { publishPosition } from './location-repository';
 import { locationKey, useOwnShares } from './use-location';
 

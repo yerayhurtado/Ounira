@@ -1,0 +1,7 @@
+{
+  "NSLocationWhenInUseUsageDescription": "Ounira comparte tu ubicación con las personas adultas de tu familia cuando tu familia cuida de ti.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Ounira comparte tu ubicación con las personas adultas de tu familia, también con la app cerrada, cuando tu familia cuida de ti.",
+  "NSLocationAlwaysUsageDescription": "Ounira comparte tu ubicación con las personas adultas de tu familia, también con la app cerrada, cuando tu familia cuida de ti.",
+  "NSPhotoLibraryUsageDescription": "Ounira te deja elegir una foto para tu perfil.",
+  "NSCameraUsageDescription": "Ounira usa la cámara para que puedas hacer una foto para tu perfil."
+}

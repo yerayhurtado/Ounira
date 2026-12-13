@@ -1,8 +1,4 @@
 import '@/lib/i18n';
-// Declares what the app does with a position delivered while it is closed. It has to
-// be loaded with the app's code, before any screen.
-import '@/features/location/background-task';
-
 import { Comfortaa_700Bold } from '@expo-google-fonts/comfortaa/700Bold';
 import {
   Manrope_400Regular,

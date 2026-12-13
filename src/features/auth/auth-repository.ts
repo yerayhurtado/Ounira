@@ -78,6 +78,18 @@ export async function signUp(input: SignUpInput): Promise<{ needsEmailConfirmati
   return { needsEmailConfirmation: data.session === null };
 }
 
+/**
+ * Whether someone is signed in on this device, read from what the device keeps.
+ * `null` when that cannot be told now (a session that needs renewing, with no connection).
+ */
+export async function isSignedIn(): Promise<boolean | null> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) {
+    return null;
+  }
+  return data.session !== null;
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) {

@@ -117,3 +117,10 @@ export function regionAround(
     longitudeDelta: Math.max((east - west) * 1.6, closestSpan),
   };
 }
+
+/**
+ * The name under which the system keeps the background reading of this phone's
+ * position. The task that receives the positions and the code that starts and stops
+ * it must agree on it.
+ */
+export const locationTaskName = 'ounira-share-location';

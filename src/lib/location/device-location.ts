@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
-import { Linking, Platform } from 'react-native';
+import { Linking, PermissionsAndroid, Platform } from 'react-native';
 
 /**
  * The device's location service, behind the few calls the app needs. Screens and
@@ -71,9 +71,30 @@ export async function requestBackgroundPermission(): Promise<LocationPermission>
     return 'denied';
   }
   try {
-    return toPermission(await Location.requestBackgroundPermissionsAsync());
+    const always = toPermission(await Location.requestBackgroundPermissionsAsync());
+    if (always === 'granted') {
+      await allowBackgroundNotice();
+    }
+    return always;
   } catch {
     return 'denied';
+  }
+}
+
+/**
+ * From Android 13 an app must be allowed to show notifications, and the notice that
+ * says "this phone is sharing its location" is one. It is asked for together with
+ * the location, so that the person can see the notice for as long as they are located.
+ * Refusing it does not stop the sharing: Android then lists it among the active apps.
+ */
+async function allowBackgroundNotice(): Promise<void> {
+  if (Platform.OS !== 'android' || Number(Platform.Version) < 33) {
+    return;
+  }
+  try {
+    await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+  } catch {
+    // The location permission is what decides; the notice is asked for on top of it.
   }
 }
 

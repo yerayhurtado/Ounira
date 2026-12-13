@@ -1,11 +1,13 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker } from 'react-native-maps';
 
 import { AppText } from '@/components/ui';
 import { colors, radii } from '@/theme';
 
 import type { FamilyMapProps } from './family-map.types';
+import { MapStandIn } from './map-stand-in';
 import { regionAround } from './location-model';
 
 export type { FamilyMapProps, MapPerson } from './family-map.types';
@@ -13,6 +15,17 @@ export type { FamilyMapProps, MapPerson } from './family-map.types';
 /** The brand green, thinned out, for the area a position may really be in. */
 const accuracyFill = 'rgba(22, 90, 43, 0.12)';
 const accuracyEdge = 'rgba(22, 90, 43, 0.35)';
+
+/**
+ * On Android the map is Google's, and Google's map refuses to start without the key
+ * of the app that shows it: it would take the whole app down with it. Expo Go brings
+ * its own key; a build of Ounira has one only once it is set in `app.json`
+ * (`android.config.googleMaps.apiKey`). Until then the map's place says so.
+ */
+const mapCanStart =
+  Platform.OS !== 'android' ||
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+  Boolean(Constants.expoConfig?.android?.config?.googleMaps?.apiKey);
 
 /**
  * The people a family looks after, on a map: each one a round mark with their
@@ -51,6 +64,9 @@ export function FamilyMap({
   }, [selected]);
 
   const everyone = regionAround(people);
+  if (!mapCanStart) {
+    return <MapStandIn style={style} />;
+  }
   if (openingRegion === null || everyone === null) {
     return <View style={[styles.map, style]} />;
   }
