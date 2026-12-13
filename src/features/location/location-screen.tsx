@@ -13,7 +13,6 @@ import { FamilyTopBar } from '@/features/families/family-top-bar';
 import { assignableKinds } from '@/features/families/permissions';
 import type { Family } from '@/features/families/types';
 import { familiesKey, useFamilyMembers } from '@/features/families/use-families';
-import { toAppErrorCode } from '@/lib/errors';
 import { getBackgroundPermission, getLocationPermission } from '@/lib/location/device-location';
 import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
@@ -81,8 +80,8 @@ function CarerView({ family }: { family: Family }) {
         <Heading subtitle={t('location.carer.subtitle')} />
         {failed !== null ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(failed.error)}`)}
-            retryLabel={t('common.retry')}
+            error={failed.error}
+            retrying={members.isFetching || shares.isFetching}
             onRetry={() => {
               void members.refetch();
               void shares.refetch();
@@ -229,8 +228,8 @@ function DependentView({
       {shares.data === undefined ? (
         shares.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(shares.error)}`)}
-            retryLabel={t('common.retry')}
+            error={shares.error}
+            retrying={shares.isFetching}
             onRetry={() => void shares.refetch()}
           />
         ) : (

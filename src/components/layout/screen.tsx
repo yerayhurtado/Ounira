@@ -37,7 +37,7 @@ export function Screen({ children, scroll = false, hasHeader = false, footer }: 
         <ScrollView
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.content, clearance]}
+          contentContainerStyle={[styles.content, styles.grow, clearance]}
         >
           {children}
         </ScrollView>
@@ -74,6 +74,10 @@ const styles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+  },
+  /** Lets a short page (an error, an empty state) use the whole height to centre itself. */
+  grow: {
+    flexGrow: 1,
   },
   content: {
     width: '100%',

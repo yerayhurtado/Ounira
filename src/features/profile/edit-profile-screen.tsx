@@ -32,8 +32,8 @@ export function EditProfileScreen() {
       <Screen scroll hasHeader>
         {profile.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(profile.error)}`)}
-            retryLabel={t('common.retry')}
+            error={profile.error}
+            retrying={profile.isFetching}
             onRetry={() => void profile.refetch()}
           />
         ) : (

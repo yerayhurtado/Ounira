@@ -11,7 +11,6 @@ import { ActiveFamilyProvider, useActiveFamily } from '@/features/families/activ
 import { useFamilies } from '@/features/families/use-families';
 import { LocationPublisher } from '@/features/location/location-publisher';
 import { useProfileLanguageSync } from '@/features/profile/use-profile';
-import { toAppErrorCode } from '@/lib/errors';
 import {
   comfortableScale,
   setDisplayScale,
@@ -45,11 +44,11 @@ export default function AppLayout() {
   // nothing is shown until that is known.
   if (families.data === undefined) {
     return (
-      <Screen>
+      <Screen scroll>
         {families.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(families.error)}`)}
-            retryLabel={t('common.retry')}
+            error={families.error}
+            retrying={families.isFetching}
             onRetry={() => void families.refetch()}
           />
         ) : (

@@ -198,6 +198,7 @@ launch.
 - Define retention and deletion behavior before launch.
 - Support account deletion and explain what happens to shared family records.
 - Do not add analytics fields containing message text, exact location or other sensitive content.
+- An error screen shows people a translated explanation and, at most, the failure's short code (a PostgreSQL or HTTP status code, or the kind of crash), which names what failed and carries nobody's data. The raw message from the backend is shown only in development builds (`__DEV__`), never in a release.
 
 ## 9. Client and operational security
 

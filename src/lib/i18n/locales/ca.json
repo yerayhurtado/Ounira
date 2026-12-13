@@ -27,7 +27,9 @@
     "unknown": "Alguna cosa ha fallat. Torna-ho a provar.",
     "event_not_found": "Aquest esdeveniment ja no existeix o no hi tens accés.",
     "invalid_participants": "Alguna de les persones triades ja no és a la família. Revisa la llista i torna-ho a provar.",
-    "dependent_cannot_administer": "Un menor o una persona gran no pot administrar la família. Canvia-li abans el rol."
+    "dependent_cannot_administer": "Un menor o una persona gran no pot administrar la família. Canvia-li abans el rol.",
+    "service_unavailable": "Ounira no respon ara mateix. Torna-ho a provar d'aquí a un moment.",
+    "out_of_date": "L'app i el servei no són a la mateixa versió. Actualitza Ounira o torna-ho a provar més tard."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
@@ -475,5 +477,57 @@
       "body": "Si te n'encarregues, quedes com a responsable i com que hi vas."
     },
     "youAreInCharge": "Te n'encarregues"
+  },
+  "errorState": {
+    "whatToDo": "Què pots fer",
+    "reference": "Codi del problema: {{code}}",
+    "devOnly": "Detall tècnic (només es veu en desenvolupament)",
+    "offline": {
+      "title": "Sense connexió",
+      "body": "Ounira no s'ha pogut connectar, així que no et pot mostrar aquesta pantalla.",
+      "tipNetwork": "Comprova que tens wifi o dades mòbils.",
+      "tipAirplane": "Si el mode avió està activat, desactiva'l.",
+      "tipRetry": "Quan torni la connexió, toca Torna-ho a provar."
+    },
+    "unavailable": {
+      "title": "Ounira no respon ara mateix",
+      "body": "El problema és al nostre servei, no al teu mòbil ni a la teva connexió.",
+      "tipWait": "Espera un parell de minuts i torna-ho a provar.",
+      "tipReopen": "Si continua igual, tanca l'app i torna-la a obrir."
+    },
+    "outdated": {
+      "title": "L'app i el servei no coincideixen",
+      "body": "Aquesta pantalla necessita alguna cosa que aquesta versió d'Ounira i el nostre servei no tenen en comú. Sol passar quan hi ha una actualització a mitges.",
+      "tipUpdate": "Mira si hi ha una actualització d'Ounira a la botiga d'apps.",
+      "tipLater": "Si ja tens l'última, torna-ho a provar més tard: pot ser que l'estiguem publicant."
+    },
+    "forbidden": {
+      "title": "No tens accés a això",
+      "body": "El teu rol en aquesta família no permet veure o canviar aquesta part, o ja no en formes part.",
+      "tipAsk": "Demana a qui administra la família que revisi el teu rol.",
+      "tipBack": "Torna enrere i entra de nou si acabes de canviar de família."
+    },
+    "missing": {
+      "title": "Aquest esdeveniment ja no hi és",
+      "body": "Pot ser que algú l'hagi esborrat, o que ja no hi tinguis accés.",
+      "tipCalendar": "Torna al calendari per veure els esdeveniments que hi ha ara."
+    },
+    "busy": {
+      "title": "Massa intents seguits",
+      "body": "Per protegir el teu compte cal esperar una mica abans de tornar-ho a provar.",
+      "tipWait": "Espera uns minuts i toca Torna-ho a provar."
+    },
+    "unknown": {
+      "title": "Alguna cosa no ha anat bé",
+      "body": "Ounira no ha pogut carregar aquesta part i no sabem dir-te per què. No has fet res malament.",
+      "tipRetry": "Torna-ho a provar: sovint funciona a la segona.",
+      "tipReopen": "Si continua igual, tanca l'app i torna-la a obrir."
+    },
+    "crash": {
+      "title": "Ounira s'ha aturat en aquesta pantalla",
+      "body": "Hi ha hagut un error inesperat en mostrar-la. El que ja estava desat no canvia per això.",
+      "tipRetry": "Toca Torna-ho a provar per carregar-la una altra vegada.",
+      "tipReopen": "Si es repeteix, tanca l'app i torna-la a obrir."
+    }
   }
 }

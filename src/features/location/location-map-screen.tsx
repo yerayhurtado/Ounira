@@ -8,7 +8,6 @@ import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ErrorState, LoadingState } from '@/components/ui';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilyMembers } from '@/features/families/use-families';
-import { toAppErrorCode } from '@/lib/errors';
 import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import { FamilyMap } from './family-map';
@@ -38,8 +37,8 @@ export function LocationMapScreen({ personId }: { personId?: string }) {
       <Screen hasHeader>
         {failed !== null ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(failed.error)}`)}
-            retryLabel={t('common.retry')}
+            error={failed.error}
+            retrying={members.isFetching || shares.isFetching}
             onRetry={() => {
               void members.refetch();
               void shares.refetch();

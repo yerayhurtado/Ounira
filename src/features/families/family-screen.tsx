@@ -66,8 +66,8 @@ function FamilyDetails({ family }: { family: Family }) {
           <LoadingState label={t('common.loading')} />
         ) : members.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(members.error)}`)}
-            retryLabel={t('common.retry')}
+            error={members.error}
+            retrying={members.isFetching}
             onRetry={() => void members.refetch()}
           />
         ) : (

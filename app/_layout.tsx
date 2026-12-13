@@ -11,13 +11,14 @@ import {
   useFonts,
 } from '@expo-google-fonts/manrope';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LaunchScreen } from '@/components/brand/launch-screen';
+import { CrashScreen } from '@/components/layout/crash-screen';
 import { FeedbackProvider } from '@/components/ui';
 import { useIntroState } from '@/features/auth/intro-store';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
@@ -25,6 +26,11 @@ import { queryClient } from '@/lib/query/query-client';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+/** What Expo Router shows in place of the app when a screen breaks while drawing. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <CrashScreen error={error} onRetry={() => void retry()} />;
+}
 
 export default function RootLayout() {
   return (

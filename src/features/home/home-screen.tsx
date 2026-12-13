@@ -99,8 +99,8 @@ export function HomeScreen() {
           <LoadingState label={t('common.loading')} />
         ) : events.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(events.error)}`)}
-            retryLabel={t('common.retry')}
+            error={events.error}
+            retrying={events.isFetching}
             onRetry={() => void events.refetch()}
           />
         ) : board === undefined ? null : (

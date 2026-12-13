@@ -30,6 +30,12 @@ export const supabase = createClient<Database>(supabaseUrl, supabasePublishableK
     persistSession: true,
     detectSessionInUrl: false,
   },
+  db: {
+    // Whether to ask again is decided in one place, the query cache
+    // (`src/lib/query/query-client.ts`). With both retrying, someone without a
+    // connection waited 24 seconds to be told so.
+    retry: false,
+  },
 });
 
 // Tokens are refreshed only while the app is in the foreground.

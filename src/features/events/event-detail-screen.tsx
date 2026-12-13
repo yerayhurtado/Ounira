@@ -51,8 +51,8 @@ export function EventDetailScreen({ eventId }: { eventId: string }) {
         <LoadingState label={t('common.loading')} />
       ) : event.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(event.error)}`)}
-          retryLabel={t('common.retry')}
+          error={event.error}
+          retrying={event.isFetching}
           onRetry={() => void event.refetch()}
         />
       ) : (

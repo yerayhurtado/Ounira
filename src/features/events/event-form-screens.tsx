@@ -10,7 +10,6 @@ import {
   useRequiredActiveFamily,
 } from '@/features/families/active-family-provider';
 import { useFamilyMembers } from '@/features/families/use-families';
-import { toAppErrorCode } from '@/lib/errors';
 
 import { eventSpan, localDay, parseDayKey } from './calendar-dates';
 import { requestCalendarDay } from './calendar-focus';
@@ -83,8 +82,8 @@ export function NewEventScreen({ day }: { day?: string }) {
         <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
       ) : members.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(members.error)}`)}
-          retryLabel={t('common.retry')}
+          error={members.error}
+          retrying={members.isFetching}
           onRetry={() => void members.refetch()}
         />
       ) : (
@@ -105,8 +104,8 @@ export function EditEventScreen({ eventId }: { eventId: string }) {
     <Screen scroll hasHeader>
       {event.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(event.error)}`)}
-          retryLabel={t('common.retry')}
+          error={event.error}
+          retrying={event.isFetching}
           onRetry={() => void event.refetch()}
         />
       ) : (
@@ -162,8 +161,8 @@ function EditEvent({ event }: { event: FamilyEvent }) {
         <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
       ) : members.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(members.error)}`)}
-          retryLabel={t('common.retry')}
+          error={members.error}
+          retrying={members.isFetching}
           onRetry={() => void members.refetch()}
         />
       ) : (

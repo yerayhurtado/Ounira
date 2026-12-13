@@ -29,8 +29,9 @@ export function PendingInvitations({ family }: { family: Family }) {
         <LoadingState label={t('common.loading')} />
       ) : invitations.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(invitations.error)}`)}
-          retryLabel={t('common.retry')}
+          compact
+          error={invitations.error}
+          retrying={invitations.isFetching}
           onRetry={() => void invitations.refetch()}
         />
       ) : invitations.data.length === 0 ? (

@@ -27,7 +27,9 @@
     "unknown": "Something went wrong. Please try again.",
     "event_not_found": "This event no longer exists or you do not have access to it.",
     "invalid_participants": "One of the people you chose is no longer in the family. Check the list and try again.",
-    "dependent_cannot_administer": "A child or an older person cannot administer the family. Change their role first."
+    "dependent_cannot_administer": "A child or an older person cannot administer the family. Change their role first.",
+    "service_unavailable": "Ounira is not responding right now. Try again in a moment.",
+    "out_of_date": "The app and the service are on different versions. Update Ounira or try again later."
   },
   "validation": {
     "required": "This field is required.",
@@ -475,5 +477,57 @@
       "body": "If you take it, you're marked as responsible and as going."
     },
     "youAreInCharge": "You're in charge"
+  },
+  "errorState": {
+    "whatToDo": "What you can do",
+    "reference": "Problem code: {{code}}",
+    "devOnly": "Technical detail (only shown in development)",
+    "offline": {
+      "title": "No connection",
+      "body": "Ounira could not connect, so it cannot show you this screen.",
+      "tipNetwork": "Check that you have Wi-Fi or mobile data.",
+      "tipAirplane": "If airplane mode is on, turn it off.",
+      "tipRetry": "When the connection is back, tap Try again."
+    },
+    "unavailable": {
+      "title": "Ounira is not responding right now",
+      "body": "The problem is in our service, not in your phone or your connection.",
+      "tipWait": "Wait a couple of minutes and try again.",
+      "tipReopen": "If nothing changes, close the app and open it again."
+    },
+    "outdated": {
+      "title": "The app and the service do not match",
+      "body": "This screen needs something that this version of Ounira and our service do not have in common. It usually happens while an update is halfway through.",
+      "tipUpdate": "Check the app store for an update to Ounira.",
+      "tipLater": "If you already have the latest, try again later: we may be publishing it."
+    },
+    "forbidden": {
+      "title": "You do not have access to this",
+      "body": "Your role in this family does not allow you to see or change this part, or you are no longer part of it.",
+      "tipAsk": "Ask whoever manages the family to check your role.",
+      "tipBack": "Go back and come in again if you have just switched family."
+    },
+    "missing": {
+      "title": "This event is no longer here",
+      "body": "Someone may have deleted it, or you may no longer have access to it.",
+      "tipCalendar": "Go back to the calendar to see the events there are now."
+    },
+    "busy": {
+      "title": "Too many attempts in a row",
+      "body": "To protect your account, you need to wait a little before trying again.",
+      "tipWait": "Wait a few minutes and tap Try again."
+    },
+    "unknown": {
+      "title": "Something did not go well",
+      "body": "Ounira could not load this part and we cannot tell you why. You did nothing wrong.",
+      "tipRetry": "Try again: it often works the second time.",
+      "tipReopen": "If nothing changes, close the app and open it again."
+    },
+    "crash": {
+      "title": "Ounira stopped on this screen",
+      "body": "An unexpected error happened while showing it. What was already saved does not change because of this.",
+      "tipRetry": "Tap Try again to load it again.",
+      "tipReopen": "If it happens again, close the app and open it again."
+    }
   }
 }

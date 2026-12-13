@@ -10,7 +10,6 @@ import { useSignedInUser } from '@/features/auth/session-provider';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
 import { useFamilyMembers } from '@/features/families/use-families';
-import { toAppErrorCode } from '@/lib/errors';
 import { getFirstWeekday } from '@/lib/i18n/device';
 import { colors, gradients, radii, shadows, spacing } from '@/theme';
 
@@ -179,8 +178,8 @@ export function CalendarScreen() {
           <LoadingState label={t('common.loading')} />
         ) : events.isError ? (
           <ErrorState
-            message={t(`errors.${toAppErrorCode(events.error)}`)}
-            retryLabel={t('common.retry')}
+            error={events.error}
+            retrying={events.isFetching}
             onRetry={() => void events.refetch()}
           />
         ) : dayEvents.length === 0 ? (

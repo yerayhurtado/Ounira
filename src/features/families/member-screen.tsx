@@ -46,8 +46,8 @@ export function MemberScreen({ memberId }: { memberId: string }) {
         <LoadingState label={t('common.loading')} />
       ) : members.isError ? (
         <ErrorState
-          message={t(`errors.${toAppErrorCode(members.error)}`)}
-          retryLabel={t('common.retry')}
+          error={members.error}
+          retrying={members.isFetching}
           onRetry={() => void members.refetch()}
         />
       ) : removeMember.isSuccess ? null : member === undefined ? (

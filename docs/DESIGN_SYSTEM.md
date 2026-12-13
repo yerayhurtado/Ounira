@@ -192,6 +192,13 @@ Larger print for elders (`src/theme/display-scale.ts`):
 - It adds to the text size chosen in the phone's settings; it does not replace it.
 - New screens must be checked at this size on a 360-wide phone: no clipped text, no sideways scrolling.
 
+When something fails (`ErrorState`, `src/components/ui/error-state.tsx`):
+- A screen that could not load says what happened, whose problem it is and what to try, in that order: a mark in the page's own soft shapes with a small warm point, a title, one or two sentences, a white card "What you can do" with two or three concrete steps, and a full-width "Try again" that shows it is working while it asks.
+- It tells failures apart, because they call for different things: no connection (check the network), our service not responding (wait; it is not your phone), the app and the service on different versions (update), no access, something that no longer exists, too many attempts, and the honest "we cannot tell you why". A screen that breaks while drawing has its own page (`CrashScreen`), shown in place of the whole app.
+- It never blames the person and never shows a raw error. At the bottom, in small print, is the failure's own code ("Problem code: 42703") to quote when asking for help. In a development build a dashed box under it shows the raw message, for whoever is building the app; it does not exist in a release.
+- When only a part of a screen failed (the pending invitations, say), `compact` draws one quiet block in its place: mark, title, sentence, "Try again". The rest of the screen keeps working.
+- Screens pass the error itself (`<ErrorState error={query.error} retrying={query.isFetching} onRetry={...} />`) and write no words of their own. A new kind of failure gets its code in `src/lib/errors.ts` and its texts under `errorState` in the three languages.
+
 Account (`src/features/profile`):
 - Opens with the person on a green card lit with the brand gradient: their initial, name and email, and the way to edit the profile. It is the one loud element of the screen.
 - Under it, three named groups, each a white card of rows: the family (leads to the Family tab), preferences, and security and help. A row is an icon in a small rounded mark, its name, and a few words about it; the language row says which language is in use.
