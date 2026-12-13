@@ -20,6 +20,7 @@ const members: FamilyMember[] = [
     role: 'member',
     kind: 'adult',
     joinedAt: '2027-01-01T00:00:00Z',
+    avatarPath: null,
   },
   {
     userId: 'ana',
@@ -27,6 +28,7 @@ const members: FamilyMember[] = [
     role: 'owner',
     kind: 'adult',
     joinedAt: '2027-01-01T00:00:00Z',
+    avatarPath: null,
   },
 ];
 

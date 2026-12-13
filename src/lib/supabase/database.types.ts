@@ -378,7 +378,7 @@ export type Database = {
       };
       profiles: {
         Row: {
-          avatar_url: string | null;
+          avatar_path: string | null;
           created_at: string;
           display_name: string;
           id: string;
@@ -388,7 +388,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          avatar_url?: string | null;
+          avatar_path?: string | null;
           created_at?: string;
           display_name: string;
           id: string;
@@ -397,7 +397,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          avatar_url?: string | null;
+          avatar_path?: string | null;
           created_at?: string;
           display_name?: string;
           id?: string;
@@ -447,7 +447,7 @@ export type Database = {
       get_family_members: {
         Args: { p_family_id: string };
         Returns: {
-          avatar_url: string;
+          avatar_path: string;
           display_name: string;
           joined_at: string;
           kind: string;

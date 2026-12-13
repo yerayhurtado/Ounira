@@ -55,10 +55,10 @@ select throws_ok(
   'a user cannot change their profile id'
 );
 select throws_ok(
-  $$ update public.profiles set avatar_url = 'https://tracker.example/x.png'
+  $$ update public.profiles set avatar_path = 'https://tracker.example/x.png'
      where id = '00000000-0000-0000-0000-00000000000a' $$,
-  '42501', null,
-  'avatar_url is not writable by clients yet'
+  '23514', null,
+  'a profile photo cannot be an address on the internet'
 );
 select throws_ok(
   $$ update public.profiles set locale = 'fr' where id = '00000000-0000-0000-0000-00000000000a' $$,

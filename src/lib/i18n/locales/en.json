@@ -286,6 +286,19 @@
     "about": {
       "body": "Ounira helps families organize everyday life and care for the people who matter.",
       "version": "Version {{version}}"
+    },
+    "photo": {
+      "title": "Profile photo",
+      "add": "Add a photo",
+      "change": "Change photo",
+      "whoSees": "The people in your families see it, and nobody else.",
+      "camera": "Take a photo",
+      "library": "Choose from the gallery",
+      "remove": "Remove the photo",
+      "saved": "Photo updated",
+      "removed": "Photo removed",
+      "cameraDenied": "Ounira is not allowed to use the camera. You can allow it in the phone's settings, or choose a photo from the gallery.",
+      "openSettings": "Open settings"
     }
   },
   "create": {

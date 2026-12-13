@@ -20,6 +20,7 @@ import { MenuGroup, MenuRow } from './menu';
 import type { Profile } from './profile-repository';
 import { useProfile } from './use-profile';
 import { AccountSkeleton } from './profile-skeletons';
+import { AvatarPhoto } from './avatar-photo';
 
 /**
  * The person's own corner of the app: who they are here, their family, how the app
@@ -68,6 +69,7 @@ function Account({ profile }: { profile: Profile }) {
             <AppText variant="title" color="brand">
               {profile.displayName.trim().charAt(0).toLocaleUpperCase()}
             </AppText>
+            <AvatarPhoto path={profile.avatarPath} />
           </View>
           <View style={styles.whoText}>
             <AppText variant="title" color="textOnBrand" numberOfLines={2}>
@@ -227,6 +229,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   face: {
+    overflow: 'hidden',
     width: 64,
     height: 64,
     alignItems: 'center',

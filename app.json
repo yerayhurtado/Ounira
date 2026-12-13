@@ -33,6 +33,14 @@
           "isAndroidBackgroundLocationEnabled": true,
           "locationAlwaysPermission": "Ounira shares your location with the adults of your family, also when the app is closed, when your family looks after you."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ounira lets you choose a photo for your profile.",
+          "cameraPermission": "Ounira uses the camera so you can take a photo for your profile.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

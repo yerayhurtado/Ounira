@@ -163,6 +163,7 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Content scrolls underneath and dissolves into the page color. Screens inside the tabs leave room for the bar through `Screen`, which reads the bar's height.
 - The bar steps aside while the keyboard is open.
 - At the larger size of an elder's profile the bar grows too: taller, with larger icons. Its labels grow less than other text, because five things share its width.
+- The labels are never cut. All of them are drawn at one size: the largest at which the longest ("Calendario") fits the width of a tab on that phone, in that language and at that print size. On most phones that is their full size; on a narrow one they shrink together.
 
 Surfaces, light and depth (`src/theme/gradients.ts`, `src/theme/shadows.ts`, `Backdrop`):
 - The page is off-white with a few very soft sage shapes resting in its corners (`Backdrop`, part of `Screen`). Decoration only; never strong enough to affect text.
@@ -205,6 +206,11 @@ When something fails (`ErrorState`, `src/components/ui/error-state.tsx`):
 - It never blames the person and never shows a raw error. At the bottom, in small print, is the failure's own code ("Problem code: 42703") to quote when asking for help. In a development build a dashed box under it shows the raw message, for whoever is building the app; it does not exist in a release.
 - When only a part of a screen failed (the pending invitations, say), `compact` draws one quiet block in its place: mark, title, sentence, "Try again". The rest of the screen keeps working.
 - Screens pass the error itself (`<ErrorState error={query.error} retrying={query.isFetching} onRetry={...} />`) and write no words of their own. A new kind of failure gets its code in `src/lib/errors.ts` and its texts under `errorState` in the three languages.
+
+Profile photos (`AvatarPhoto`, `src/features/profile/avatar-photo.tsx`):
+- A person is a round mark with their initial; when they have a photo, the photo fills the mark. The initial stays underneath, so a photo that has not arrived yet, or fails to load, never leaves a hole.
+- Photos appear where the person is the subject: the account button of the top bar, the account card, the family roster, the faces on Home, the people of an event, the Location cards and the map's panel. The small "in charge" initials on event rows, and the marks on the map itself, stay as initials.
+- It is changed on the profile screen: a larger face with a small camera on its edge, a button under it ("Add a photo" / "Change photo") and one line saying who sees it. The sheet offers taking a photo, choosing one from the gallery and, if there is one, removing it. The chosen photo is shown at once, dimmed with a spinner, while it is saved.
 
 Account (`src/features/profile`):
 - Opens with the person on a green card lit with the brand gradient: their initial, name and email, and the way to edit the profile. It is the one loud element of the screen.

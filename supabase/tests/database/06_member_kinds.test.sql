@@ -129,11 +129,11 @@ select results_eq(
        ('00000000-0000-0000-0000-00000000000d'::uuid, 'elder') $$,
   'only the allowed changes were made'
 );
-select results_eq(
-  $$ select target_user_id, details ->> 'from', details ->> 'to'
+-- Compared as a set: every row of a test shares one timestamp, so there is no order to rely on.
+select set_eq(
+  $$ select target_user_id, details ->> 'from' as was, details ->> 'to' as became
      from public.family_audit_log
-     where action = 'member_kind_changed' and family_id = current_setting('test.family_a')::uuid
-     order by created_at, id $$,
+     where action = 'member_kind_changed' and family_id = current_setting('test.family_a')::uuid $$,
   $$ values
        ('00000000-0000-0000-0000-00000000000c'::uuid, 'adult', 'child'),
        ('00000000-0000-0000-0000-00000000000d'::uuid, 'adult', 'elder') $$,

@@ -16,6 +16,7 @@ import { updatedText } from './location-text';
 import { useFamilyShares } from './use-location';
 import { useNow } from './use-now';
 import { MapScreenSkeleton } from './location-skeletons';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 /**
  * The map of the people a family looks after, on a screen of its own: the map fills
@@ -62,7 +63,15 @@ export function LocationMapScreen({ personId }: { personId?: string }) {
     const position = positions.get(member.userId);
     return member.kind === 'adult' || position === undefined
       ? []
-      : [{ id: member.userId, name: member.displayName, kind: member.kind, position }];
+      : [
+          {
+            id: member.userId,
+            name: member.displayName,
+            kind: member.kind,
+            avatarPath: member.avatarPath,
+            position,
+          },
+        ];
   });
   const selected = people.find((person) => person.id === chosenId) ?? people[0];
 
@@ -133,6 +142,7 @@ export function LocationMapScreen({ personId }: { personId?: string }) {
             <AppText variant="heading" color="textOnBrand">
               {selected.name.trim().charAt(0).toLocaleUpperCase()}
             </AppText>
+            <AvatarPhoto path={selected.avatarPath} />
           </View>
           <View style={styles.text}>
             <AppText variant="heading" accessibilityRole="header">
@@ -231,6 +241,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   initial: {
+    overflow: 'hidden',
     width: 48,
     height: 48,
     alignItems: 'center',

@@ -66,6 +66,7 @@ export async function getFamilyMembers(familyId: string): Promise<FamilyMember[]
       role: toFamilyRole(row.role),
       kind: toMemberKind(row.kind),
       joinedAt: row.joined_at,
+      avatarPath: row.avatar_path,
     })),
   );
 }

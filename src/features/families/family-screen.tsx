@@ -23,6 +23,7 @@ import {
 import type { Family, FamilyMember } from './types';
 import { useFamilyMembers, useLeaveFamily } from './use-families';
 import { RosterSkeleton } from './family-skeletons';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 export function FamilyScreen() {
   const family = useRequiredActiveFamily();
@@ -153,6 +154,7 @@ function MemberRow({
         <AppText variant="heading" color="brand">
           {member.displayName.trim().charAt(0).toLocaleUpperCase()}
         </AppText>
+        <AvatarPhoto path={member.avatarPath} />
       </View>
       <View style={styles.rowText}>
         <AppText variant="bodyStrong">{name}</AppText>
@@ -231,6 +233,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
   },
   initial: {
+    overflow: 'hidden',
     width: 40,
     height: 40,
     borderRadius: radii.full,

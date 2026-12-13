@@ -31,6 +31,7 @@ import {
 } from './types';
 import { useDeleteEvent, useEvent, useRespondToEvent } from './use-events';
 import { EventDetailSkeleton, PeopleSkeleton } from './event-skeletons';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -79,6 +80,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
   const nobodyInCharge = !event.participants.some((participant) => participant.isResponsible);
 
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
+  const photos = new Map(members.data?.map((member) => [member.userId, member.avatarPath]));
   const people = event.participants
     .filter((participant) => names.has(participant.userId))
     .sort(
@@ -167,6 +169,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
                 key={participant.userId}
                 participant={participant}
                 name={names.get(participant.userId) ?? ''}
+                avatarPath={photos.get(participant.userId) ?? null}
                 isSelf={participant.userId === userId}
                 first={index === 0}
               />
@@ -235,11 +238,13 @@ function Fact({ icon, children }: { icon: IconName; children: string }) {
 function Person({
   participant,
   name,
+  avatarPath,
   isSelf,
   first,
 }: {
   participant: EventParticipant;
   name: string;
+  avatarPath: string | null;
   isSelf: boolean;
   first: boolean;
 }) {
@@ -263,6 +268,7 @@ function Person({
         <AppText variant="bodyStrong" color="brand">
           {name.trim().charAt(0).toLocaleUpperCase()}
         </AppText>
+        <AvatarPhoto path={avatarPath} />
       </View>
       <View style={styles.personText}>
         <AppText variant="bodyStrong">{shownName}</AppText>
@@ -357,6 +363,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   initial: {
+    overflow: 'hidden',
     width: 40,
     height: 40,
     borderRadius: radii.full,

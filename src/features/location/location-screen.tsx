@@ -169,6 +169,7 @@ function CarerView({ family }: { family: Family }) {
             <MemberLocationCard
               key={member.userId}
               name={member.displayName}
+              avatarPath={member.avatarPath}
               kind={member.kind}
               share={share}
               now={now}

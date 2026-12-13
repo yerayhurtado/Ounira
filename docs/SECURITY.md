@@ -200,6 +200,22 @@ launch.
 - Do not add analytics fields containing message text, exact location or other sensitive content.
 - An error screen shows people a translated explanation and, at most, the failure's short code (a PostgreSQL or HTTP status code, or the kind of crash), which names what failed and carries nobody's data. The raw message from the backend is shown only in development builds (`__DEV__`), never in a release.
 
+Profile photos (decided 2026-12-13, `supabase/tests/database/08_avatars.test.sql`):
+- A photo is seen by the person and by the people they share a family with, and by
+  nobody else. It is stored in a private bucket: no file has a public address, and the
+  app reaches one through a signed address that stops working after an hour.
+- A person can add and delete files only in their own folder, and a profile can only
+  point at a file in its owner's folder. Nobody can set or remove someone else's photo,
+  whatever their role in the family.
+- The original file never leaves the phone. What is uploaded is a 512-pixel JPEG drawn
+  again from the picture's pixels, so it carries none of the original's metadata (where
+  and when it was taken, the device).
+- Choosing from the photo library uses the system's picker, which needs no permission
+  and hands over only the chosen photo. The camera is asked for only when the person
+  chooses to take a photo.
+- Replacing or removing a photo deletes the old file. Still to do: delete a person's
+  files when their account is deleted (account deletion is not built yet).
+
 ## 9. Client and operational security
 
 - Keep secrets out of source control and client bundles.

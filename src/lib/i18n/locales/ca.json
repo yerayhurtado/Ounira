@@ -286,6 +286,19 @@
     "about": {
       "body": "Ounira ajuda les famílies a organitzar el dia a dia i a tenir cura de qui importa.",
       "version": "Versió {{version}}"
+    },
+    "photo": {
+      "title": "Foto de perfil",
+      "add": "Afegeix una foto",
+      "change": "Canvia la foto",
+      "whoSees": "La veuen les persones de les teves famílies, i ningú més.",
+      "camera": "Fes una foto",
+      "library": "Tria de la galeria",
+      "remove": "Treu la foto",
+      "saved": "Foto actualitzada",
+      "removed": "Foto treta",
+      "cameraDenied": "Ounira no té permís per fer servir la càmera. Li pots donar als ajustos del mòbil, o triar una foto de la galeria.",
+      "openSettings": "Obre els ajustos"
     }
   },
   "create": {

@@ -9,6 +9,8 @@ import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import { useActiveFamily, useRequiredActiveFamily } from './active-family-provider';
 import { FamilySwitcherSheet } from './family-switcher-sheet';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
+import { useProfile } from '@/features/profile/use-profile';
 
 /**
  * Sits at the top of every tab: which family is being shown, a way to switch,
@@ -20,6 +22,7 @@ export function FamilyTopBar() {
   const family = useRequiredActiveFamily();
   const { families, selectFamily } = useActiveFamily();
   const [switching, setSwitching] = useState(false);
+  const profile = useProfile();
 
   const leaveTo = (path: '/create-family' | '/join-family') => () => {
     setSwitching(false);
@@ -50,6 +53,7 @@ export function FamilyTopBar() {
         {({ pressed }) => (
           <View style={[styles.accountMark, pressed && styles.accountPressed]}>
             <Ionicons name="person" size={20} color={colors.brand} />
+            <AvatarPhoto path={profile.data?.avatarPath} />
           </View>
         )}
       </Pressable>
@@ -99,6 +103,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   accountMark: {
+    overflow: 'hidden',
     width: 40,
     height: 40,
     alignItems: 'center',

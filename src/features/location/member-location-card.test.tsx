@@ -5,6 +5,12 @@ import i18n from '@/lib/i18n';
 import type { LocationShare } from './location-model';
 import { MemberLocationCard } from './member-location-card';
 
+// The photo's address comes from the storage service, which a test never reaches.
+jest.mock('@/features/profile/avatar-repository', () => ({
+  avatarUrlLifetimeSeconds: 3600,
+  getAvatarUrl: jest.fn(),
+}));
+
 const now = new Date('2027-03-10T12:00:00.000Z');
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
 

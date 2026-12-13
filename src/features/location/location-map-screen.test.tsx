@@ -23,6 +23,12 @@ const share = (userId: string, latitude: number | null) => ({
   position: latitude === null ? null : { latitude, longitude: 2.17, accuracyMeters: 9, recordedAt },
 });
 
+// The photo's address comes from the storage service, which a test never reaches.
+jest.mock('@/features/profile/avatar-repository', () => ({
+  avatarUrlLifetimeSeconds: 3600,
+  getAvatarUrl: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
   useFocusEffect: () => undefined,

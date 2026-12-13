@@ -50,6 +50,7 @@ import { buildDashboard, upcomingDays } from './dashboard';
 import { DateTile, dateTileWidth } from './date-tile';
 import { TodayCard } from './today-card';
 import { HomeSkeleton } from './home-skeleton';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 /**
  * Home is the family's day at a glance: what is on today, what waits for this person,
@@ -472,6 +473,7 @@ function FamilyStrip({
               <AppText variant="label" color="brand">
                 {member.displayName.trim().charAt(0).toLocaleUpperCase()}
               </AppText>
+              <AvatarPhoto path={member.avatarPath} />
             </View>
           ))}
         </View>
@@ -650,6 +652,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   face: {
+    overflow: 'hidden',
     width: 36,
     height: 36,
     alignItems: 'center',

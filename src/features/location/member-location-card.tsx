@@ -8,9 +8,12 @@ import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import { freshness, isPaused, type LocationShare } from './location-model';
 import { updatedText } from './location-text';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 export type MemberLocationCardProps = {
   name: string;
+  /** Where the person's photo is stored, if they have one. */
+  avatarPath?: string | null;
   kind: Exclude<MemberKind, 'adult'>;
   /** The person's share with this family, once they have turned it on. */
   share: LocationShare | undefined;
@@ -25,7 +28,14 @@ export type MemberLocationCardProps = {
  * (not turned on yet on their phone, paused, still waiting). A long silence is said
  * plainly, so nobody reads an old position as where the person is now.
  */
-export function MemberLocationCard({ name, kind, share, now, onOpenMap }: MemberLocationCardProps) {
+export function MemberLocationCard({
+  name,
+  avatarPath,
+  kind,
+  share,
+  now,
+  onOpenMap,
+}: MemberLocationCardProps) {
   const { t } = useTranslation();
   const position = share?.position ?? null;
   const age = position !== null ? freshness(position, now) : null;
@@ -42,6 +52,7 @@ export function MemberLocationCard({ name, kind, share, now, onOpenMap }: Member
           <AppText variant="bodyStrong" color={located ? 'textOnBrand' : 'textSecondary'}>
             {name.trim().charAt(0).toLocaleUpperCase()}
           </AppText>
+          <AvatarPhoto path={avatarPath} />
         </View>
         <View style={styles.text}>
           <AppText variant="bodyStrong">{name}</AppText>
@@ -128,6 +139,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   initial: {
+    overflow: 'hidden',
     width: 44,
     height: 44,
     alignItems: 'center',

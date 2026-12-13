@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarHeightCallbackContext, type BottomTabBarProps } from 'expo-router/tabs';
-import { use } from 'react';
+import { use, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
@@ -25,6 +25,10 @@ const barMaxWidth = 480;
 const iconSize = 24;
 const iconHolderHeight = 28;
 const tabHeight = 56;
+const labelMaxScale = 1.12;
+const labelSize = 12;
+/** Air left on each side of the longest label, so it never touches its neighbours. */
+const labelAir = 2;
 
 /**
  * The app's main navigation: a bar that floats above the content, with the
@@ -43,10 +47,23 @@ export function AppTabBar({
   const reportHeight = use(BottomTabBarHeightCallbackContext);
   const keyboardVisible = useKeyboardVisible();
 
+  // Every label is drawn at one size: the largest at which the longest of them fits
+  // the width of a tab. Each tab reports how wide its label wants to be, and the bar
+  // works the size out from the widest. Without this a long word ("Calendario") is cut
+  // on a narrow phone, sooner still at an elder's larger print.
+  const [tabWidth, setTabWidth] = useState<number>();
+  const [wanted, setWanted] = useState<Record<string, number>>({});
+
   // It would otherwise ride on top of the keyboard and cover what is being typed.
   if (keyboardVisible) {
     return null;
   }
+
+  const widest = Math.max(0, ...state.routes.map((route) => wanted[route.key] ?? 0));
+  const labelFit =
+    tabWidth !== undefined && widest > 0
+      ? Math.min(1, Math.max(0, tabWidth - labelAir * 2) / widest)
+      : 1;
 
   const half = Math.ceil(state.routes.length / 2);
 
@@ -62,6 +79,13 @@ export function AppTabBar({
         key={route.key}
         label={options.title ?? route.name}
         focused={focused}
+        labelFit={labelFit}
+        onWidth={setTabWidth}
+        onLabelWidth={(width) =>
+          setWanted((known) =>
+            known[route.key] === width ? known : { ...known, [route.key]: width },
+          )
+        }
         renderIcon={options.tabBarIcon}
         onPress={() => {
           const event = emitter.emit({
@@ -114,12 +138,27 @@ export function AppTabBar({
 type TabProps = {
   label: string;
   focused: boolean;
+  /** How much the label is reduced so that every label fits: 1 is its full size. */
+  labelFit: number;
+  /** Reports the width of the tab. */
+  onWidth: (width: number) => void;
+  /** Reports the width the label takes at full size, in its widest weight. */
+  onLabelWidth: (width: number) => void;
   renderIcon: NonNullable<BottomTabBarProps['descriptors'][string]>['options']['tabBarIcon'];
   onPress: () => void;
   onLongPress: () => void;
 };
 
-function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
+function Tab({
+  label,
+  focused,
+  labelFit,
+  onWidth,
+  onLabelWidth,
+  renderIcon,
+  onPress,
+  onLongPress,
+}: TabProps) {
   const color = focused ? colors.brand : colors.textSecondary;
   const scale = useDisplayScale();
 
@@ -130,6 +169,7 @@ function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
       accessibilityLabel={label}
       onPress={onPress}
       onLongPress={onLongPress}
+      onLayout={(event) => onWidth(event.nativeEvent.layout.width)}
       style={({ pressed }) => [
         styles.tab,
         { minHeight: tabHeight * scale },
@@ -142,14 +182,38 @@ function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
       <AppText
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={0.85}
+        minimumFontScale={0.7}
         maxFontSizeMultiplier={1.3}
         // Five things share the width of the bar: the labels grow, but less than the rest.
-        maxDisplayScale={1.12}
-        style={[styles.label, { color }, focused && styles.labelFocused]}
+        maxDisplayScale={labelMaxScale}
+        style={[
+          styles.label,
+          { color },
+          focused && styles.labelFocused,
+          labelFit < 1 && { fontSize: labelSize * labelFit },
+        ]}
       >
         {label}
       </AppText>
+      {/* The same label at full size, out of sight, to learn how wide it wants to be. */}
+      <View
+        style={styles.ruler}
+        pointerEvents="none"
+        aria-hidden
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        <View style={styles.rulerRoom}>
+          <AppText
+            maxFontSizeMultiplier={1.3}
+            maxDisplayScale={labelMaxScale}
+            onLayout={(event) => onLabelWidth(Math.ceil(event.nativeEvent.layout.width))}
+            style={[styles.label, styles.labelFocused]}
+          >
+            {label}
+          </AppText>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -196,8 +260,22 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fontFamily.medium,
-    fontSize: 12,
+    fontSize: labelSize,
     lineHeight: 16,
+  },
+  ruler: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    overflow: 'hidden',
+    opacity: 0,
+  },
+  /** Wide enough for any label to lie on one line. */
+  rulerRoom: {
+    flexDirection: 'row',
+    width: 600,
   },
   labelFocused: {
     fontFamily: fontFamily.semibold,

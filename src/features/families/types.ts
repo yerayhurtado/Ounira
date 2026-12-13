@@ -39,4 +39,6 @@ export type FamilyMember = {
   role: FamilyRole;
   kind: MemberKind;
   joinedAt: string;
+  /** Where the person's photo is stored, if they have one. */
+  avatarPath: string | null;
 };

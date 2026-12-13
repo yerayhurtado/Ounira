@@ -19,13 +19,20 @@ This document defines a proposed initial schema. Inspect existing migrations bef
 ### `profiles`
 - `id uuid primary key references auth.users(id) on delete cascade`
 - `display_name text not null`
-- `avatar_url text null`
+- `avatar_path text null check (avatar_path is null or it is a .jpg in the profile's own folder)`
 - `locale text not null default 'en'`
 - `timezone text null`
 - `created_at timestamptz not null default now()`
 - `updated_at timestamptz not null default now()`
 
 A profile is user-owned. Users may update their own profile only.
+
+`avatar_path` is the place of the person's photo inside the private storage bucket
+`avatars` (`<user id>/<file>.jpg`), never an address on the internet. The bucket takes
+JPEG files of at most 512 KB. Policies on `storage.objects` let a person add and delete
+files in their own folder only, and let a file be read by its owner and by people who
+share a family with them (`private.shares_family_with`). The app shows a photo through
+a signed address that works for an hour. See `docs/SECURITY.md`, section 8.
 
 ### `families`
 - `id uuid primary key default gen_random_uuid()`
@@ -245,7 +252,7 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 `public` and `anon`, and identify the caller with `auth.uid()`:
 - `private.handle_new_user` (trigger): creates the profile from validated sign-up metadata.
 - `private.family_role`, `private.is_family_member`: let policies ask about the caller's own membership without recursion.
-- `get_family_members`: the roster with display name and avatar only, for members of that family.
+- `get_family_members`: the roster with display name, kind and the path of each person's photo only, for members of that family.
 - `create_family`, `update_member_role`, `remove_family_member`, `leave_family`: membership changes.
 - `create_invitation`, `revoke_invitation`, `accept_invitation`: invitations.
 - `create_event`, `update_event`, `delete_event`, `respond_to_event`: events and attendance.

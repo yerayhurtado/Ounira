@@ -7,16 +7,26 @@ export type Profile = {
   displayName: string;
   locale: AppLanguage;
   timezone: string | null;
+  /** Where the person's photo is stored, if they have one. */
+  avatarPath: string | null;
 };
 
 export type ProfileChanges = {
   displayName?: string;
   locale?: AppLanguage;
+  /** `null` takes the photo off the profile. */
+  avatarPath?: string | null;
 };
 
-type ProfileRow = { id: string; display_name: string; locale: string; timezone: string | null };
+type ProfileRow = {
+  id: string;
+  display_name: string;
+  locale: string;
+  timezone: string | null;
+  avatar_path: string | null;
+};
 
-const profileColumns = 'id, display_name, locale, timezone';
+const profileColumns = 'id, display_name, locale, timezone, avatar_path';
 
 function toProfile(row: ProfileRow): Profile {
   return {
@@ -24,6 +34,7 @@ function toProfile(row: ProfileRow): Profile {
     displayName: row.display_name,
     locale: isAppLanguage(row.locale) ? row.locale : fallbackLanguage,
     timezone: row.timezone,
+    avatarPath: row.avatar_path,
   };
 }
 
@@ -45,6 +56,7 @@ export async function updateOwnProfile(userId: string, changes: ProfileChanges):
     .update({
       ...(changes.displayName !== undefined ? { display_name: changes.displayName.trim() } : {}),
       ...(changes.locale !== undefined ? { locale: changes.locale } : {}),
+      ...(changes.avatarPath !== undefined ? { avatar_path: changes.avatarPath } : {}),
     })
     .eq('id', userId)
     .select(profileColumns)
