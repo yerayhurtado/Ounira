@@ -164,8 +164,12 @@ What is kept:
   position, stamped with the server's time. There is no location history, and no table
   that could hold one. Do not add one without a separate privacy review and explicit
   product approval.
-- Coordinates never go into logs, analytics or crash reports. They leave Ounira only
-  when an adult taps to open a position in the phone's own maps app.
+- Coordinates never go into logs, analytics or crash reports.
+- The map inside the app is the phone's own (Apple Maps on iOS, Google Maps on Android).
+  To draw it, the phone asks that provider for the map of an area; Ounira does not send
+  it who is there, their name or their family. The map never shows or reads where the
+  adult's own phone is. Coordinates are handed to another app only when an adult taps
+  "Get directions", which opens the phone's maps app at that position.
 
 On the phone:
 - The position is read in the background by a task (`expo-location` with

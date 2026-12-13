@@ -50,13 +50,14 @@ optional, time-limited share between any members.
   continuously, including in the background. Adults do not share.
 - Turned on from the person's own phone. An elder can pause; a child cannot.
 - Latest position only, no history. Access rules and their database tests.
-- The Location tab: adults see where each child and elder is and can open it in the
-  phone's maps app; a child or an elder sees their own sharing.
+- The Location tab: adults see where each child and elder is, on a map inside the app,
+  and can ask the phone's maps app for the way there; a child or an elder sees their
+  own sharing.
 - An elder sees the whole app in larger print.
 
 **Exit criteria:** only the adults of a family can see where its children and elders are, it cannot be started or fed by anyone but the person's own phone, and it keeps working with the app closed.
 
-Status: built. Verified in the browser against the local database with an owner, an elder and a child, and by database tests. Not verified: anything on a real phone, and in particular background location, which needs a development build (it does not exist in Expo Go or on the web, where the position is only sent while the app is open). Not built: a map inside the app, alerts when someone stops sending, arrival and departure notices, and anything a child should see differently from an adult.
+Status: built. Verified in the browser against the local database with an owner, an elder and a child, and by database tests. Not verified: anything on a real phone, and in particular background location, which needs a development build (it does not exist in Expo Go or on the web, where the position is only sent while the app is open). The map inside the app (added 2026-12-13) has not been seen on a phone either: the web build shows a stand-in where the map goes. On Android, builds other than Expo Go need a Google Maps API key before the map draws. Not built: alerts when someone stops sending, arrival and departure notices, and anything a child should see differently from an adult.
 
 ## Phase 4 — Tasks
 

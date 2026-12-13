@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ErrorState, InlineMessage, LoadingState } from '@/components/ui';
@@ -15,26 +15,13 @@ import type { Family } from '@/features/families/types';
 import { familiesKey, useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
 import { getBackgroundPermission, getLocationPermission } from '@/lib/location/device-location';
-import { colors, radii, shadows, spacing } from '@/theme';
+import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
-import { mapsUrl } from './location-model';
+import { FamilyMap } from './family-map';
 import { MemberLocationCard } from './member-location-card';
 import { OwnSharingCard, type DevicePermissions } from './own-sharing-card';
 import { useFamilyShares } from './use-location';
-
-/** Times on this screen ("6 min ago") are only true if they keep moving. */
-function useNow(running: boolean): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    if (!running) {
-      return;
-    }
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, [running]);
-  useFocusEffect(useCallback(() => setNow(new Date()), []));
-  return now;
-}
+import { useNow } from './use-now';
 
 /**
  * The Location tab. What it shows depends on the person's place in the family: an
@@ -141,10 +128,40 @@ function CarerView({ family }: { family: Family }) {
   }
 
   const someoneNotSharing = lookedAfter.some((member) => !byPerson.has(member.userId));
+  const onMap = lookedAfter.flatMap((member) => {
+    const position = byPerson.get(member.userId)?.position;
+    return position == null
+      ? []
+      : [
+          {
+            id: member.userId,
+            name: member.displayName,
+            latitude: position.latitude,
+            longitude: position.longitude,
+            accuracyMeters: position.accuracyMeters,
+          },
+        ];
+  });
 
   return (
     <>
       <Heading subtitle={t('location.carer.subtitle')} />
+      {onMap.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('location.map.open')}
+          onPress={() => router.push('/location-map')}
+          style={({ pressed }) => [styles.preview, pressed && styles.previewPressed]}
+        >
+          <FamilyMap people={onMap} interactive={false} style={styles.previewMap} />
+          <View style={styles.previewAction}>
+            <Ionicons name="expand-outline" size={16} color={colors.brand} />
+            <AppText variant="label" color="brand">
+              {t('location.map.open')}
+            </AppText>
+          </View>
+        </Pressable>
+      ) : null}
       <View style={styles.list}>
         {lookedAfter.map((member) => {
           const share = byPerson.get(member.userId);
@@ -155,11 +172,9 @@ function CarerView({ family }: { family: Family }) {
               kind={member.kind}
               share={share}
               now={now}
-              onOpenMap={() => {
-                if (share?.position != null) {
-                  void Linking.openURL(mapsUrl(Platform.OS, share.position, member.displayName));
-                }
-              }}
+              onOpenMap={() =>
+                router.push({ pathname: '/location-map', params: { person: member.userId } })
+              }
             />
           );
         })}
@@ -243,6 +258,26 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: spacing.md,
+  },
+  preview: {
+    marginBottom: spacing.lg,
+    borderRadius: radii.lg + spacing.xs,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+    overflow: 'hidden',
+  },
+  previewPressed: {
+    opacity: 0.9,
+  },
+  previewMap: {
+    height: 190,
+  },
+  previewAction: {
+    minHeight: minTouchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   centered: {
     textAlign: 'center',

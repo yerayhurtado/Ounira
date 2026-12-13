@@ -363,6 +363,15 @@
       "onlyWhileOpen": "Ara només s'envia amb Ounira oberta. Perquè funcioni sempre, tria «Permetre sempre» als ajustos d'ubicació.",
       "allow": "Donar permís",
       "openSettings": "Obrir ajustos"
+    },
+    "map": {
+      "title": "Mapa",
+      "open": "Obrir el mapa",
+      "directions": "Com arribar-hi",
+      "directionsHint": "Obre l'app de mapes del mòbil amb la ubicació de {{name}}",
+      "choose": "Persona al mapa",
+      "empty": "Encara no hi ha cap ubicació per mostrar al mapa.",
+      "unavailable": "El mapa es veu a l'app del mòbil."
     }
   },
   "events": {

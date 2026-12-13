@@ -363,6 +363,15 @@
       "onlyWhileOpen": "Right now it is only sent while Ounira is open. To make it work always, choose \"Always allow\" in the location settings.",
       "allow": "Give permission",
       "openSettings": "Open settings"
+    },
+    "map": {
+      "title": "Map",
+      "open": "Open the map",
+      "directions": "Get directions",
+      "directionsHint": "Opens the phone's maps app at the location of {{name}}",
+      "choose": "Person on the map",
+      "empty": "There is no location to show on the map yet.",
+      "unavailable": "The map is shown in the phone app."
     }
   },
   "events": {

@@ -82,3 +82,38 @@ export function mapsUrl(
   }
   return `https://www.google.com/maps?q=${at}`;
 }
+
+/** The part of the world a map shows: a centre and how much it spans, in degrees. */
+export type MapRegion = {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+};
+
+/** About a kilometre across: close enough to recognise the street someone is on. */
+const closestSpan = 0.01;
+
+/**
+ * The region that shows all the given points with some air around them, or the
+ * neighbourhood of a single one. `null` when there is nothing to show.
+ */
+export function regionAround(
+  points: readonly Pick<SharedPosition, 'latitude' | 'longitude'>[],
+): MapRegion | null {
+  if (points.length === 0) {
+    return null;
+  }
+  const latitudes = points.map((point) => point.latitude);
+  const longitudes = points.map((point) => point.longitude);
+  const south = Math.min(...latitudes);
+  const north = Math.max(...latitudes);
+  const west = Math.min(...longitudes);
+  const east = Math.max(...longitudes);
+  return {
+    latitude: (south + north) / 2,
+    longitude: (west + east) / 2,
+    latitudeDelta: Math.max((north - south) * 1.6, closestSpan),
+    longitudeDelta: Math.max((east - west) * 1.6, closestSpan),
+  };
+}
