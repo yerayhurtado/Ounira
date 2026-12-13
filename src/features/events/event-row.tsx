@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,6 +19,8 @@ export type EventRowProps = {
   /** The signed-in person, to show their own answer. */
   userId: string;
   onPress: () => void;
+  /** Something to do about this event without opening it, such as taking charge of it. */
+  action?: ReactNode;
 };
 
 const inChargeSize = 44;
@@ -33,7 +36,7 @@ const statusIcon = {
  * One event in a day's agenda, as a card: who is in charge on the left, what it is in
  * the middle, when on the right. Nobody has to open the event to learn whose job it is.
  */
-export function EventRow({ event, day, names, userId, onPress }: EventRowProps) {
+export function EventRow({ event, day, names, userId, onPress, action }: EventRowProps) {
   const { t, i18n } = useTranslation();
   const time = agendaTime(event, day, i18n.language);
   const timeText = agendaTimeText(time, t);
@@ -47,66 +50,73 @@ export function EventRow({ event, day, names, userId, onPress }: EventRowProps) 
   const mine = event.participants.find((participant) => participant.userId === userId);
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('events.rowLabel', {
-        title: event.title,
-        time: timeText,
-        responsible: responsibleText,
-      })}
-      accessibilityHint={mine !== undefined ? t(`events.myStatus.${mine.status}`) : undefined}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      <View style={styles.main}>
-        <InCharge names={responsible} />
-        <View style={styles.text}>
-          <AppText variant="bodyStrong" numberOfLines={2}>
-            {event.title}
-          </AppText>
-          <AppText
-            variant="caption"
-            color={responsible.length > 0 ? 'textSecondary' : 'warning'}
-            numberOfLines={2}
-          >
-            {responsibleText}
-          </AppText>
-          {event.locationLabel !== null ? (
-            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-              {event.locationLabel}
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('events.rowLabel', {
+          title: event.title,
+          time: timeText,
+          responsible: responsibleText,
+        })}
+        accessibilityHint={mine !== undefined ? t(`events.myStatus.${mine.status}`) : undefined}
+        onPress={onPress}
+        style={({ pressed }) => [styles.open, pressed && styles.pressed]}
+      >
+        <View style={styles.main}>
+          <InCharge names={responsible} />
+          <View style={styles.text}>
+            <AppText variant="bodyStrong" numberOfLines={2}>
+              {event.title}
             </AppText>
-          ) : null}
-        </View>
-        <View style={styles.when}>
-          <View style={[styles.pill, time.kind === 'allDay' && styles.pillAllDay]}>
             <AppText
-              maxFontSizeMultiplier={1.3}
-              style={[styles.pillText, time.kind === 'allDay' && styles.pillTextAllDay]}
+              variant="caption"
+              color={responsible.length > 0 ? 'textSecondary' : 'warning'}
+              numberOfLines={2}
             >
-              {time.kind === 'range' ? time.start : timeText}
+              {responsibleText}
+            </AppText>
+            {event.locationLabel !== null ? (
+              <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+                {event.locationLabel}
+              </AppText>
+            ) : null}
+          </View>
+          <View style={styles.when}>
+            <View style={[styles.pill, time.kind === 'allDay' && styles.pillAllDay]}>
+              <AppText
+                maxFontSizeMultiplier={1.3}
+                style={[styles.pillText, time.kind === 'allDay' && styles.pillTextAllDay]}
+              >
+                {time.kind === 'range' ? time.start : timeText}
+              </AppText>
+            </View>
+            {time.kind === 'range' ? (
+              <AppText variant="caption" color="textSecondary" style={styles.end}>
+                {time.end}
+              </AppText>
+            ) : null}
+          </View>
+        </View>
+        {/* On its own line, under the text, so it has room on a narrow phone. */}
+        {mine !== undefined ? (
+          <View style={[styles.mine, mine.status === 'pending' && styles.minePending]}>
+            <Ionicons
+              name={statusIcon[mine.status]}
+              size={14}
+              color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
+            />
+            <AppText
+              variant="caption"
+              color={mine.status === 'pending' ? 'brand' : 'textSecondary'}
+            >
+              {t(`events.myStatus.${mine.status}`)}
             </AppText>
           </View>
-          {time.kind === 'range' ? (
-            <AppText variant="caption" color="textSecondary" style={styles.end}>
-              {time.end}
-            </AppText>
-          ) : null}
-        </View>
-      </View>
-      {/* On its own line, under the text, so it has room on a narrow phone. */}
-      {mine !== undefined ? (
-        <View style={[styles.mine, mine.status === 'pending' && styles.minePending]}>
-          <Ionicons
-            name={statusIcon[mine.status]}
-            size={14}
-            color={mine.status === 'pending' ? colors.brand : colors.textSecondary}
-          />
-          <AppText variant="caption" color={mine.status === 'pending' ? 'brand' : 'textSecondary'}>
-            {t(`events.myStatus.${mine.status}`)}
-          </AppText>
-        </View>
-      ) : null}
-    </Pressable>
+        ) : null}
+      </Pressable>
+      {/* Outside the part that opens the event: a button of its own, not one inside another. */}
+      {action !== undefined ? <View style={styles.action}>{action}</View> : null}
+    </View>
   );
 }
 
@@ -159,12 +169,21 @@ export function agendaTimeText(
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.sm,
-    padding: spacing.md,
+    overflow: 'hidden',
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  open: {
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  action: {
+    paddingBottom: spacing.md,
+    paddingRight: spacing.md,
+    // Lines up with the text above, past the round initial.
+    paddingLeft: spacing.md + inChargeSize + spacing.md,
   },
   pressed: {
     backgroundColor: colors.surfaceMuted,

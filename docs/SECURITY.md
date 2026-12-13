@@ -82,7 +82,7 @@ Events and attendance, as decided on 2026-12-13 and tested in Phase 2
   removed stops taking part in that family's events, and keeps no rights over the
   events they wrote there.
 - Each rule is enforced by a database function (`create_event`, `update_event`,
-  `delete_event`, `respond_to_event`). Clients have no direct write access to events
+  `delete_event`, `respond_to_event`, `take_event_charge`). Clients have no direct write access to events
   or participants. The copy in `src/features/events/permissions.ts` only decides
   which controls are shown.
 

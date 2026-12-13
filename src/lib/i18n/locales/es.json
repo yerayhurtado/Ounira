@@ -360,6 +360,13 @@
       "updated": "Cambios guardados",
       "deleted": "Evento eliminado",
       "answered": "Respuesta guardada"
+    },
+    "takeCharge": {
+      "action": "Me encargo",
+      "label": "Me encargo de {{title}}",
+      "done": "Te encargas tú",
+      "title": "Nadie se encarga todavía",
+      "body": "Si te encargas, quedas como responsable y como que vas."
     }
   }
 }

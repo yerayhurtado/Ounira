@@ -18,6 +18,7 @@ import {
   getNextEvent,
   listEvents,
   respondToEvent,
+  takeEventCharge,
   updateEvent,
 } from './events-repository';
 import type { AttendanceAnswer, EventDraft } from './types';
@@ -125,6 +126,14 @@ export function useRespondToEvent(familyId: string, eventId: string) {
   const refresh = useRefreshEvent(familyId, eventId);
   return useMutation({
     mutationFn: (answer: AttendanceAnswer) => respondToEvent(eventId, answer),
+    onSettled: refresh,
+  });
+}
+
+export function useTakeEventCharge(familyId: string, eventId: string) {
+  const refresh = useRefreshEvent(familyId, eventId);
+  return useMutation({
+    mutationFn: () => takeEventCharge(eventId),
     onSettled: refresh,
   });
 }

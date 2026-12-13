@@ -22,7 +22,8 @@ import { toAppErrorCode } from '@/lib/errors';
 import { colors, radii, spacing, type ColorToken } from '@/theme';
 
 import { eventWhen, whenText } from './event-format';
-import { canEditEvents } from './permissions';
+import { canEditEvents, canTakeCharge } from './permissions';
+import { TakeChargeButton } from './take-charge-button';
 import {
   attendanceAnswers,
   type AttendanceStatus,
@@ -76,6 +77,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
   // the family currently on screen.
   const role = families.find((family) => family.id === event.familyId)?.role;
   const mayEdit = role !== undefined && canEditEvents(role);
+  const nobodyInCharge = !event.participants.some((participant) => participant.isResponsible);
 
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
   const people = event.participants
@@ -101,6 +103,28 @@ function EventDetail({ event }: { event: FamilyEvent }) {
           </AppText>
         ) : null}
       </View>
+
+      {/* The gap that matters most, with its fix next to it. */}
+      {nobodyInCharge ? (
+        <View style={styles.unowned}>
+          <View style={styles.unownedMark}>
+            <Ionicons name="alert" size={18} color={colors.warning} />
+          </View>
+          <View style={styles.unownedText}>
+            <AppText variant="bodyStrong">{t('events.takeCharge.title')}</AppText>
+            {canTakeCharge(event, role) ? (
+              <>
+                <AppText variant="caption" color="textSecondary">
+                  {t('events.takeCharge.body')}
+                </AppText>
+                <View style={styles.unownedAction}>
+                  <TakeChargeButton event={event} />
+                </View>
+              </>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
 
       {mine !== undefined ? (
         <View style={styles.section}>
@@ -262,6 +286,31 @@ function Person({
 }
 
 const styles = StyleSheet.create({
+  unowned: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 20,
+    backgroundColor: colors.warningSurface,
+  },
+  unownedMark: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+  },
+  unownedText: {
+    flex: 1,
+    gap: spacing.xxs,
+    // Centres a lone title against the round mark.
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  unownedAction: {
+    marginTop: spacing.sm,
+  },
   sections: {
     gap: spacing.xxl,
   },

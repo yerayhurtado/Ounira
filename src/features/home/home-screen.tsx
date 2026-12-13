@@ -30,6 +30,7 @@ import {
 } from '@/features/events/event-format';
 import { EventRow, agendaTimeText, responsibleNames } from '@/features/events/event-row';
 import { canEditEvents } from '@/features/events/permissions';
+import { TakeChargeButton } from '@/features/events/take-charge-button';
 import { attendanceAnswers, type FamilyEvent } from '@/features/events/types';
 import {
   useEventsWindow,
@@ -208,25 +209,31 @@ function Board({
       {board.unassigned.length > 0 ? (
         <Section title={t('home.unassignedTitle')}>
           {board.unassigned.map((event) => (
-            <Pressable
-              key={event.id}
-              accessibilityRole="button"
-              onPress={() => onOpen(event)}
-              style={({ pressed }) => [styles.card, styles.attention, pressed && styles.pressed]}
-            >
-              <View style={styles.attentionMark}>
-                <Ionicons name="alert" size={18} color={colors.warning} />
-              </View>
-              <View style={styles.attentionText}>
-                <AppText variant="bodyStrong" numberOfLines={2}>
-                  {event.title}
-                </AppText>
-                <AppText variant="caption" color="textSecondary">
-                  {whenText(event)}
-                </AppText>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-            </Pressable>
+            <View key={event.id} style={[styles.card, styles.attentionCard]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => onOpen(event)}
+                style={({ pressed }) => [styles.attention, pressed && styles.pressed]}
+              >
+                <View style={styles.attentionMark}>
+                  <Ionicons name="alert" size={18} color={colors.warning} />
+                </View>
+                <View style={styles.attentionText}>
+                  <AppText variant="bodyStrong" numberOfLines={2}>
+                    {event.title}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    {whenText(event)}
+                  </AppText>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+              </Pressable>
+              {mayEdit ? (
+                <View style={styles.attentionAction}>
+                  <TakeChargeButton event={event} />
+                </View>
+              ) : null}
+            </View>
           ))}
         </Section>
       ) : null}
@@ -671,6 +678,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radii.full,
     backgroundColor: colors.warningSurface,
+  },
+  attentionCard: {
+    overflow: 'hidden',
+  },
+  attentionAction: {
+    paddingBottom: spacing.md,
+    paddingRight: spacing.md,
+    // Lines up with the title above, past the round mark.
+    paddingLeft: spacing.md + 40 + spacing.md,
   },
   attentionText: {
     flex: 1,

@@ -360,6 +360,13 @@
       "updated": "Canvis desats",
       "deleted": "Esdeveniment eliminat",
       "answered": "Resposta desada"
+    },
+    "takeCharge": {
+      "action": "Me n'encarrego",
+      "label": "Me n'encarrego: {{title}}",
+      "done": "Te n'encarregues tu",
+      "title": "Encara no se n'encarrega ningú",
+      "body": "Si te n'encarregues, quedes com a responsable i com que hi vas."
     }
   }
 }

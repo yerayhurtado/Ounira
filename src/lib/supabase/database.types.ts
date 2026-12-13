@@ -406,6 +406,7 @@ export type Database = {
       };
       respond_to_event: { Args: { p_event_id: string; p_status: string }; Returns: undefined };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      take_event_charge: { Args: { p_event_id: string }; Returns: undefined };
       update_event: {
         Args: {
           p_all_day: boolean;

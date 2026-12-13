@@ -26,7 +26,8 @@ import { takeCalendarDay } from './calendar-focus';
 import { formatDayLong } from './event-format';
 import { EventRow } from './event-row';
 import { MonthCalendar } from './month-calendar';
-import { canEditEvents } from './permissions';
+import { canEditEvents, canTakeCharge } from './permissions';
+import { TakeChargeButton } from './take-charge-button';
 import { useMonthEvents, useRefreshEventsOnFocus } from './use-events';
 
 const monthOf = (day: CalendarDay): CalendarMonth => ({ year: day.year, month: day.month });
@@ -175,6 +176,9 @@ export function CalendarScreen() {
                 userId={userId}
                 onPress={() =>
                   router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } })
+                }
+                action={
+                  canTakeCharge(event, family.role) ? <TakeChargeButton event={event} /> : undefined
                 }
               />
             ))}

@@ -242,6 +242,7 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 - `create_family`, `update_member_role`, `remove_family_member`, `leave_family`: membership changes.
 - `create_invitation`, `revoke_invitation`, `accept_invitation`: invitations.
 - `create_event`, `update_event`, `delete_event`, `respond_to_event`: events and attendance.
+- `take_event_charge`: the caller becomes responsible for an event in one step, joining it if needed and recorded as going. Same roles as editing; nobody else's participation changes.
 - `private.set_event_participants`: shared by the two functions that write participants; not callable by clients.
 - `private.remove_departed_participant` (trigger): drops a person's participations when their membership ends.
 

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 import i18n from '@/lib/i18n';
 
@@ -72,5 +73,29 @@ describe('EventRow', () => {
     );
 
     expect(screen.getByText('All day')).toBeOnTheScreen();
+  });
+
+  it('offers an action about the event without it opening the event', async () => {
+    const open = jest.fn();
+    const act = jest.fn();
+    await render(
+      <EventRow
+        event={event({ participants: [] })}
+        day={day}
+        names={names}
+        userId="ana"
+        onPress={open}
+        action={
+          <Pressable accessibilityRole="button" onPress={act}>
+            <Text>Take it</Text>
+          </Pressable>
+        }
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Take it' }));
+
+    expect(act).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
   });
 });

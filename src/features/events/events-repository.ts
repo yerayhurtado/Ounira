@@ -154,3 +154,14 @@ export async function respondToEvent(eventId: string, answer: AttendanceAnswer):
     throw toDataAppError(error);
   }
 }
+
+/**
+ * Puts the caller in charge of an event, joining it if they were not part of it. It
+ * also records them as going. Nobody can be put in charge by someone else this way.
+ */
+export async function takeEventCharge(eventId: string): Promise<void> {
+  const { error } = await supabase.rpc('take_event_charge', { p_event_id: eventId });
+  if (error) {
+    throw toDataAppError(error);
+  }
+}
