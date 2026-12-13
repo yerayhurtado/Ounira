@@ -7,7 +7,8 @@
     "scheme": "ounira",
     "userInterfaceStyle": "light",
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "ounira.app"
     },
     "web": {
       "output": "single"
@@ -51,6 +52,9 @@
     "locales": {
       "es": "./assets/permissions/es.json",
       "ca": "./assets/permissions/ca.json"
+    },
+    "ios": {
+      "bundleIdentifier": "ounira.app"
     }
   }
 }

@@ -376,6 +376,91 @@ export type Database = {
           },
         ];
       };
+      notification_preferences: {
+        Row: {
+          events: boolean;
+          family: boolean;
+          location: boolean;
+          push: boolean;
+          responses: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          events?: boolean;
+          family?: boolean;
+          location?: boolean;
+          push?: boolean;
+          responses?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          events?: boolean;
+          family?: boolean;
+          location?: boolean;
+          push?: boolean;
+          responses?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          created_at: string;
+          data: NonNullable<Json>;
+          family_id: string | null;
+          id: string;
+          read_at: string | null;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          data?: NonNullable<Json>;
+          family_id?: string | null;
+          id?: string;
+          read_at?: string | null;
+          type: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          data?: NonNullable<Json>;
+          family_id?: string | null;
+          id?: string;
+          read_at?: string | null;
+          type?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -406,6 +491,36 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      push_tokens: {
+        Row: {
+          platform: string;
+          token: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          platform: string;
+          token: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          platform?: string;
+          token?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_tokens_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {
@@ -461,6 +576,7 @@ export type Database = {
         Args: { p_accuracy_meters: number; p_latitude: number; p_longitude: number };
         Returns: number;
       };
+      register_push_token: { Args: { p_platform: string; p_token: string }; Returns: undefined };
       remove_family_member: {
         Args: { p_family_id: string; p_user_id: string };
         Returns: undefined;
@@ -473,6 +589,7 @@ export type Database = {
       };
       start_location_share: { Args: { p_family_id: string }; Returns: undefined };
       take_event_charge: { Args: { p_event_id: string }; Returns: undefined };
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       update_event: {
         Args: {
           p_all_day: boolean;
