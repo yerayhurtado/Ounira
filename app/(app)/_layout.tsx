@@ -61,6 +61,7 @@ export default function AppLayout() {
         <Stack.Screen name="create-family" options={{ title: t('families.create.title') }} />
         <Stack.Screen name="join-family" options={{ title: t('invitations.join.title') }} />
         <Stack.Screen name="account" options={{ title: t('account.title') }} />
+        <Stack.Screen name="edit-profile" options={{ title: t('account.editProfile') }} />
       </Stack>
       <SignUpCelebration />
     </ActiveFamilyProvider>

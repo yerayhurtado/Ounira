@@ -238,9 +238,36 @@
     "nameSaved": "Nom desat.",
     "language": "Idioma",
     "languageDescription": "Es desa al teu compte, així t'acompanya a qualsevol dispositiu.",
-    "session": "Sessió",
-    "signedInAs": "Has entrat com a {{email}}",
-    "signOut": "Tanca la sessió"
+    "signOut": "Tanca la sessió",
+    "editProfile": "Edita el perfil",
+    "email": "Correu electrònic",
+    "emailHelper": "Amb aquest correu entres a Ounira.",
+    "sections": {
+      "organization": "La meva organització",
+      "preferences": "Preferències",
+      "security": "Seguretat i ajuda"
+    },
+    "rows": {
+      "family": "La meva família",
+      "familyHint": "Membres, invitacions i permisos",
+      "notifications": "Notificacions",
+      "notificationsHint": "Avisos i recordatoris",
+      "calendar": "Calendari",
+      "calendarHint": "Preferències de visualització",
+      "appearance": "Aparença",
+      "appearanceHint": "Tema i accessibilitat",
+      "privacy": "Privadesa i seguretat",
+      "help": "Ajuda i suport",
+      "about": "Sobre l'aplicació"
+    },
+    "signOutConfirm": {
+      "title": "Vols tancar la sessió?",
+      "message": "Hauràs de tornar a entrar amb el teu correu i la teva contrasenya."
+    },
+    "about": {
+      "body": "Ounira ajuda les famílies a organitzar el dia a dia i a tenir cura de qui importa.",
+      "version": "Versió {{version}}"
+    }
   },
   "upcoming": {
     "tasks": {

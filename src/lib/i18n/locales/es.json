@@ -238,9 +238,36 @@
     "nameSaved": "Nombre guardado.",
     "language": "Idioma",
     "languageDescription": "Se guarda en tu cuenta, así te acompaña en cualquier dispositivo.",
-    "session": "Sesión",
-    "signedInAs": "Has entrado como {{email}}",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "editProfile": "Editar perfil",
+    "email": "Email",
+    "emailHelper": "Con este email entras en Ounira.",
+    "sections": {
+      "organization": "Mi organización",
+      "preferences": "Preferencias",
+      "security": "Seguridad y ayuda"
+    },
+    "rows": {
+      "family": "Mi familia",
+      "familyHint": "Miembros, invitaciones y permisos",
+      "notifications": "Notificaciones",
+      "notificationsHint": "Avisos y recordatorios",
+      "calendar": "Calendario",
+      "calendarHint": "Preferencias de visualización",
+      "appearance": "Apariencia",
+      "appearanceHint": "Tema y accesibilidad",
+      "privacy": "Privacidad y seguridad",
+      "help": "Ayuda y soporte",
+      "about": "Sobre la aplicación"
+    },
+    "signOutConfirm": {
+      "title": "¿Cerrar sesión?",
+      "message": "Tendrás que volver a entrar con tu email y tu contraseña."
+    },
+    "about": {
+      "body": "Ounira ayuda a las familias a organizar el día a día y a cuidar de quienes importan.",
+      "version": "Versión {{version}}"
+    }
   },
   "upcoming": {
     "tasks": {

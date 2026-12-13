@@ -1,28 +1,30 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useMutation } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import {
-  AppText,
-  Button,
-  ErrorState,
-  InlineMessage,
-  LoadingState,
-  TextField,
-} from '@/components/ui';
+import { AppText, ConfirmDialog, ErrorState, LoadingState } from '@/components/ui';
 import { signOut } from '@/features/auth/auth-repository';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { useActiveFamily } from '@/features/families/active-family-provider';
 import { toAppErrorCode } from '@/lib/errors';
-import { languageNames, supportedLanguages, type AppLanguage } from '@/lib/i18n';
-import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
-import { validateDisplayName } from '@/lib/validation/rules';
-import { spacing } from '@/theme';
+import { languageNames } from '@/lib/i18n';
+import { colors, gradients, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
+import { AboutSheet } from './about-sheet';
+import { LanguageSheet } from './language-sheet';
+import { MenuGroup, MenuRow } from './menu';
 import type { Profile } from './profile-repository';
-import { useProfile, useUpdateProfile } from './use-profile';
+import { useProfile } from './use-profile';
 
+/**
+ * The person's own corner of the app: who they are here, their family, how the app
+ * behaves for them, and the way out. Rows for things that are not built yet are
+ * shown as such, so the screen is a map of what is coming and never a dead end.
+ */
 export function AccountScreen() {
   const { t } = useTranslation();
   const profile = useProfile();
@@ -38,125 +40,228 @@ export function AccountScreen() {
           onRetry={() => void profile.refetch()}
         />
       ) : (
-        <AccountForm profile={profile.data} />
+        <Account profile={profile.data} />
       )}
     </Screen>
   );
 }
 
-function AccountForm({ profile }: { profile: Profile }) {
-  const { t, i18n } = useTranslation();
+function Account({ profile }: { profile: Profile }) {
+  const { t } = useTranslation();
+  const router = useRouter();
   const { email } = useSignedInUser();
-  const [displayName, setDisplayName] = useState(profile.displayName);
-  const saveName = useUpdateProfile();
-  const saveLanguage = useUpdateProfile();
+  const { activeFamily } = useActiveFamily();
+  const [sheet, setSheet] = useState<'language' | 'about' | null>(null);
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const signOutMutation = useMutation({ mutationFn: signOut });
-
-  const nameIssue = validateDisplayName(displayName);
-  const nameChanged = displayName.trim() !== profile.displayName;
-
-  function handleSaveName() {
-    if (nameIssue === null && nameChanged) {
-      saveName.mutate({ displayName });
-    }
-  }
-
-  function handleLanguage(language: AppLanguage) {
-    if (language === profile.locale) {
-      return;
-    }
-    // The language is applied only once it is saved, so the app and the profile never disagree.
-    saveLanguage.mutate(
-      { locale: language },
-      { onSuccess: () => void i18n.changeLanguage(language) },
-    );
-  }
+  const soon = t('create.soon');
 
   return (
     <View style={styles.sections}>
-      <View style={styles.section}>
-        <TextField
-          label={t('account.name')}
-          helper={t('account.nameHelper')}
-          value={displayName}
-          onChangeText={(value) => {
-            setDisplayName(value);
-            saveName.reset();
-          }}
-          error={nameChanged ? fieldIssueMessage(t, nameIssue) : undefined}
-          autoCapitalize="words"
-          autoComplete="name"
-          returnKeyType="done"
-          onSubmitEditing={handleSaveName}
-        />
-        {saveName.isError ? (
-          <InlineMessage tone="error">
-            {t(`errors.${toAppErrorCode(saveName.error)}`)}
-          </InlineMessage>
-        ) : null}
-        {saveName.isSuccess && !nameChanged ? (
-          <InlineMessage tone="success">{t('account.nameSaved')}</InlineMessage>
-        ) : null}
-        <Button
-          label={t('common.save')}
-          disabled={!nameChanged || nameIssue !== null}
-          loading={saveName.isPending}
-          onPress={handleSaveName}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <AppText variant="heading">{t('account.language')}</AppText>
-        <AppText color="textSecondary">{t('account.languageDescription')}</AppText>
-        {saveLanguage.isError ? (
-          <InlineMessage tone="error">
-            {t(`errors.${toAppErrorCode(saveLanguage.error)}`)}
-          </InlineMessage>
-        ) : null}
-        <View style={styles.stack}>
-          {supportedLanguages.map((language) => (
-            <Button
-              key={language}
-              label={languageNames[language]}
-              variant={language === profile.locale ? 'primary' : 'secondary'}
-              selected={language === profile.locale}
-              loading={saveLanguage.isPending && saveLanguage.variables?.locale === language}
-              disabled={saveLanguage.isPending}
-              onPress={() => handleLanguage(language)}
-            />
-          ))}
+      <View style={styles.profile}>
+        <View style={styles.shapes} pointerEvents="none" aria-hidden>
+          <View style={[styles.shape, styles.shapeFar]} />
+          <View style={[styles.shape, styles.shapeNear]} />
         </View>
+        <View style={styles.who}>
+          <View style={styles.face} importantForAccessibility="no-hide-descendants" aria-hidden>
+            <AppText variant="title" color="brand">
+              {profile.displayName.trim().charAt(0).toLocaleUpperCase()}
+            </AppText>
+          </View>
+          <View style={styles.whoText}>
+            <AppText variant="title" color="textOnBrand" numberOfLines={2}>
+              {profile.displayName}
+            </AppText>
+            {email !== null ? (
+              <AppText color="textOnBrandSecondary" numberOfLines={1}>
+                {email}
+              </AppText>
+            ) : null}
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/edit-profile')}
+          style={({ pressed }) => [styles.edit, pressed && styles.editPressed]}
+        >
+          <Ionicons name="create-outline" size={18} color={colors.brand} />
+          <AppText variant="label" color="brand">
+            {t('account.editProfile')}
+          </AppText>
+          <Ionicons name="arrow-forward" size={16} color={colors.brand} />
+        </Pressable>
       </View>
 
-      <View style={styles.section}>
-        <AppText variant="heading">{t('account.session')}</AppText>
-        {email !== null ? (
-          <AppText color="textSecondary">{t('account.signedInAs', { email })}</AppText>
-        ) : null}
-        {signOutMutation.isError ? (
-          <InlineMessage tone="error">
-            {t(`errors.${toAppErrorCode(signOutMutation.error)}`)}
-          </InlineMessage>
-        ) : null}
-        <Button
-          label={t('account.signOut')}
-          variant="secondary"
-          loading={signOutMutation.isPending}
-          onPress={() => signOutMutation.mutate()}
+      {activeFamily !== null ? (
+        <MenuGroup title={t('account.sections.organization')}>
+          <MenuRow
+            icon="people-outline"
+            label={t('account.rows.family')}
+            hint={t('account.rows.familyHint')}
+            onPress={() => router.navigate('/family')}
+          />
+        </MenuGroup>
+      ) : null}
+
+      <MenuGroup title={t('account.sections.preferences')}>
+        <MenuRow
+          icon="language-outline"
+          label={t('account.language')}
+          hint={languageNames[profile.locale]}
+          onPress={() => setSheet('language')}
         />
-      </View>
+        <MenuRow
+          icon="notifications-outline"
+          label={t('account.rows.notifications')}
+          hint={t('account.rows.notificationsHint')}
+          unavailableLabel={soon}
+        />
+        <MenuRow
+          icon="calendar-outline"
+          label={t('account.rows.calendar')}
+          hint={t('account.rows.calendarHint')}
+          unavailableLabel={soon}
+        />
+        <MenuRow
+          icon="color-palette-outline"
+          label={t('account.rows.appearance')}
+          hint={t('account.rows.appearanceHint')}
+          unavailableLabel={soon}
+        />
+      </MenuGroup>
+
+      <MenuGroup title={t('account.sections.security')}>
+        <MenuRow
+          icon="shield-checkmark-outline"
+          label={t('account.rows.privacy')}
+          unavailableLabel={soon}
+        />
+        <MenuRow icon="help-buoy-outline" label={t('account.rows.help')} unavailableLabel={soon} />
+        <MenuRow
+          icon="information-circle-outline"
+          label={t('account.rows.about')}
+          onPress={() => setSheet('about')}
+        />
+      </MenuGroup>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          signOutMutation.reset();
+          setConfirmingSignOut(true);
+        }}
+        style={({ pressed }) => [styles.signOut, pressed && styles.signOutPressed]}
+      >
+        <Ionicons name="log-out-outline" size={20} color={colors.error} />
+        <AppText variant="label" color="error">
+          {t('account.signOut')}
+        </AppText>
+      </Pressable>
+
+      <LanguageSheet
+        visible={sheet === 'language'}
+        current={profile.locale}
+        onClose={() => setSheet(null)}
+      />
+      <AboutSheet visible={sheet === 'about'} onClose={() => setSheet(null)} />
+      <ConfirmDialog
+        visible={confirmingSignOut}
+        title={t('account.signOutConfirm.title')}
+        message={t('account.signOutConfirm.message')}
+        confirmLabel={t('account.signOut')}
+        cancelLabel={t('common.cancel')}
+        loading={signOutMutation.isPending}
+        error={
+          signOutMutation.isError ? t(`errors.${toAppErrorCode(signOutMutation.error)}`) : undefined
+        }
+        onConfirm={() => signOutMutation.mutate()}
+        onCancel={() => setConfirmingSignOut(false)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   sections: {
-    gap: spacing.xxl,
+    gap: spacing.xl,
   },
-  section: {
-    gap: spacing.md,
+
+  profile: {
+    overflow: 'hidden',
+    gap: spacing.lg,
+    padding: 20,
+    borderRadius: 32,
+    backgroundColor: colors.brand,
+    backgroundImage: gradients.brand,
+    boxShadow: shadows.raised,
   },
-  stack: {
+  shapes: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  shape: {
+    position: 'absolute',
+    borderRadius: radii.full,
+  },
+  shapeFar: {
+    width: 380,
+    height: 380,
+    top: -230,
+    right: -150,
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+  },
+  shapeNear: {
+    width: 320,
+    height: 320,
+    top: 40,
+    right: -200,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  who: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+  },
+  face: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+  },
+  whoText: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  edit: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
+    minHeight: minTouchTarget,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+  },
+  editPressed: {
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
+
+  signOut: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minHeight: minTouchTarget + spacing.xs,
+    borderRadius: radii.full,
+    backgroundColor: colors.errorSurface,
+  },
+  signOutPressed: {
+    opacity: 0.7,
   },
 });

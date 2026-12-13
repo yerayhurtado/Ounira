@@ -173,6 +173,14 @@ Surfaces, light and depth (`src/theme/gradients.ts`, `src/theme/shadows.ts`, `Ba
 - Buttons are pill-shaped. The main action carries the brand gradient and may show a small icon before its label.
 - A screen opened over the tabs shows its title centred and a round white back control.
 
+Account (`src/features/profile`):
+- Opens with the person on a green card lit with the brand gradient: their initial, name and email, and the way to edit the profile. It is the one loud element of the screen.
+- Under it, three named groups, each a white card of rows: the family (leads to the Family tab), preferences, and security and help. A row is an icon in a small rounded mark, its name, and a few words about it; the language row says which language is in use.
+- A row for something that is not built yet (notifications, calendar preferences, appearance, privacy and security, help) is shown greyed with a "Coming soon" tag and cannot be pressed. Nothing on the screen pretends to work.
+- Language opens a sheet with the three languages; one tap saves it to the profile and closes. "About the app" opens a sheet with the official symbol on a white tile, what Ounira is, and the installed version.
+- Editing the profile is its own screen: the initial changes as the name is written, the email is shown but cannot be changed there, and saving returns to the account with a short confirmation.
+- Signing out sits at the bottom in the error tint and asks before doing it.
+
 Taking charge (`TakeChargeButton`):
 - An event with nobody responsible shows "I'll take it" wherever the gap is noticed: the Home card, Home's list, the calendar's event card and the event's own screen. One tap makes the person responsible and marks them as going. Shown only to roles that may edit events.
 
