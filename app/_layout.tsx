@@ -11,8 +11,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { LaunchScreen } from '@/components/brand/launch-screen';
 import { useIntroState } from '@/features/auth/intro-store';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { queryClient } from '@/lib/query/query-client';
@@ -32,7 +34,9 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
+  const { t } = useTranslation();
   const session = useSession();
+  const [launching, setLaunching] = useState(true);
   const introState = useIntroState();
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
@@ -47,30 +51,34 @@ function RootNavigator() {
   // signed-out area needs to know whether to start with the welcome screens.
   const ready = fontsReady && session.status !== 'loading' && introState !== 'unknown';
 
-  useEffect(() => {
-    if (ready) {
-      void SplashScreen.hideAsync();
-    }
-  }, [ready]);
-
-  if (!ready) {
-    return null;
-  }
-
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
-      {/* These guards decide what is shown, not what is allowed: the database enforces access. */}
-      <Stack.Protected guard={session.status === 'signedIn'}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={session.status === 'signedOut'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      {ready ? (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          {/* These guards decide what is shown, not what is allowed: the database enforces access. */}
+          <Stack.Protected guard={session.status === 'signedIn'}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+          <Stack.Protected guard={session.status === 'signedOut'}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+        </Stack>
+      ) : null}
+      {/* Takes over from the system splash, which shows the same symbol in the same place. */}
+      {launching ? (
+        <LaunchScreen
+          nameReady={fontsReady}
+          done={ready}
+          label={t('common.loading')}
+          onShown={() => void SplashScreen.hideAsync()}
+          onFinished={() => setLaunching(false)}
+        />
+      ) : null}
+    </>
   );
 }

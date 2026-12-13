@@ -166,6 +166,11 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
 - Calendar and Tasks currently open a notice saying they are coming. They are placeholders, not features.
 
+Launch screen (`LaunchScreen` in `src/components/brand`):
+- While the app starts, the person sees forest green with the reverse symbol in the exact center and the wordmark arriving just under it. When the app is ready the screen fades away.
+- The system splash screen (configured in `app.json`) shows the same file at the same size on the same green, so the symbol does not move when the app's own screen takes over. The system splash cannot show the wordmark: that would need a new image combining symbol and name, and the logo is only used as supplied.
+- It stays for a short minimum time so it never just flashes, and for as long as the session is being restored.
+
 Bottom sheets (`BottomSheet` in `src/components/ui`):
 - Short choices open in a panel that rises from the bottom edge and covers only what it needs, never the whole screen. The page stays visible, dimmed, behind it.
 - It slides in and slides back out; leaving is quicker than arriving. With reduced motion on it fades instead.

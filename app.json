@@ -17,7 +17,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8F8F4"
+          "backgroundColor": "#165A2B",
+          "image": "./assets/brand/logo-reverse.jpg",
+          "imageWidth": 180
         }
       ],
       "expo-localization",
