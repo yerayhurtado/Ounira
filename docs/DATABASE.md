@@ -43,22 +43,48 @@ A profile is user-owned. Users may update their own profile only.
 - `joined_at timestamptz not null default now()`
 - `unique (family_id, user_id)`
 
-A user may have multiple rows, one for each family. Define explicit owner-transfer and last-owner protections.
+A user may have multiple rows, one for each family. A partial unique index allows
+exactly one `owner` row per family. Clients cannot insert, update or delete rows:
+membership changes go through `create_family`, `update_member_role`,
+`remove_family_member`, `leave_family` and `accept_invitation`, each of which checks
+the caller's role. Owner transfer is not built; until it is, the owner cannot leave.
 
 ### `invitations`
 - `id uuid primary key default gen_random_uuid()`
 - `family_id uuid not null references families(id) on delete cascade`
-- `created_by uuid not null references profiles(id)`
-- `email text null`
+- `created_by uuid not null references profiles(id) on delete cascade`
 - `token_hash text not null unique`
 - `role text not null check (role in ('admin','member','viewer'))`
-- `status text not null check (status in ('pending','accepted','revoked','expired'))`
+- `status text not null default 'pending' check (status in ('pending','accepted','revoked'))`
 - `expires_at timestamptz not null`
-- `accepted_by uuid null references profiles(id)`
+- `accepted_by uuid null references profiles(id) on delete set null`
 - `accepted_at timestamptz null`
+- `revoked_at timestamptz null`
 - `created_at timestamptz not null default now()`
 
-Never store a raw invitation token if a hash-based flow can be used. Validate expiry, status, intended recipient and replay protection in a trusted context.
+As implemented: invitations are shared codes, not emails, so there is no `email`
+column. "Expired" is not a stored status: a pending invitation past `expires_at` is
+simply no longer accepted. `token_hash` holds a SHA-256 hash and is excluded from the
+columns clients may select. Rows are written only by `create_invitation`,
+`revoke_invitation` and `accept_invitation`.
+
+### `family_audit_log`
+- `id uuid primary key default gen_random_uuid()`
+- `family_id uuid not null references families(id) on delete cascade`
+- `actor_id uuid null references profiles(id) on delete set null`
+- `action text not null`
+- `target_user_id uuid null references profiles(id) on delete set null`
+- `details jsonb not null default '{}'`
+- `created_at timestamptz not null default now()`
+
+Records family creation, role changes, removals, departures and invitation events.
+Written only by the database functions. Not readable by clients until it is decided
+who may review it.
+
+### `private.invitation_attempts`
+Failed attempts to use an invitation code (`user_id`, `attempted_at`), kept for a
+day and used to throttle guessing. Lives in the `private` schema, which the API does
+not expose.
 
 ### `events`
 - `id uuid primary key default gen_random_uuid()`
@@ -197,13 +223,22 @@ Do not use a client-supplied `family_id` as proof of authorization. Avoid RLS po
 - Document any SECURITY DEFINER function, its fixed `search_path`, privileges and threat model.
 - Never use the Supabase service-role key in the mobile client.
 
+SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
+`public` and `anon`, and identify the caller with `auth.uid()`:
+- `private.handle_new_user` (trigger): creates the profile from validated sign-up metadata.
+- `private.family_role`, `private.is_family_member`: let policies ask about the caller's own membership without recursion.
+- `get_family_members`: the roster with display name and avatar only, for members of that family.
+- `create_family`, `update_member_role`, `remove_family_member`, `leave_family`: membership changes.
+- `create_invitation`, `revoke_invitation`, `accept_invitation`: invitations.
+
 ## 7. Open decisions
 
 Before production, define:
-- Exact role permissions for every operation.
+- Role permissions for events, tasks and location (family administration is decided: see `docs/SECURITY.md` section 4).
 - Whether event/task creators can edit after creation.
 - Owner transfer and family deletion workflow.
-- Invitation delivery and recipient verification.
+- Who may read `family_audit_log`.
+- Whether to add email or deep-link invitations alongside shared codes.
 - Data retention and account deletion policy.
 - Whether location is visible to all family members or a selected subset.
 - Notification event taxonomy.

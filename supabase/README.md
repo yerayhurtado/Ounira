@@ -1,7 +1,49 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+Database migrations, database tests and auth settings for Ounira.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+- `migrations/`: schema changes, applied in order. Never edit one that has been pushed.
+- `tests/database/`: pgTAP tests. They cover row-level security, the role matrix and
+  invitations with several people across unrelated families.
+- `templates/`: email templates used by Supabase Auth.
+- `config.jsonc`: settings for the local stack.
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+## Local
+
+Needs Docker.
+
+```bash
+npm run db:start   # start the local stack
+npm run db:reset   # rebuild the database from the migrations
+npm run db:test    # run the database tests
+npm run db:types   # regenerate src/lib/supabase/database.types.ts
+npm run db:stop
+```
+
+Emails sent locally (password reset codes) are not delivered. Read them at
+http://127.0.0.1:54324.
+
+## Hosted project
+
+The hosted project is not changed by anything in this repository until you push to it:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+`config.jsonc` applies to the local stack only. Set these by hand in the dashboard:
+
+1. **Authentication → Emails → Reset password.** Paste the contents of
+   `templates/recovery.html` as the message body. The app asks for the 6-digit code
+   (`{{ .Token }}`), so with the default template, which only contains a link,
+   password reset cannot be completed.
+2. **Authentication → Sign In / Providers → Email.** Minimum password length 8, to
+   match the app. Email OTP length 6.
+3. During development only: turn off **Confirm email**. The app does not have an
+   email confirmation step yet, so with it on, new accounts cannot sign in until the
+   link in the confirmation email is opened.
+
+Never put the secret or `service_role` key in this repository or in the app. The app
+needs only the project URL and the publishable key, in `.env`.

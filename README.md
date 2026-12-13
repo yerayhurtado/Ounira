@@ -7,9 +7,18 @@ Working conventions for Claude Code are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Status
 
-Phase 0 (foundation) of [`docs/ROADMAP.md`](docs/ROADMAP.md). The app opens on a temporary
-preview screen that exercises the design tokens, UI primitives and translations.
-Authentication, families and every other product feature are not built yet.
+Phase 1 of [`docs/ROADMAP.md`](docs/ROADMAP.md): accounts and family spaces.
+
+Built: email and password sign-up and sign-in, password reset by emailed code, profile
+and language, creating families, belonging to several and switching between them,
+roles and member management, and invitations by shared code.
+
+Not built yet: calendar, tasks, location sharing, notifications, email confirmation on
+sign-up, Apple and Google sign-in, ownership transfer, family deletion, avatars and
+account deletion.
+
+Checked so far in the browser preview against a local Supabase, and by building the iOS
+and Android bundles. Not yet run on a phone or simulator.
 
 ## Requirements
 

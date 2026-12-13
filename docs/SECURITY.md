@@ -14,6 +14,12 @@ Security is enforced by trusted backend logic and PostgreSQL RLS. Client-side ch
 - Handle sign-out and session expiry.
 - Validate invitation acceptance against the authenticated identity.
 - Do not expose private profile fields unnecessarily.
+- Other family members see only a person's display name and avatar, through
+  `get_family_members`. The rest of a profile is readable by its owner alone.
+- Password reset uses a 6-digit code sent by email and typed into the app. The email
+  contains no link, the answer never says whether an account exists, and a reset
+  that fails leaves no session open.
+- Email confirmation on sign-up and Apple/Google sign-in are not built yet.
 
 ## 3. Multi-family isolation
 
@@ -34,13 +40,31 @@ Initial roles:
 
 The exact permission matrix must be explicit and tested. Do not infer permissions from UI visibility.
 
-Suggested baseline:
-- Owner: full family administration, including ownership transfer and deletion subject to safeguards.
-- Admin: manage routine family settings, invitations and members, but cannot take ownership or delete the owner account.
-- Member: participate in events/tasks and create ordinary shared content according to product policy.
-- Viewer: read-only access.
+Family administration, as implemented and tested in Phase 1
+(`supabase/tests/database/02_families.test.sql`, `03_invitations.test.sql`):
 
-This is a proposed baseline. Confirm exact operation-level permissions before production.
+| Operation | Owner | Admin | Member | Viewer |
+| --- | --- | --- | --- | --- |
+| See the family and its members | Yes | Yes | Yes | Yes |
+| Rename the family | Yes | Yes | No | No |
+| Create or revoke an invitation | Any role | Member or viewer only | No | No |
+| Change someone's role | Anyone but themselves | Between member and viewer | No | No |
+| Remove someone | Anyone but themselves | Members and viewers | No | No |
+| Leave the family | No | Yes | Yes | Yes |
+
+- Every family has exactly one owner: the person who created it. The owner role is
+  never handed out by a role change or an invitation, and the owner cannot leave or
+  be removed.
+- Ownership transfer and family deletion are not built. Until they are, a family
+  always keeps its original owner.
+- Each rule is enforced by a database function (`create_family`,
+  `update_member_role`, `remove_family_member`, `leave_family`, `create_invitation`,
+  `revoke_invitation`, `accept_invitation`). Clients have no direct write access to
+  membership or invitations. The copy of the matrix in
+  `src/features/families/permissions.ts` only decides which controls are shown.
+- Membership changes and invitation events are written to `family_audit_log`, which
+  clients cannot read yet.
+- Permissions for events, tasks and location are still to be defined with those features.
 
 ## 5. Row Level Security
 
@@ -62,6 +86,18 @@ This is a proposed baseline. Confirm exact operation-level permissions before pr
 - Verify intended email/identity when an invitation is email-bound.
 - Rate-limit creation and acceptance endpoints where possible.
 - Do not leak whether arbitrary email addresses have accounts.
+
+As implemented in Phase 1:
+- An invitation is a 12-character code (60 random bits, Crockford base32, shown as
+  `XXXX-XXXX-XXXX`) that the inviter passes on themselves. It is not bound to an
+  email address, so no email is stored and nothing reveals who has an account.
+- Only a SHA-256 hash is stored, and clients cannot read it. The code is shown once.
+- Single use, expires after 7 days, revocable while pending.
+- Wrong, expired, used and revoked codes get one identical answer.
+- A code stops working if the person who issued it has left, been removed or lost
+  the permission to invite at that role.
+- Abuse protection, not plan limits: 10 failed attempts per person per hour, 20
+  pending invitations per family, 50 families created per person.
 
 ## 7. Location privacy
 
