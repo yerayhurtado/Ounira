@@ -9,6 +9,8 @@ import { SignInScreen } from './sign-in-screen';
 
 jest.mock('./auth-repository', () => ({ signIn: jest.fn() }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn() }) }));
+// The frame offers a development shortcut back to the welcome; its store needs device storage.
+jest.mock('./intro-store', () => ({ replayIntro: jest.fn() }));
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
