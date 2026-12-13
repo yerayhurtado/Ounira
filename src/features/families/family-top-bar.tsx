@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
 import { colors, minTouchTarget, radii, spacing } from '@/theme';
 
-import { useRequiredActiveFamily } from './active-family-provider';
+import { useActiveFamily, useRequiredActiveFamily } from './active-family-provider';
+import { FamilySwitcherSheet } from './family-switcher-sheet';
 
 /**
  * Sits at the top of every tab: which family is being shown, a way to switch,
@@ -16,6 +18,13 @@ export function FamilyTopBar() {
   const { t } = useTranslation();
   const router = useRouter();
   const family = useRequiredActiveFamily();
+  const { families, selectFamily } = useActiveFamily();
+  const [switching, setSwitching] = useState(false);
+
+  const leaveTo = (path: '/create-family' | '/join-family') => () => {
+    setSwitching(false);
+    router.push(path);
+  };
 
   return (
     <View style={styles.bar}>
@@ -23,13 +32,14 @@ export function FamilyTopBar() {
         accessibilityRole="button"
         accessibilityLabel={t('families.switcher.label', { name: family.name })}
         accessibilityHint={t('families.switcher.hint')}
-        onPress={() => router.push('/families')}
+        accessibilityState={{ expanded: switching }}
+        onPress={() => setSwitching(true)}
         style={({ pressed }) => [styles.switcher, pressed && styles.pressed]}
       >
         <AppText variant="heading" numberOfLines={1} style={styles.name}>
           {family.name}
         </AppText>
-        <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+        <Ionicons name="chevron-expand" size={18} color={colors.textSecondary} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -39,6 +49,18 @@ export function FamilyTopBar() {
       >
         <Ionicons name="person-circle-outline" size={30} color={colors.brand} />
       </Pressable>
+      <FamilySwitcherSheet
+        visible={switching}
+        families={families}
+        activeFamilyId={family.id}
+        onSelect={(familyId) => {
+          selectFamily(familyId);
+          setSwitching(false);
+        }}
+        onCreate={leaveTo('/create-family')}
+        onJoin={leaveTo('/join-family')}
+        onClose={() => setSwitching(false)}
+      />
     </View>
   );
 }

@@ -166,6 +166,13 @@ As built (`src/components/navigation/app-tab-bar.tsx`):
 - Map has no place in the bar yet. Where it lives is decided when location sharing is built.
 - Calendar and Tasks currently open a notice saying they are coming. They are placeholders, not features.
 
+Bottom sheets (`BottomSheet` in `src/components/ui`):
+- Short choices open in a panel that rises from the bottom edge and covers only what it needs, never the whole screen. The page stays visible, dimmed, behind it.
+- It slides in and slides back out; leaving is quicker than arriving. With reduced motion on it fades instead.
+- It can be closed four ways: the close button, a tap outside, pulling it down by its top, or the system back action.
+- The family switcher uses it: the family name at the top of every tab opens the person's families, with the one on screen marked, followed by creating another and joining with a code. Only the list of families scrolls, so the two actions stay in reach.
+- The add menu of the navigation bar uses it too.
+
 ## 9. Content design
 
 Use plain, supportive language. Be specific about actions and consequences.

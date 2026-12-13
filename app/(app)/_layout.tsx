@@ -41,10 +41,6 @@ export default function AppLayout() {
         {/* Like every guard in the app, these choose what to show. The database decides access. */}
         <Stack.Protected guard={hasFamily} redirectTo={{ name: 'onboarding' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="families"
-            options={{ title: t('families.list.title'), presentation: 'modal' }}
-          />
           <Stack.Screen name="rename-family" options={{ title: t('family.rename') }} />
           <Stack.Screen name="member/[userId]" options={{ title: t('member.title') }} />
           <Stack.Screen name="invite" options={{ title: t('invitations.create.title') }} />
