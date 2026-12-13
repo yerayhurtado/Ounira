@@ -156,6 +156,16 @@ Primary destinations:
 
 Use a mobile navigation pattern optimized for one-handed use. Keep the active family context visible and easy to change. Avoid placing destructive actions in primary navigation.
 
+As built (`src/components/navigation/app-tab-bar.tsx`):
+- A solid bar that floats above the content, rounded, with a soft shadow. Four destinations split two and two around one middle button: Home, Calendar, add, Tasks, Family.
+- The middle button is the one primary action of the bar. It does not navigate: it opens a short menu of what can be added to the family. Options that are not built yet are listed as coming soon and cannot be pressed.
+- The current destination is shown three ways at once: a sage shape behind a filled icon, green instead of grey, and a heavier label. Every destination keeps its label; icons are never used alone.
+- The bar is solid on purpose. Translucent and glass bars were tried and rejected: over Ounira's light surfaces they look the same as a solid bar, and over photographs or colored content they put unpredictable color behind small labels, so contrast can no longer be guaranteed. They would also need a blur library and look different on iOS and Android.
+- Content scrolls underneath and dissolves into the page color. Screens inside the tabs leave room for the bar through `Screen`, which reads the bar's height.
+- The bar steps aside while the keyboard is open.
+- Map has no place in the bar yet. Where it lives is decided when location sharing is built.
+- Calendar and Tasks currently open a notice saying they are coming. They are placeholders, not features.
+
 ## 9. Content design
 
 Use plain, supportive language. Be specific about actions and consequences.

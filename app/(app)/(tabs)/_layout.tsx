@@ -1,56 +1,77 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
+import type { ComponentProps } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ColorValue } from 'react-native';
 
-import { colors, fontFamily } from '@/theme';
+import { AppTabBar } from '@/components/navigation/app-tab-bar';
+import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
+import { canManageInvitations } from '@/features/families/permissions';
+import { CreateSheet } from '@/features/navigation/create-sheet';
+import { colors } from '@/theme';
 
-const tabBarHeight = 60;
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const tint = (focused: boolean) => (focused ? colors.brand : colors.textSecondary);
+const icon = (idle: IconName, active: IconName) =>
+  function TabIcon({
+    focused,
+    color,
+    size,
+  }: {
+    focused: boolean;
+    color: ColorValue;
+    size: number;
+  }) {
+    return (
+      <Ionicons
+        name={focused ? active : idle}
+        color={typeof color === 'string' ? color : colors.textSecondary}
+        size={size}
+      />
+    );
+  };
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const family = useRequiredActiveFamily();
+  const [creating, setCreating] = useState(false);
+
+  // Decides what is offered. Whether an invitation can really be created is the database's call.
+  const invite = canManageInvitations(family.role)
+    ? () => {
+        setCreating(false);
+        router.push('/invite');
+      }
+    : undefined;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: tint(true),
-        tabBarInactiveTintColor: tint(false),
-        tabBarStyle: {
-          // Room for a 12-point label under the icon; the default bar clips it.
-          height: tabBarHeight + insets.bottom,
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-        },
-        tabBarLabelStyle: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16 },
-        sceneStyle: { backgroundColor: colors.background },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t('tabs.home'),
-          tabBarIcon: ({ size, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} color={tint(focused)} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="family"
-        options={{
-          title: t('tabs.family'),
-          tabBarIcon: ({ size, focused }) => (
-            <Ionicons
-              name={focused ? 'people' : 'people-outline'}
-              color={tint(focused)}
-              size={size}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    <>
+      <Tabs
+        tabBar={(props) => (
+          <AppTabBar {...props} createLabel={t('tabs.add')} onCreate={() => setCreating(true)} />
+        )}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{ title: t('tabs.home'), tabBarIcon: icon('home-outline', 'home') }}
+        />
+        <Tabs.Screen
+          name="calendar"
+          options={{ title: t('tabs.calendar'), tabBarIcon: icon('calendar-outline', 'calendar') }}
+        />
+        <Tabs.Screen
+          name="tasks"
+          options={{ title: t('tabs.tasks'), tabBarIcon: icon('checkbox-outline', 'checkbox') }}
+        />
+        <Tabs.Screen
+          name="family"
+          options={{ title: t('tabs.family'), tabBarIcon: icon('people-outline', 'people') }}
+        />
+      </Tabs>
+      <CreateSheet visible={creating} onInvite={invite} onClose={() => setCreating(false)} />
+    </>
   );
 }

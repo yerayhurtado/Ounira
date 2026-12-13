@@ -7,7 +7,8 @@
     "showPassword": "Mostra la contrasenya",
     "hidePassword": "Amaga la contrasenya",
     "cancel": "Cancel·la",
-    "back": "Torna"
+    "back": "Torna",
+    "close": "Tanca"
   },
   "errors": {
     "network": "No hi ha connexió. Comprova la xarxa i torna-ho a provar.",
@@ -94,7 +95,10 @@
   },
   "tabs": {
     "home": "Inici",
-    "family": "Família"
+    "family": "Família",
+    "calendar": "Calendari",
+    "tasks": "Tasques",
+    "add": "Afegeix"
   },
   "roles": {
     "owner": {
@@ -210,5 +214,25 @@
     "session": "Sessió",
     "signedInAs": "Has entrat com a {{email}}",
     "signOut": "Tanca la sessió"
+  },
+  "upcoming": {
+    "calendar": {
+      "title": "El calendari compartit arribarà aviat",
+      "body": "Aquí veuràs els plans de la teva família i qui s'encarrega de cada cosa."
+    },
+    "tasks": {
+      "title": "Les tasques arribaran aviat",
+      "body": "Aquí repartireu el que cal fer i veureu què està fet."
+    }
+  },
+  "create": {
+    "title": "Què vols afegir?",
+    "event": "Esdeveniment",
+    "eventHint": "Una cita, una recollida, una visita.",
+    "task": "Tasca",
+    "taskHint": "Una cosa per fer, amb una persona responsable.",
+    "invite": "Convida algú",
+    "inviteHint": "Comparteix un codi perquè s'uneixi a la teva família.",
+    "soon": "Aviat"
   }
 }

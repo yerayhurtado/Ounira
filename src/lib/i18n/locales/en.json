@@ -7,7 +7,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "cancel": "Cancel",
-    "back": "Go back"
+    "back": "Go back",
+    "close": "Close"
   },
   "errors": {
     "network": "There is no connection. Check your network and try again.",
@@ -94,7 +95,10 @@
   },
   "tabs": {
     "home": "Home",
-    "family": "Family"
+    "family": "Family",
+    "calendar": "Calendar",
+    "tasks": "Tasks",
+    "add": "Add"
   },
   "roles": {
     "owner": {
@@ -210,5 +214,25 @@
     "session": "Session",
     "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out"
+  },
+  "upcoming": {
+    "calendar": {
+      "title": "The shared calendar is coming soon",
+      "body": "This is where you will see your family's plans and who is taking care of what."
+    },
+    "tasks": {
+      "title": "Tasks are coming soon",
+      "body": "This is where you will share out what needs doing and see what is done."
+    }
+  },
+  "create": {
+    "title": "What would you like to add?",
+    "event": "Event",
+    "eventHint": "An appointment, a pickup, a visit.",
+    "task": "Task",
+    "taskHint": "Something to do, with someone responsible.",
+    "invite": "Invite someone",
+    "inviteHint": "Share a code so they can join your family.",
+    "soon": "Coming soon"
   }
 }

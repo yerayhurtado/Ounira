@@ -7,7 +7,8 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "cancel": "Cancelar",
-    "back": "Volver"
+    "back": "Volver",
+    "close": "Cerrar"
   },
   "errors": {
     "network": "No hay conexión. Comprueba tu red e inténtalo de nuevo.",
@@ -94,7 +95,10 @@
   },
   "tabs": {
     "home": "Inicio",
-    "family": "Familia"
+    "family": "Familia",
+    "calendar": "Calendario",
+    "tasks": "Tareas",
+    "add": "Añadir"
   },
   "roles": {
     "owner": {
@@ -210,5 +214,25 @@
     "session": "Sesión",
     "signedInAs": "Has entrado como {{email}}",
     "signOut": "Cerrar sesión"
+  },
+  "upcoming": {
+    "calendar": {
+      "title": "El calendario compartido llegará pronto",
+      "body": "Aquí verás los planes de tu familia y quién se encarga de cada cosa."
+    },
+    "tasks": {
+      "title": "Las tareas llegarán pronto",
+      "body": "Aquí repartiréis lo que hay que hacer y veréis qué está hecho."
+    }
+  },
+  "create": {
+    "title": "¿Qué quieres añadir?",
+    "event": "Evento",
+    "eventHint": "Una cita, una recogida, una visita.",
+    "task": "Tarea",
+    "taskHint": "Algo por hacer, con una persona responsable.",
+    "invite": "Invitar a alguien",
+    "inviteHint": "Comparte un código para que se una a tu familia.",
+    "soon": "Próximamente"
   }
 }
