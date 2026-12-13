@@ -1,18 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useRef, useState, type ComponentProps, type ComponentRef, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Switch,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 
-import { AppText, Button, InlineMessage, TextField } from '@/components/ui';
+import { Screen } from '@/components/layout/screen';
+import { AppText, Button, InlineMessage } from '@/components/ui';
 import type { FamilyMember } from '@/features/families/types';
 import { toAppErrorCode } from '@/lib/errors';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
-import { colors, minTouchTarget, radii, spacing } from '@/theme';
+import { colors, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
 
 import { localDay, toLocalDate, type CalendarDay } from './calendar-dates';
 import { DayPickerSheet } from './day-picker-sheet';
 import {
   eventFormIssues,
+  formDuration,
+  includeEveryone,
   isEventFormValid,
   isPeriodChanged,
   moveStart,
@@ -22,6 +33,7 @@ import {
   toggleResponsible,
   type ClockTime,
   type EventFormState,
+  type FormDuration,
 } from './event-form-model';
 import { formatDayCompact, formatTime } from './event-format';
 import { TimePickerSheet } from './time-picker-sheet';
@@ -39,12 +51,20 @@ export type EventFormProps = {
   error: unknown;
   /** When editing an event people have already answered, warn that moving it asks them again. */
   warnWhenPeriodChanges?: boolean;
+  /** For a new event: start by naming it. */
+  autoFocusTitle?: boolean;
   onSubmit: (draft: EventDraft) => void;
 };
 
 type Picker = 'startDay' | 'startTime' | 'endDay' | 'endTime';
+type IconName = ComponentProps<typeof Ionicons>['name'];
+type TitleInput = ComponentRef<typeof TextInput>;
 
-/** The fields of an event. Shared by creating and editing. */
+/**
+ * The whole screen for creating or editing an event. It reads from top to bottom as
+ * the event itself: what it is, when, who, and the details. The one action that
+ * completes it stays at the bottom edge.
+ */
 export function EventForm({
   initial,
   members,
@@ -53,6 +73,7 @@ export function EventForm({
   pending,
   error,
   warnWhenPeriodChanges = false,
+  autoFocusTitle = false,
   onSubmit,
 }: EventFormProps) {
   const { t, i18n } = useTranslation();
@@ -62,13 +83,16 @@ export function EventForm({
   const [picker, setPicker] = useState<Picker>('startDay');
   const [picking, setPicking] = useState(false);
   const [currentYear] = useState(() => localDay(new Date()).year);
+  const titleInput = useRef<TitleInput>(null);
 
   const issues = eventFormIssues(form);
+  const duration = formDuration(form);
   const people = [...members].sort(
     (a, b) =>
       Number(b.userId === userId) - Number(a.userId === userId) ||
       a.displayName.localeCompare(b.displayName),
   );
+  const everyoneIncluded = members.every((member) => form.participantIds.includes(member.userId));
 
   const dayText = (day: CalendarDay) => formatDayCompact(day, i18n.language, currentYear);
   const timeText = (time: ClockTime) =>
@@ -83,6 +107,9 @@ export function EventForm({
     setSubmitted(true);
     if (isEventFormValid(issues)) {
       onSubmit(toEventDraft(form, new Set(members.map((member) => member.userId))));
+    } else if (issues.title !== null) {
+      // The button is always in reach, so the field that stops it may be off screen.
+      titleInput.current?.focus();
     }
   }
 
@@ -90,144 +117,219 @@ export function EventForm({
   const pickingStart = picker === 'startDay' || picker === 'startTime';
 
   return (
-    <View style={styles.form}>
-      <TextField
-        label={t('events.form.title')}
-        value={form.title}
-        onChangeText={(title) => setForm({ ...form, title })}
-        error={submitted ? fieldIssueMessage(t, issues.title) : undefined}
-        autoCapitalize="sentences"
-        returnKeyType="done"
-      />
+    <Screen
+      scroll
+      hasHeader
+      footer={
+        <>
+          {error !== null && error !== undefined ? (
+            <InlineMessage tone="error">{t(`errors.${toAppErrorCode(error)}`)}</InlineMessage>
+          ) : null}
+          <Button label={submitLabel} loading={pending} onPress={handleSubmit} />
+        </>
+      }
+    >
+      <View style={styles.form}>
+        <TitleField
+          ref={titleInput}
+          label={t('events.form.title')}
+          placeholder={t('events.form.titlePlaceholder')}
+          value={form.title}
+          onChangeText={(title) => setForm({ ...form, title })}
+          error={submitted ? fieldIssueMessage(t, issues.title) : undefined}
+          autoFocus={autoFocusTitle}
+        />
 
-      <View style={styles.group}>
-        <View style={styles.switchRow}>
-          <AppText variant="label" style={styles.switchLabel}>
-            {t('events.form.allDay')}
-          </AppText>
-          <Switch
-            accessibilityLabel={t('events.form.allDay')}
-            value={form.allDay}
-            onValueChange={(allDay) => setForm(setAllDay(form, allDay))}
-            trackColor={{ false: colors.borderStrong, true: colors.brand }}
-            thumbColor={colors.surface}
-            // The web build draws the switch with these two.
-            {...{ activeThumbColor: colors.surface, activeTrackColor: colors.brand }}
+        <View style={styles.block}>
+          <View style={styles.card}>
+            <View style={styles.switchRow}>
+              <AppText variant="bodyStrong" style={styles.switchLabel}>
+                {t('events.form.allDay')}
+              </AppText>
+              <Switch
+                accessibilityLabel={t('events.form.allDay')}
+                value={form.allDay}
+                onValueChange={(allDay) => setForm(setAllDay(form, allDay))}
+                trackColor={{ false: colors.borderStrong, true: colors.brand }}
+                thumbColor={colors.surface}
+                // The web build draws the switch with these two.
+                {...{ activeThumbColor: colors.surface, activeTrackColor: colors.brand }}
+              />
+            </View>
+
+            {/* Start and end joined by a line, with how long the event lasts between them. */}
+            <View style={styles.period}>
+              <Moment
+                part="start"
+                label={t('events.form.starts')}
+                day={dayText(form.startDay)}
+                dayLabel={t('events.form.startDate', { value: dayText(form.startDay) })}
+                onDay={() => open('startDay')}
+                time={form.allDay ? undefined : timeText(form.startTime)}
+                timeLabel={t('events.form.startTime', { value: timeText(form.startTime) })}
+                onTime={() => open('startTime')}
+              />
+              <View style={styles.momentRow}>
+                <Rail part="between" />
+                <View style={styles.between}>
+                  {issues.period !== null ? (
+                    <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
+                      {t(
+                        issues.period === 'tooLong'
+                          ? 'events.form.tooLong'
+                          : 'events.form.endBeforeStart',
+                      )}
+                    </AppText>
+                  ) : duration !== null ? (
+                    <AppText variant="caption" color="textSecondary">
+                      {durationText(duration, t)}
+                    </AppText>
+                  ) : null}
+                </View>
+              </View>
+              <Moment
+                part="end"
+                label={t('events.form.ends')}
+                day={dayText(form.endDay)}
+                dayLabel={t('events.form.endDate', { value: dayText(form.endDay) })}
+                onDay={() => open('endDay')}
+                time={form.allDay ? undefined : timeText(form.endTime)}
+                timeLabel={t('events.form.endTime', { value: timeText(form.endTime) })}
+                onTime={() => open('endTime')}
+                invalid={issues.period !== null}
+              />
+            </View>
+          </View>
+          {warnWhenPeriodChanges && issues.period === null && isPeriodChanged(initial, form) ? (
+            <InlineMessage tone="info">{t('events.form.timeChangeNotice')}</InlineMessage>
+          ) : null}
+        </View>
+
+        <View style={styles.block}>
+          <View style={styles.blockHeader}>
+            <View style={styles.blockTitle}>
+              <AppText variant="heading" accessibilityRole="header">
+                {t('events.form.people')}
+              </AppText>
+              <AppText variant="caption" color="textSecondary">
+                {t('events.form.peopleHelper')}
+              </AppText>
+            </View>
+            {!everyoneIncluded && members.length > 1 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  setForm(
+                    includeEveryone(
+                      form,
+                      people.map((member) => member.userId),
+                    ),
+                  )
+                }
+                hitSlop={spacing.sm}
+                style={({ pressed }) => [styles.includeAll, pressed && styles.pressedSubtle]}
+              >
+                <AppText variant="label" color="brand">
+                  {t('events.form.includeAll')}
+                </AppText>
+              </Pressable>
+            ) : null}
+          </View>
+          <View>
+            {people.map((member) => {
+              const included = form.participantIds.includes(member.userId);
+              const responsible = form.responsibleIds.includes(member.userId);
+              const name =
+                member.userId === userId
+                  ? t('family.memberYou', { name: member.displayName })
+                  : member.displayName;
+              return (
+                <View key={member.userId} style={styles.person}>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={t('events.form.includes', { name })}
+                    aria-checked={included}
+                    onPress={() => setForm(toggleParticipant(form, member.userId))}
+                    style={({ pressed }) => [styles.include, pressed && styles.pressedSubtle]}
+                  >
+                    <View style={[styles.avatar, included && styles.avatarOn]}>
+                      <AppText
+                        variant="bodyStrong"
+                        color={included ? 'textOnBrand' : 'textSecondary'}
+                      >
+                        {member.displayName.trim().charAt(0).toLocaleUpperCase()}
+                      </AppText>
+                      {included ? (
+                        <View style={styles.badge}>
+                          <Ionicons name="checkmark" size={12} color={colors.brand} />
+                        </View>
+                      ) : null}
+                    </View>
+                    <AppText
+                      variant="bodyStrong"
+                      color={included ? 'text' : 'textSecondary'}
+                      numberOfLines={2}
+                      style={styles.personName}
+                    >
+                      {name}
+                    </AppText>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={t('events.form.responsibleFor', { name })}
+                    aria-checked={responsible}
+                    onPress={() => setForm(toggleResponsible(form, member.userId))}
+                    style={styles.responsibleTouch}
+                  >
+                    {({ pressed }) => (
+                      <View
+                        style={[
+                          styles.responsible,
+                          pressed && styles.pressedSubtle,
+                          responsible && styles.responsibleOn,
+                        ]}
+                      >
+                        {responsible ? (
+                          <Ionicons name="checkmark" size={14} color={colors.textOnBrand} />
+                        ) : null}
+                        <AppText
+                          variant="caption"
+                          color={responsible ? 'textOnBrand' : 'text'}
+                          style={styles.responsibleText}
+                        >
+                          {t('events.form.responsible')}
+                        </AppText>
+                      </View>
+                    )}
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <DetailField
+            icon="location-outline"
+            label={t('events.form.location')}
+            placeholder={t('events.form.optional')}
+            value={form.locationLabel}
+            onChangeText={(locationLabel) => setForm({ ...form, locationLabel })}
+            error={submitted ? fieldIssueMessage(t, issues.locationLabel) : undefined}
+            returnKeyType="done"
+          />
+          <View style={styles.divider} />
+          <DetailField
+            icon="reader-outline"
+            label={t('events.form.notes')}
+            placeholder={t('events.form.optional')}
+            value={form.description}
+            onChangeText={(description) => setForm({ ...form, description })}
+            error={submitted ? fieldIssueMessage(t, issues.description) : undefined}
+            multiline
           />
         </View>
-
-        <Moment
-          label={t('events.form.starts')}
-          day={dayText(form.startDay)}
-          dayLabel={t('events.form.startDate', { value: dayText(form.startDay) })}
-          onDay={() => open('startDay')}
-          time={form.allDay ? undefined : timeText(form.startTime)}
-          timeLabel={t('events.form.startTime', { value: timeText(form.startTime) })}
-          onTime={() => open('startTime')}
-        />
-        <Moment
-          label={t('events.form.ends')}
-          day={dayText(form.endDay)}
-          dayLabel={t('events.form.endDate', { value: dayText(form.endDay) })}
-          onDay={() => open('endDay')}
-          time={form.allDay ? undefined : timeText(form.endTime)}
-          timeLabel={t('events.form.endTime', { value: timeText(form.endTime) })}
-          onTime={() => open('endTime')}
-          invalid={issues.period !== null}
-        />
-        {issues.period !== null ? (
-          <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
-            {t(issues.period === 'tooLong' ? 'events.form.tooLong' : 'events.form.endBeforeStart')}
-          </AppText>
-        ) : null}
-        {warnWhenPeriodChanges && issues.period === null && isPeriodChanged(initial, form) ? (
-          <InlineMessage tone="info">{t('events.form.timeChangeNotice')}</InlineMessage>
-        ) : null}
       </View>
-
-      <View style={styles.group}>
-        <View style={styles.groupHeader}>
-          <AppText variant="label">{t('events.form.people')}</AppText>
-          <AppText variant="caption" color="textSecondary">
-            {t('events.form.peopleHelper')}
-          </AppText>
-        </View>
-        <View style={styles.people}>
-          {people.map((member, index) => {
-            const included = form.participantIds.includes(member.userId);
-            const responsible = form.responsibleIds.includes(member.userId);
-            const name =
-              member.userId === userId
-                ? t('family.memberYou', { name: member.displayName })
-                : member.displayName;
-            return (
-              <View key={member.userId} style={[styles.person, index > 0 && styles.personDivider]}>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={t('events.form.includes', { name })}
-                  aria-checked={included}
-                  onPress={() => setForm(toggleParticipant(form, member.userId))}
-                  style={({ pressed }) => [styles.include, pressed && styles.pressed]}
-                >
-                  <Ionicons
-                    name={included ? 'checkbox' : 'square-outline'}
-                    size={24}
-                    color={included ? colors.brand : colors.textSecondary}
-                  />
-                  <AppText variant="bodyStrong" numberOfLines={2} style={styles.personName}>
-                    {name}
-                  </AppText>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={t('events.form.responsibleFor', { name })}
-                  aria-checked={responsible}
-                  onPress={() => setForm(toggleResponsible(form, member.userId))}
-                  style={styles.responsibleTouch}
-                >
-                  {({ pressed }) => (
-                    <View
-                      style={[
-                        styles.responsible,
-                        pressed && styles.pressed,
-                        responsible && styles.responsibleOn,
-                      ]}
-                    >
-                      <AppText variant="caption" color={responsible ? 'textOnBrand' : 'brand'}>
-                        {t('events.form.responsible')}
-                      </AppText>
-                    </View>
-                  )}
-                </Pressable>
-              </View>
-            );
-          })}
-        </View>
-      </View>
-
-      <TextField
-        label={t('events.form.location')}
-        helper={t('events.form.locationHelper')}
-        value={form.locationLabel}
-        onChangeText={(locationLabel) => setForm({ ...form, locationLabel })}
-        error={submitted ? fieldIssueMessage(t, issues.locationLabel) : undefined}
-        autoCapitalize="sentences"
-        returnKeyType="done"
-      />
-      <TextField
-        label={t('events.form.notes')}
-        helper={t('events.form.notesHelper')}
-        value={form.description}
-        onChangeText={(description) => setForm({ ...form, description })}
-        error={submitted ? fieldIssueMessage(t, issues.description) : undefined}
-        autoCapitalize="sentences"
-        multiline
-      />
-
-      {error !== null && error !== undefined ? (
-        <InlineMessage tone="error">{t(`errors.${toAppErrorCode(error)}`)}</InlineMessage>
-      ) : null}
-      <Button label={submitLabel} loading={pending} onPress={handleSubmit} />
 
       <DayPickerSheet
         visible={picking && pickingDay}
@@ -247,12 +349,119 @@ export function EventForm({
         }
         onClose={() => setPicking(false)}
       />
+    </Screen>
+  );
+}
+
+function durationText(duration: FormDuration, t: ReturnType<typeof useTranslation>['t']): string {
+  if (duration.kind === 'days') {
+    return t('events.form.duration.days', { count: duration.days });
+  }
+  if (duration.hours === 0) {
+    return t('events.form.duration.minutes', { minutes: duration.minutes });
+  }
+  return duration.minutes === 0
+    ? t('events.form.duration.hours', { hours: duration.hours })
+    : t('events.form.duration.hoursMinutes', duration);
+}
+
+const titleLine = 32;
+
+// The web build would draw the browser's focus ring. The label and the rule show focus instead.
+const noBrowserRing = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null;
+
+/**
+ * The event's name, written large and without a box: it is what the event will be
+ * called everywhere else. It wraps instead of scrolling sideways.
+ */
+function TitleField({
+  ref,
+  label,
+  placeholder,
+  value,
+  onChangeText,
+  error,
+  autoFocus,
+}: {
+  ref: Ref<TitleInput>;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  error?: string;
+  autoFocus: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  // Only the web build needs to be told how tall the wrapped text is.
+  const [height, setHeight] = useState(titleLine);
+
+  return (
+    <View style={styles.titleField}>
+      <AppText
+        variant="caption"
+        color={error !== undefined ? 'error' : focused ? 'brand' : 'textSecondary'}
+      >
+        {label}
+      </AppText>
+      <TextInput
+        ref={ref}
+        accessibilityLabel={label}
+        accessibilityHint={error}
+        value={value}
+        // A name is one line of meaning, however many lines it takes on screen.
+        onChangeText={(text) => onChangeText(text.replace(/\s*\n\s*/g, ' '))}
+        placeholder={placeholder}
+        placeholderTextColor={colors.borderStrong}
+        autoCapitalize="sentences"
+        autoFocus={autoFocus}
+        multiline
+        submitBehavior="blurAndSubmit"
+        returnKeyType="done"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onContentSizeChange={(event) => setHeight(event.nativeEvent.contentSize.height)}
+        style={[
+          styles.titleInput,
+          noBrowserRing,
+          Platform.OS === 'web' && { height: Math.max(titleLine, height) },
+        ]}
+      />
+      <View
+        style={[
+          styles.titleRule,
+          focused && styles.titleRuleFocused,
+          error !== undefined && styles.titleRuleError,
+        ]}
+      />
+      {error !== undefined ? (
+        <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
+/** The line that joins the start to the end. Decoration: the words beside it say the same. */
+function Rail({ part }: { part: 'start' | 'between' | 'end' }) {
+  return (
+    <View style={styles.rail} importantForAccessibility="no-hide-descendants" aria-hidden>
+      {part === 'between' ? (
+        <View style={[styles.railStretch, styles.railLine]} />
+      ) : (
+        <>
+          <View style={[styles.railLead, part === 'end' && styles.railLine]} />
+          <View style={[styles.railDot, part === 'end' && styles.railDotEnd]} />
+          <View style={[styles.railStretch, part === 'start' && styles.railLine]} />
+        </>
+      )}
     </View>
   );
 }
 
 /** One end of the event: its day, and its time unless the event takes the whole day. */
 function Moment({
+  part,
   label,
   day,
   dayLabel,
@@ -262,6 +471,7 @@ function Moment({
   onTime,
   invalid = false,
 }: {
+  part: 'start' | 'end';
   label: string;
   day: string;
   dayLabel: string;
@@ -272,137 +482,349 @@ function Moment({
   invalid?: boolean;
 }) {
   return (
-    <View style={styles.moment}>
-      <AppText color="textSecondary" style={styles.momentLabel}>
-        {label}
-      </AppText>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={dayLabel}
-        onPress={onDay}
-        style={({ pressed }) => [
-          styles.value,
-          styles.valueDay,
-          invalid && styles.valueInvalid,
-          pressed && styles.pressed,
-        ]}
-      >
-        <AppText variant="label" numberOfLines={1}>
-          {day}
-        </AppText>
-      </Pressable>
-      {time !== undefined ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={timeLabel}
-          onPress={onTime}
-          style={({ pressed }) => [
-            styles.value,
-            styles.valueTime,
-            invalid && styles.valueInvalid,
-            pressed && styles.pressed,
-          ]}
-        >
-          <AppText variant="label" numberOfLines={1}>
-            {time}
-          </AppText>
-        </Pressable>
-      ) : null}
+    <View style={styles.momentRow}>
+      <Rail part={part} />
+      <View style={styles.moment}>
+        <View style={styles.momentLabel}>
+          <AppText color="textSecondary">{label}</AppText>
+        </View>
+        <View style={styles.values}>
+          <Value label={day} spokenLabel={dayLabel} invalid={invalid} onPress={onDay} />
+          {time !== undefined ? (
+            <Value label={time} spokenLabel={timeLabel} invalid={invalid} onPress={onTime} />
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }
+
+function Value({
+  label,
+  spokenLabel,
+  invalid,
+  onPress,
+}: {
+  label: string;
+  spokenLabel: string;
+  invalid: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={spokenLabel}
+      onPress={onPress}
+      hitSlop={{ top: 4, bottom: 4 }}
+      style={({ pressed }) => [
+        styles.value,
+        invalid && styles.valueInvalid,
+        pressed && styles.valuePressed,
+      ]}
+    >
+      <AppText variant="label" color={invalid ? 'error' : 'text'} numberOfLines={1}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** A quiet field inside a card: an icon, its name always in view, and the text. */
+function DetailField({
+  icon,
+  label,
+  error,
+  multiline = false,
+  ...input
+}: {
+  icon: IconName;
+  label: string;
+  error?: string;
+} & Pick<
+  TextInputProps,
+  'value' | 'onChangeText' | 'placeholder' | 'multiline' | 'returnKeyType'
+>) {
+  const [focused, setFocused] = useState(false);
+  const [height, setHeight] = useState(0);
+
+  return (
+    <View style={styles.detail}>
+      <Ionicons
+        name={icon}
+        size={20}
+        color={focused ? colors.brand : colors.textSecondary}
+        style={styles.detailIcon}
+      />
+      <View style={styles.detailBody}>
+        <AppText
+          variant="caption"
+          color={error !== undefined ? 'error' : focused ? 'brand' : 'textSecondary'}
+        >
+          {label}
+        </AppText>
+        <TextInput
+          accessibilityLabel={label}
+          accessibilityHint={error}
+          placeholderTextColor={colors.borderStrong}
+          autoCapitalize="sentences"
+          multiline={multiline}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onContentSizeChange={(event) => setHeight(event.nativeEvent.contentSize.height)}
+          {...input}
+          style={[
+            styles.detailInput,
+            noBrowserRing,
+            multiline && styles.detailInputLong,
+            multiline && Platform.OS === 'web' && { height: Math.max(72, height) },
+          ]}
+        />
+        {error !== undefined ? (
+          <AppText variant="caption" color="error" accessibilityLiveRegion="polite">
+            {error}
+          </AppText>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const valueHeight = 40;
+const dot = 10;
 
 const styles = StyleSheet.create({
   form: {
     gap: spacing.xl,
   },
-  group: {
+  block: {
     gap: spacing.md,
   },
-  groupHeader: {
+  blockHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  blockTitle: {
+    flex: 1,
     gap: spacing.xxs,
+  },
+  includeAll: {
+    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radii.md,
+  },
+  pressedSubtle: {
+    backgroundColor: colors.surfaceBrandSubtle,
+  },
+
+  titleField: {
+    gap: spacing.xs,
+  },
+  titleInput: {
+    padding: 0,
+    minHeight: titleLine,
+    fontFamily: fontFamily.semibold,
+    fontSize: 24,
+    lineHeight: titleLine,
+    color: colors.text,
+    textAlignVertical: 'top',
+  },
+  titleRule: {
+    height: 2,
+    marginTop: spacing.xs,
+    borderRadius: radii.full,
+    backgroundColor: colors.border,
+  },
+  titleRuleFocused: {
+    backgroundColor: colors.brand,
+  },
+  titleRuleError: {
+    backgroundColor: colors.error,
+  },
+
+  card: {
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: spacing.lg + 20 + spacing.md,
+    backgroundColor: colors.border,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: minTouchTarget,
     gap: spacing.md,
+    minHeight: 56,
+    paddingHorizontal: spacing.lg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
   },
   switchLabel: {
     flex: 1,
   },
-  moment: {
+
+  period: {
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.md,
+  },
+  momentRow: {
     flexDirection: 'row',
+    gap: spacing.md,
+  },
+  rail: {
+    width: dot,
     alignItems: 'center',
-    gap: spacing.sm,
+  },
+  railLead: {
+    width: 2,
+    height: (valueHeight - dot) / 2,
+  },
+  railStretch: {
+    flex: 1,
+    width: 2,
+  },
+  railLine: {
+    backgroundColor: colors.brand,
+    opacity: 0.3,
+  },
+  railDot: {
+    width: dot,
+    height: dot,
+    borderRadius: radii.full,
+    backgroundColor: colors.brand,
+  },
+  railDotEnd: {
+    borderWidth: 2,
+    borderColor: colors.brand,
+    backgroundColor: colors.surface,
+  },
+  moment: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing.sm,
   },
   momentLabel: {
-    width: 76,
+    height: valueHeight,
+    justifyContent: 'center',
+  },
+  values: {
+    flexDirection: 'row',
+    gap: spacing.xs + 2,
+  },
+  between: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 28,
+    paddingVertical: spacing.xs,
   },
   value: {
-    minHeight: minTouchTarget,
+    height: valueHeight,
     justifyContent: 'center',
-    alignItems: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  valueDay: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  // Wide enough for both ends to line up whatever the digits are.
-  valueTime: {
-    minWidth: 88,
+    borderRadius: radii.full,
+    backgroundColor: colors.surfaceMuted,
   },
   valueInvalid: {
-    borderColor: colors.error,
+    backgroundColor: colors.errorSurface,
   },
-  pressed: {
+  valuePressed: {
     backgroundColor: colors.surfaceBrandSubtle,
   },
-  people: {
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
-  },
+
   person: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  personDivider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
   },
   include: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 56,
-    paddingHorizontal: spacing.md,
+    minHeight: 60,
     paddingVertical: spacing.sm,
+    paddingRight: spacing.sm,
+    borderRadius: radii.lg,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surfaceMuted,
+  },
+  avatarOn: {
+    backgroundColor: colors.brand,
+  },
+  badge: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    borderWidth: 2,
+    borderColor: colors.background,
+    backgroundColor: colors.surfaceBrandSubtle,
   },
   personName: {
     flex: 1,
   },
   responsibleTouch: {
-    minHeight: 56,
+    minHeight: minTouchTarget,
     justifyContent: 'center',
-    paddingHorizontal: spacing.md,
+    paddingLeft: spacing.sm,
   },
   responsible: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    height: 34,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: colors.brand,
+    borderColor: colors.borderStrong,
   },
   responsibleOn: {
+    borderColor: colors.brand,
     backgroundColor: colors.brand,
+  },
+  responsibleText: {
+    fontFamily: fontFamily.medium,
+  },
+
+  detail: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  detailIcon: {
+    marginTop: spacing.xxs,
+  },
+  detailBody: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  detailInput: {
+    padding: 0,
+    minHeight: 28,
+    fontFamily: fontFamily.regular,
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.text,
+  },
+  detailInputLong: {
+    minHeight: 72,
+    textAlignVertical: 'top',
   },
 });

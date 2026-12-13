@@ -303,9 +303,7 @@
       "endDate": "Dia de fi: {{value}}",
       "endTime": "Hora de fi: {{value}}",
       "location": "Lloc",
-      "locationHelper": "Opcional. Per exemple: «Porta de l'escola».",
       "notes": "Notes",
-      "notesHelper": "Opcional.",
       "people": "Qui hi participa?",
       "peopleHelper": "Marca qui inclou l'esdeveniment i qui se n'encarrega.",
       "includes": "Inclou {{name}}",
@@ -321,7 +319,17 @@
       "minutes": "Minuts",
       "done": "Fet",
       "tooLong": "Un esdeveniment pot durar un any com a màxim.",
-      "viewerNotice": "Amb el teu rol pots veure el calendari, però no crear ni canviar esdeveniments."
+      "viewerNotice": "Amb el teu rol pots veure el calendari, però no crear ni canviar esdeveniments.",
+      "titlePlaceholder": "Per exemple: visita al metge",
+      "optional": "Opcional",
+      "includeAll": "Inclou tothom",
+      "duration": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "days_one": "{{count}} dia",
+        "days_other": "{{count}} dies"
+      }
     }
   }
 }

@@ -11,6 +11,8 @@ export type ScreenProps = {
   scroll?: boolean;
   /** Set to true on screens that sit under a navigation header, which already covers the top. */
   hasHeader?: boolean;
+  /** Stays at the bottom edge while the content scrolls. For the one action that completes a form. */
+  footer?: ReactNode;
 };
 
 const allEdges: Edge[] = ['top', 'bottom', 'left', 'right'];
@@ -18,7 +20,7 @@ const edgesBelowHeader: Edge[] = ['bottom', 'left', 'right'];
 const withoutBottom = (edges: Edge[]) => edges.filter((edge) => edge !== 'bottom');
 
 /** Page frame: safe areas, background, side padding and a readable maximum width. */
-export function Screen({ children, scroll = false, hasHeader = false }: ScreenProps) {
+export function Screen({ children, scroll = false, hasHeader = false, footer }: ScreenProps) {
   // Inside the tabs the navigation bar floats over the page, so the content keeps
   // clear of it here. The bar already accounts for the bottom safe area.
   const tabBarHeight = use(BottomTabBarHeightContext);
@@ -39,11 +41,30 @@ export function Screen({ children, scroll = false, hasHeader = false }: ScreenPr
       ) : (
         <View style={[styles.content, styles.fill, clearance]}>{children}</View>
       )}
+      {footer !== undefined ? (
+        <View style={styles.footerEdge}>
+          <View style={styles.footer}>{footer}</View>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  footerEdge: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  footer: {
+    width: '100%',
+    maxWidth: maxContentWidth,
+    alignSelf: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

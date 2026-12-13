@@ -151,6 +151,29 @@ export function setAllDay(form: EventFormState, allDay: boolean): EventFormState
   return { ...form, allDay, endDay: localDay(end), endTime: clockOf(end) };
 }
 
+/** How long the form's event lasts, or null while its end is not after its start. */
+export type FormDuration =
+  { kind: 'days'; days: number } | { kind: 'time'; hours: number; minutes: number };
+
+export function formDuration(form: EventFormState): FormDuration | null {
+  const { startsAt, endsAt } = formInstants(form);
+  const length = new Date(endsAt).getTime() - new Date(startsAt).getTime();
+  if (length <= 0) {
+    return null;
+  }
+  if (form.allDay) {
+    return { kind: 'days', days: Math.round(length / msPerDay) };
+  }
+  const minutes = Math.round(length / 60_000);
+  return { kind: 'time', hours: Math.floor(minutes / 60), minutes: minutes % 60 };
+}
+
+/** Includes every member, keeping the order people were added in. */
+export function includeEveryone(form: EventFormState, memberIds: string[]): EventFormState {
+  const missing = memberIds.filter((id) => !form.participantIds.includes(id));
+  return { ...form, participantIds: [...form.participantIds, ...missing] };
+}
+
 /** Leaving an event also gives up being responsible for it. */
 export function toggleParticipant(form: EventFormState, userId: string): EventFormState {
   if (form.participantIds.includes(userId)) {

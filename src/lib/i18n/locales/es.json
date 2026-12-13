@@ -303,9 +303,7 @@
       "endDate": "Día de fin: {{value}}",
       "endTime": "Hora de fin: {{value}}",
       "location": "Lugar",
-      "locationHelper": "Opcional. Por ejemplo: «Puerta del colegio».",
       "notes": "Notas",
-      "notesHelper": "Opcional.",
       "people": "¿Quién participa?",
       "peopleHelper": "Marca a quién incluye el evento y quién se encarga.",
       "includes": "Incluir a {{name}}",
@@ -321,7 +319,17 @@
       "minutes": "Minutos",
       "done": "Listo",
       "tooLong": "Un evento puede durar un año como máximo.",
-      "viewerNotice": "Con tu rol puedes ver el calendario, pero no crear ni cambiar eventos."
+      "viewerNotice": "Con tu rol puedes ver el calendario, pero no crear ni cambiar eventos.",
+      "titlePlaceholder": "Por ejemplo: cita con el médico",
+      "optional": "Opcional",
+      "includeAll": "Incluir a todos",
+      "duration": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "days_one": "{{count}} día",
+        "days_other": "{{count}} días"
+      }
     }
   }
 }

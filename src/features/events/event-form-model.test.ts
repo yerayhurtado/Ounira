@@ -1,6 +1,8 @@
 import {
   eventFormIssues,
+  formDuration,
   formFromEvent,
+  includeEveryone,
   formInstants,
   isEventFormValid,
   isPeriodChanged,
@@ -174,6 +176,39 @@ describe('people', () => {
     const next = toggleResponsible(form, 'ana');
     expect(next.participantIds).toEqual(['ana', 'ben']);
     expect(next.responsibleIds).toEqual([]);
+  });
+});
+
+describe('how long it lasts', () => {
+  it('is told in hours and minutes for a timed event', () => {
+    expect(formDuration(formFromEvent(event({})))).toEqual({ kind: 'time', hours: 0, minutes: 45 });
+    expect(
+      formDuration(formFromEvent(event({ startsAt: local(10, 22), endsAt: local(11, 0, 30) }))),
+    ).toEqual({ kind: 'time', hours: 2, minutes: 30 });
+  });
+
+  it('is told in days for an all-day event, counting both ends', () => {
+    const form = formFromEvent(
+      event({
+        allDay: true,
+        startsAt: '2027-03-12T00:00:00.000Z',
+        endsAt: '2027-03-14T00:00:00.000Z',
+      }),
+    );
+    expect(formDuration(form)).toEqual({ kind: 'days', days: 2 });
+  });
+
+  it('is unknown while the end is not after the start', () => {
+    const form = { ...formFromEvent(event({})), endTime: { hours: 16, minutes: 0 } };
+    expect(formDuration(form)).toBeNull();
+  });
+});
+
+describe('including everyone', () => {
+  it('adds the people who were missing and changes nobody else', () => {
+    const next = includeEveryone(formFromEvent(event({})), ['cleo', 'ana', 'ben']);
+    expect(next.participantIds).toEqual(['ana', 'ben', 'cleo']);
+    expect(next.responsibleIds).toEqual(['ana']);
   });
 });
 

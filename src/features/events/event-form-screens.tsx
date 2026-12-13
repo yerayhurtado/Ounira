@@ -36,12 +36,31 @@ export function NewEventScreen({ day }: { day?: string }) {
     );
   });
 
+  if (canEditEvents(family.role) && members.isSuccess) {
+    return (
+      <EventForm
+        initial={initial}
+        members={members.data}
+        userId={userId}
+        submitLabel={t('events.form.create')}
+        pending={create.isPending}
+        error={create.error}
+        autoFocusTitle
+        onSubmit={(draft) =>
+          create.mutate(draft, {
+            // The new event takes this screen's place, so going back returns to where it began.
+            onSuccess: (eventId) =>
+              router.replace({ pathname: '/event/[eventId]', params: { eventId } }),
+          })
+        }
+      />
+    );
+  }
+
   return (
     <Screen scroll hasHeader>
       {!canEditEvents(family.role) ? (
         <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
-      ) : members.isPending ? (
-        <LoadingState label={t('common.loading')} />
       ) : members.isError ? (
         <ErrorState
           message={t(`errors.${toAppErrorCode(members.error)}`)}
@@ -49,21 +68,7 @@ export function NewEventScreen({ day }: { day?: string }) {
           onRetry={() => void members.refetch()}
         />
       ) : (
-        <EventForm
-          initial={initial}
-          members={members.data}
-          userId={userId}
-          submitLabel={t('events.form.create')}
-          pending={create.isPending}
-          error={create.error}
-          onSubmit={(draft) =>
-            create.mutate(draft, {
-              // The new event takes this screen's place, so going back returns to where it began.
-              onSuccess: (eventId) =>
-                router.replace({ pathname: '/event/[eventId]', params: { eventId } }),
-            })
-          }
-        />
+        <LoadingState label={t('common.loading')} />
       )}
     </Screen>
   );
@@ -73,18 +78,19 @@ export function EditEventScreen({ eventId }: { eventId: string }) {
   const { t } = useTranslation();
   const event = useEvent(eventId);
 
+  if (event.isSuccess) {
+    return <EditEvent event={event.data} />;
+  }
   return (
     <Screen scroll hasHeader>
-      {event.isPending ? (
-        <LoadingState label={t('common.loading')} />
-      ) : event.isError ? (
+      {event.isError ? (
         <ErrorState
           message={t(`errors.${toAppErrorCode(event.error)}`)}
           retryLabel={t('common.retry')}
           onRetry={() => void event.refetch()}
         />
       ) : (
-        <EditEvent event={event.data} />
+        <LoadingState label={t('common.loading')} />
       )}
     </Screen>
   );
@@ -102,34 +108,38 @@ function EditEvent({ event }: { event: FamilyEvent }) {
   const [initial] = useState(() => formFromEvent(event));
 
   const role = families.find((family) => family.id === event.familyId)?.role;
-  if (role === undefined || !canEditEvents(role)) {
-    return <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>;
-  }
-  if (members.isPending) {
-    return <LoadingState label={t('common.loading')} />;
-  }
-  if (members.isError) {
+  const mayEdit = role !== undefined && canEditEvents(role);
+
+  if (mayEdit && members.isSuccess) {
     return (
-      <ErrorState
-        message={t(`errors.${toAppErrorCode(members.error)}`)}
-        retryLabel={t('common.retry')}
-        onRetry={() => void members.refetch()}
+      <EventForm
+        initial={initial}
+        members={members.data}
+        userId={userId}
+        submitLabel={t('events.form.save')}
+        pending={update.isPending}
+        error={update.error}
+        warnWhenPeriodChanges={event.participants.some(
+          (participant) => participant.status !== 'pending',
+        )}
+        onSubmit={(draft) => update.mutate(draft, { onSuccess: () => router.back() })}
       />
     );
   }
 
   return (
-    <EventForm
-      initial={initial}
-      members={members.data}
-      userId={userId}
-      submitLabel={t('events.form.save')}
-      pending={update.isPending}
-      error={update.error}
-      warnWhenPeriodChanges={event.participants.some(
-        (participant) => participant.status !== 'pending',
+    <Screen scroll hasHeader>
+      {!mayEdit ? (
+        <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
+      ) : members.isError ? (
+        <ErrorState
+          message={t(`errors.${toAppErrorCode(members.error)}`)}
+          retryLabel={t('common.retry')}
+          onRetry={() => void members.refetch()}
+        />
+      ) : (
+        <LoadingState label={t('common.loading')} />
       )}
-      onSubmit={(draft) => update.mutate(draft, { onSuccess: () => router.back() })}
-    />
+    </Screen>
   );
 }

@@ -303,9 +303,7 @@
       "endDate": "End day: {{value}}",
       "endTime": "End time: {{value}}",
       "location": "Place",
-      "locationHelper": "Optional. For example: \"School gate\".",
       "notes": "Notes",
-      "notesHelper": "Optional.",
       "people": "Who takes part?",
       "peopleHelper": "Mark who the event includes and who is in charge.",
       "includes": "Include {{name}}",
@@ -321,7 +319,17 @@
       "minutes": "Minutes",
       "done": "Done",
       "tooLong": "An event can last one year at most.",
-      "viewerNotice": "With your role you can see the calendar, but not create or change events."
+      "viewerNotice": "With your role you can see the calendar, but not create or change events.",
+      "titlePlaceholder": "For example: doctor’s appointment",
+      "optional": "Optional",
+      "includeAll": "Include everyone",
+      "duration": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      }
     }
   }
 }
