@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, Button, ConfirmDialog, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, Button, ConfirmDialog, ErrorState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { PendingInvitations } from '@/features/invitations/pending-invitations';
 import { toAppErrorCode } from '@/lib/errors';
@@ -22,6 +22,7 @@ import {
 } from './permissions';
 import type { Family, FamilyMember } from './types';
 import { useFamilyMembers, useLeaveFamily } from './use-families';
+import { RosterSkeleton } from './family-skeletons';
 
 export function FamilyScreen() {
   const family = useRequiredActiveFamily();
@@ -63,7 +64,7 @@ function FamilyDetails({ family }: { family: Family }) {
       <View style={styles.section}>
         <AppText variant="title">{t('family.members')}</AppText>
         {members.isPending ? (
-          <LoadingState label={t('common.loading')} />
+          <RosterSkeleton />
         ) : members.isError ? (
           <ErrorState
             error={members.error}

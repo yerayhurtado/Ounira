@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { HeaderBack } from '@/components/layout/header-back';
 import { Screen } from '@/components/layout/screen';
 import { stackHeaderOptions } from '@/components/layout/stack-header';
-import { ErrorState, LoadingState } from '@/components/ui';
+import { ErrorState } from '@/components/ui';
 import { SignUpCelebration } from '@/features/auth/sign-up-celebration';
 import { ActiveFamilyProvider, useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilies } from '@/features/families/use-families';
@@ -18,6 +18,7 @@ import {
   typography,
   useDisplayScale,
 } from '@/theme';
+import { AppSkeleton } from '@/features/home/home-skeleton';
 
 /**
  * An elder sees the whole app in larger print: text, buttons and fields. It follows
@@ -52,7 +53,7 @@ export default function AppLayout() {
             onRetry={() => void families.refetch()}
           />
         ) : (
-          <LoadingState label={t('common.loading')} />
+          <AppSkeleton />
         )}
       </Screen>
     );

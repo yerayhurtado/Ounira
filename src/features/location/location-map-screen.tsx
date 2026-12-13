@@ -5,7 +5,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, Button, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, Button, ErrorState } from '@/components/ui';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
@@ -15,6 +15,7 @@ import { freshness, mapsUrl, type SharedPosition } from './location-model';
 import { updatedText } from './location-text';
 import { useFamilyShares } from './use-location';
 import { useNow } from './use-now';
+import { MapScreenSkeleton } from './location-skeletons';
 
 /**
  * The map of the people a family looks after, on a screen of its own: the map fills
@@ -33,20 +34,19 @@ export function LocationMapScreen({ personId }: { personId?: string }) {
 
   if (members.data === undefined || shares.data === undefined) {
     const failed = members.isError ? members : shares.isError ? shares : null;
+    if (failed === null) {
+      return <MapScreenSkeleton bottomInset={insets.bottom} />;
+    }
     return (
-      <Screen hasHeader>
-        {failed !== null ? (
-          <ErrorState
-            error={failed.error}
-            retrying={members.isFetching || shares.isFetching}
-            onRetry={() => {
-              void members.refetch();
-              void shares.refetch();
-            }}
-          />
-        ) : (
-          <LoadingState label={t('common.loading')} />
-        )}
+      <Screen scroll hasHeader>
+        <ErrorState
+          error={failed.error}
+          retrying={members.isFetching || shares.isFetching}
+          onRetry={() => {
+            void members.refetch();
+            void shares.refetch();
+          }}
+        />
       </Screen>
     );
   }

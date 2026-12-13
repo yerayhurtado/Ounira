@@ -12,7 +12,6 @@ import {
   ConfirmDialog,
   ErrorState,
   InlineMessage,
-  LoadingState,
   useFeedback,
 } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
@@ -31,6 +30,7 @@ import {
   type FamilyEvent,
 } from './types';
 import { useDeleteEvent, useEvent, useRespondToEvent } from './use-events';
+import { EventDetailSkeleton, PeopleSkeleton } from './event-skeletons';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -42,13 +42,12 @@ const statusLook: Record<AttendanceStatus, { icon: IconName; color: ColorToken }
 };
 
 export function EventDetailScreen({ eventId }: { eventId: string }) {
-  const { t } = useTranslation();
   const event = useEvent(eventId);
 
   return (
     <Screen scroll hasHeader>
       {event.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <EventDetailSkeleton />
       ) : event.isError ? (
         <ErrorState
           error={event.error}
@@ -158,7 +157,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
       <View style={styles.section}>
         <AppText variant="heading">{t('events.people')}</AppText>
         {members.isPending ? (
-          <LoadingState label={t('common.loading')} />
+          <PeopleSkeleton />
         ) : people.length === 0 ? (
           <AppText color="textSecondary">{t('events.noPeople')}</AppText>
         ) : (

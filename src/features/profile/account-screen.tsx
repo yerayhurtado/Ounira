@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, ConfirmDialog, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, ConfirmDialog, ErrorState } from '@/components/ui';
 import { signOut } from '@/features/auth/auth-repository';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useActiveFamily } from '@/features/families/active-family-provider';
@@ -19,6 +19,7 @@ import { LanguageSheet } from './language-sheet';
 import { MenuGroup, MenuRow } from './menu';
 import type { Profile } from './profile-repository';
 import { useProfile } from './use-profile';
+import { AccountSkeleton } from './profile-skeletons';
 
 /**
  * The person's own corner of the app: who they are here, their family, how the app
@@ -26,13 +27,12 @@ import { useProfile } from './use-profile';
  * shown as such, so the screen is a map of what is coming and never a dead end.
  */
 export function AccountScreen() {
-  const { t } = useTranslation();
   const profile = useProfile();
 
   return (
     <Screen scroll hasHeader>
       {profile.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <AccountSkeleton />
       ) : profile.isError ? (
         <ErrorState
           error={profile.error}

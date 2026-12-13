@@ -7,6 +7,6 @@ export { InlineMessage, type InlineMessageTone } from './inline-message';
 export { PasswordField, type PasswordFieldProps } from './password-field';
 export { SheetOption, type SheetOptionProps } from './sheet-option';
 export { ErrorState, type ErrorKind, type ErrorStateProps } from './error-state';
-export { LoadingState } from './state-views';
+export { Bone, RowBone, Skeleton, SkeletonCard, TextBone, type BoneProps } from './skeleton';
 export { SuccessSheet, type SuccessSheetProps } from './success-sheet';
 export { TextField, type TextFieldProps } from './text-field';

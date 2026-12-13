@@ -192,6 +192,13 @@ Larger print for elders (`src/theme/display-scale.ts`):
 - It adds to the text size chosen in the phone's settings; it does not replace it.
 - New screens must be checked at this size on a 360-wide phone: no clipped text, no sideways scrolling.
 
+While something loads (`Skeleton`, `src/components/ui/skeleton.tsx`):
+- No spinners on a screen. While its content is on the way, a screen shows its own outline: the same cards, rows and buttons in the same places, as soft grey-green shapes, so nothing jumps when the content lands. What is already known (the header, the title, the month grid) is drawn for real; only what is missing is an outline.
+- The shapes breathe together, slowly (one fade down and up in about 1.7 seconds). With "reduce motion" on they stay still. To a screen reader the whole outline is one thing that says "Loading".
+- Building blocks: `Bone` (a block or a circle), `TextBone` (a line as tall as a line of that kind of text, at the person's print size), `RowBone` (a round or square mark with two lines) and `SkeletonCard` (the white card, already in place). All inside one `Skeleton`.
+- Each feature keeps the outlines of its screens next to them (`home-skeleton.tsx`, `event-skeletons.tsx`, `family-skeletons.tsx`, `location-skeletons.tsx`, `profile-skeletons.tsx`). A new screen that loads data gets its outline there; when a screen's layout changes, its outline changes with it.
+- A button that is working keeps its own small spinner inside (`Button loading`): that is an action in progress, not a screen loading.
+
 When something fails (`ErrorState`, `src/components/ui/error-state.tsx`):
 - A screen that could not load says what happened, whose problem it is and what to try, in that order: a mark in the page's own soft shapes with a small warm point, a title, one or two sentences, a white card "What you can do" with two or three concrete steps, and a full-width "Try again" that shows it is working while it asks.
 - It tells failures apart, because they call for different things: no connection (check the network), our service not responding (wait; it is not your phone), the app and the service on different versions (update), no access, something that no longer exists, too many attempts, and the honest "we cannot tell you why". A screen that breaks while drawing has its own page (`CrashScreen`), shown in place of the whole app.

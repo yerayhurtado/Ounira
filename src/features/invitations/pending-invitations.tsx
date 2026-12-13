@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ConfirmDialog, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, Button, ConfirmDialog, ErrorState } from '@/components/ui';
 import { canRevokeInvitation } from '@/features/families/permissions';
 import type { Family } from '@/features/families/types';
 import { toAppErrorCode } from '@/lib/errors';
@@ -12,6 +12,7 @@ import { colors, radii, spacing } from '@/theme';
 
 import type { PendingInvitation } from './invitations-repository';
 import { usePendingInvitations, useRevokeInvitation } from './use-invitations';
+import { InvitationsSkeleton } from '@/features/families/family-skeletons';
 
 /** For owners and admins: invite someone, and see or withdraw invitations not yet used. */
 export function PendingInvitations({ family }: { family: Family }) {
@@ -26,7 +27,7 @@ export function PendingInvitations({ family }: { family: Family }) {
       <AppText variant="title">{t('invitations.title')}</AppText>
       <Button label={t('invitations.invite')} onPress={() => router.push('/invite')} />
       {invitations.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <InvitationsSkeleton />
       ) : invitations.isError ? (
         <ErrorState
           compact

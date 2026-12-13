@@ -4,14 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import {
-  AppText,
-  Button,
-  ConfirmDialog,
-  ErrorState,
-  InlineMessage,
-  LoadingState,
-} from '@/components/ui';
+import { AppText, Button, ConfirmDialog, ErrorState, InlineMessage } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { toAppErrorCode } from '@/lib/errors';
 import { formatDate } from '@/lib/i18n/format';
@@ -28,6 +21,7 @@ import {
   useSetMemberKind,
   useUpdateMemberRole,
 } from './use-families';
+import { MemberSkeleton } from './family-skeletons';
 
 /** One person in the active family: their role, and the changes the viewer may make. */
 export function MemberScreen({ memberId }: { memberId: string }) {
@@ -43,7 +37,7 @@ export function MemberScreen({ memberId }: { memberId: string }) {
   return (
     <Screen scroll hasHeader>
       {members.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <MemberSkeleton />
       ) : members.isError ? (
         <ErrorState
           error={members.error}

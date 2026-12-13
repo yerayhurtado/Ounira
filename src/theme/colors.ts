@@ -18,6 +18,7 @@ const palette = {
   mist: '#E4E8E3',
   stone: '#7F8A82',
   mutedSurface: '#F0F3EF',
+  haze: '#D5DED7',
 
   green: '#1A6B3E',
   greenTint: '#E4F2E9',
@@ -51,6 +52,8 @@ export const colors = {
   /** Edges of interactive controls such as inputs (at least 3:1 on surfaces). */
   borderStrong: palette.stone,
   focus: palette.forest,
+  /** The shape of content that has not arrived yet. Visible on white and on the page. */
+  skeleton: palette.haze,
 
   success: palette.green,
   successSurface: palette.greenTint,

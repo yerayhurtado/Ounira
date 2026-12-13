@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, ErrorState, InlineMessage, LoadingState, useFeedback } from '@/components/ui';
+import { AppText, ErrorState, InlineMessage, useFeedback } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   addDays,
@@ -49,6 +49,7 @@ import { AgendaCard } from './agenda-card';
 import { buildDashboard, upcomingDays } from './dashboard';
 import { DateTile, dateTileWidth } from './date-tile';
 import { TodayCard } from './today-card';
+import { HomeSkeleton } from './home-skeleton';
 
 /**
  * Home is the family's day at a glance: what is on today, what waits for this person,
@@ -96,7 +97,7 @@ export function HomeScreen() {
         </View>
 
         {events.isPending ? (
-          <LoadingState label={t('common.loading')} />
+          <HomeSkeleton />
         ) : events.isError ? (
           <ErrorState
             error={events.error}

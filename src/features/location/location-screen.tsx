@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, Button, ErrorState, InlineMessage, LoadingState } from '@/components/ui';
+import { AppText, Button, ErrorState, InlineMessage } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
@@ -21,6 +21,7 @@ import { MemberLocationCard } from './member-location-card';
 import { OwnSharingCard, type DevicePermissions } from './own-sharing-card';
 import { useFamilyShares } from './use-location';
 import { useNow } from './use-now';
+import { CarerSkeleton, OwnSharingSkeleton } from './location-skeletons';
 
 /**
  * The Location tab. What it shows depends on the person's place in the family: an
@@ -88,7 +89,7 @@ function CarerView({ family }: { family: Family }) {
             }}
           />
         ) : (
-          <LoadingState label={t('common.loading')} />
+          <CarerSkeleton />
         )}
       </>
     );
@@ -233,7 +234,7 @@ function DependentView({
             onRetry={() => void shares.refetch()}
           />
         ) : (
-          <LoadingState label={t('common.loading')} />
+          <OwnSharingSkeleton />
         )
       ) : (
         <OwnSharingCard

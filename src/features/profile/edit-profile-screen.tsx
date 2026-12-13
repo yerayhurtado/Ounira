@@ -9,7 +9,6 @@ import {
   Button,
   ErrorState,
   InlineMessage,
-  LoadingState,
   TextField,
   useFeedback,
 } from '@/components/ui';
@@ -21,10 +20,10 @@ import { colors, gradients, radii, shadows, spacing } from '@/theme';
 
 import type { Profile } from './profile-repository';
 import { useProfile, useUpdateProfile } from './use-profile';
+import { EditProfileSkeleton } from './profile-skeletons';
 
 /** Where the person changes how the people of their families see them. */
 export function EditProfileScreen() {
-  const { t } = useTranslation();
   const profile = useProfile();
 
   if (profile.data === undefined) {
@@ -37,7 +36,7 @@ export function EditProfileScreen() {
             onRetry={() => void profile.refetch()}
           />
         ) : (
-          <LoadingState label={t('common.loading')} />
+          <EditProfileSkeleton />
         )}
       </Screen>
     );

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, ErrorState, LoadingState } from '@/components/ui';
+import { AppText, ErrorState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
@@ -32,6 +32,7 @@ import { MonthCalendar } from './month-calendar';
 import { canEditEvents, canTakeCharge } from './permissions';
 import { TakeChargeButton } from './take-charge-button';
 import { useMonthEvents, useRefreshEventsOnFocus } from './use-events';
+import { EventRowsSkeleton } from './event-skeletons';
 
 const monthOf = (day: CalendarDay): CalendarMonth => ({ year: day.year, month: day.month });
 
@@ -175,7 +176,7 @@ export function CalendarScreen() {
         </View>
 
         {events.isPending ? (
-          <LoadingState label={t('common.loading')} />
+          <EventRowsSkeleton />
         ) : events.isError ? (
           <ErrorState
             error={events.error}

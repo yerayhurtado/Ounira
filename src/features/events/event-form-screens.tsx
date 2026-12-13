@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/layout/screen';
-import { ErrorState, InlineMessage, LoadingState, useFeedback } from '@/components/ui';
+import { ErrorState, InlineMessage, useFeedback } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   useActiveFamily,
@@ -19,6 +19,7 @@ import { formFromEvent, newEventForm } from './event-form-model';
 import { canEditEvents } from './permissions';
 import type { FamilyEvent } from './types';
 import { useCreateEvent, useEvent, useUpdateEvent } from './use-events';
+import { EventFormSkeleton } from './event-skeletons';
 
 /** Creating an event in the active family, on the given day when one was chosen. */
 /** Closes a screen that was opened over another, or goes to the calendar when it was opened by link. */
@@ -87,14 +88,13 @@ export function NewEventScreen({ day }: { day?: string }) {
           onRetry={() => void members.refetch()}
         />
       ) : (
-        <LoadingState label={t('common.loading')} />
+        <EventFormSkeleton />
       )}
     </Screen>
   );
 }
 
 export function EditEventScreen({ eventId }: { eventId: string }) {
-  const { t } = useTranslation();
   const event = useEvent(eventId);
 
   if (event.isSuccess) {
@@ -109,7 +109,7 @@ export function EditEventScreen({ eventId }: { eventId: string }) {
           onRetry={() => void event.refetch()}
         />
       ) : (
-        <LoadingState label={t('common.loading')} />
+        <EventFormSkeleton />
       )}
     </Screen>
   );
@@ -166,7 +166,7 @@ function EditEvent({ event }: { event: FamilyEvent }) {
           onRetry={() => void members.refetch()}
         />
       ) : (
-        <LoadingState label={t('common.loading')} />
+        <EventFormSkeleton />
       )}
     </Screen>
   );
