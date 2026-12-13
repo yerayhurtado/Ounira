@@ -89,18 +89,24 @@ not expose.
 ### `events`
 - `id uuid primary key default gen_random_uuid()`
 - `family_id uuid not null references families(id) on delete cascade`
-- `created_by uuid not null references profiles(id)`
+- `created_by uuid null references profiles(id) on delete set null`
 - `title text not null`
 - `description text null`
 - `starts_at timestamptz not null`
-- `ends_at timestamptz null`
+- `ends_at timestamptz not null`
+- `all_day boolean not null default false`
 - `timezone text null`
 - `location_label text null`
-- `category text null`
 - `created_at timestamptz not null default now()`
 - `updated_at timestamptz not null default now()`
 
-Add a constraint ensuring `ends_at` is null or later than `starts_at`.
+As implemented (`20261213200000_events.sql`):
+- `ends_at` is required and must be later than `starts_at`; an event lasts at most 366 days.
+- An all-day event is a calendar date, not an instant. It is stored from 00:00 UTC of its first day to 00:00 UTC of the day after its last, a constraint enforces that, and the app reads those values as plain dates so the event is the same day in every timezone.
+- `timezone` is the IANA zone of the device that set the times. Display always uses the reader's own zone.
+- `created_by` becomes null if that account is deleted: the event belongs to the family.
+- There is no `category` column yet. Categories and colors are added when that feature is built.
+- Rows are written only by `create_event`, `update_event` and `delete_event`.
 
 ### `event_participants`
 - `id uuid primary key default gen_random_uuid()`
@@ -111,7 +117,12 @@ Add a constraint ensuring `ends_at` is null or later than `starts_at`.
 - `responded_at timestamptz null`
 - `unique (event_id, user_id)`
 
-Enforce that participants belong to the same family as the event. Use trusted logic/constraints where feasible; do not rely on the client.
+As implemented: a participant is always a member of the event's family. The event
+functions check it when they write, and a trigger on `family_members` removes a
+person's participations in a family's events when they leave or are removed.
+Someone named as responsible is a participant too. Changing the time of an event
+sets every answer back to `pending`. Rows are written only by the event functions
+and by `respond_to_event`, which changes the caller's own answer and nothing else.
 
 ### `tasks`
 - `id uuid primary key default gen_random_uuid()`
@@ -230,12 +241,15 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 - `get_family_members`: the roster with display name and avatar only, for members of that family.
 - `create_family`, `update_member_role`, `remove_family_member`, `leave_family`: membership changes.
 - `create_invitation`, `revoke_invitation`, `accept_invitation`: invitations.
+- `create_event`, `update_event`, `delete_event`, `respond_to_event`: events and attendance.
+- `private.set_event_participants`: shared by the two functions that write participants; not callable by clients.
+- `private.remove_departed_participant` (trigger): drops a person's participations when their membership ends.
 
 ## 7. Open decisions
 
 Before production, define:
-- Role permissions for events, tasks and location (family administration is decided: see `docs/SECURITY.md` section 4).
-- Whether event/task creators can edit after creation.
+- Role permissions for tasks and location (family administration and events are decided: see `docs/SECURITY.md` section 4).
+- Whether task creators can edit after creation.
 - Owner transfer and family deletion workflow.
 - Who may read `family_audit_log`.
 - Whether to add email or deep-link invitations alongside shared codes.

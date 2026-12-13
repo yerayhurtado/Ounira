@@ -64,7 +64,27 @@ Family administration, as implemented and tested in Phase 1
   `src/features/families/permissions.ts` only decides which controls are shown.
 - Membership changes and invitation events are written to `family_audit_log`, which
   clients cannot read yet.
-- Permissions for events, tasks and location are still to be defined with those features.
+- Permissions for tasks and location are still to be defined with those features.
+
+Events and attendance, as decided on 2026-12-13 and tested in Phase 2
+(`supabase/tests/database/04_events.test.sql`):
+
+| Operation | Owner | Admin | Member | Viewer |
+| --- | --- | --- | --- | --- |
+| See every event of the family and who takes part | Yes | Yes | Yes | Yes |
+| Create an event | Yes | Yes | Yes | No |
+| Edit or delete any event of the family, whoever wrote it | Yes | Yes | Yes | No |
+| Answer their own attendance, when they take part | Yes | Yes | Yes | Yes |
+
+- There are no private events: every member of a family sees all of its events.
+- Nobody can answer attendance for someone else.
+- Only members of the event's family can be participants. A person who leaves or is
+  removed stops taking part in that family's events, and keeps no rights over the
+  events they wrote there.
+- Each rule is enforced by a database function (`create_event`, `update_event`,
+  `delete_event`, `respond_to_event`). Clients have no direct write access to events
+  or participants. The copy in `src/features/events/permissions.ts` only decides
+  which controls are shown.
 
 ## 5. Row Level Security
 

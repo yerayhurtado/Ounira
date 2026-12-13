@@ -23,6 +23,110 @@ export type Database = {
   };
   public: {
     Tables: {
+      event_participants: {
+        Row: {
+          attendance_status: string;
+          event_id: string;
+          id: string;
+          is_responsible: boolean;
+          responded_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attendance_status?: string;
+          event_id: string;
+          id?: string;
+          is_responsible?: boolean;
+          responded_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          attendance_status?: string;
+          event_id?: string;
+          id?: string;
+          is_responsible?: boolean;
+          responded_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_participants_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_participants_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          all_day: boolean;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          ends_at: string;
+          family_id: string;
+          id: string;
+          location_label: string | null;
+          starts_at: string;
+          timezone: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          all_day?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at: string;
+          family_id: string;
+          id?: string;
+          location_label?: string | null;
+          starts_at: string;
+          timezone?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          all_day?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at?: string;
+          family_id?: string;
+          id?: string;
+          location_label?: string | null;
+          starts_at?: string;
+          timezone?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'events_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       families: {
         Row: {
           avatar_url: string | null;
@@ -260,6 +364,21 @@ export type Database = {
           status: string;
         }[];
       };
+      create_event: {
+        Args: {
+          p_all_day: boolean;
+          p_description: string;
+          p_ends_at: string;
+          p_family_id: string;
+          p_location_label: string;
+          p_participant_ids: string[];
+          p_responsible_ids: string[];
+          p_starts_at: string;
+          p_timezone: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       create_family: { Args: { p_name: string }; Returns: string };
       create_invitation: {
         Args: { p_family_id: string; p_role: string };
@@ -269,6 +388,7 @@ export type Database = {
           invitation_id: string;
         }[];
       };
+      delete_event: { Args: { p_event_id: string }; Returns: undefined };
       get_family_members: {
         Args: { p_family_id: string };
         Returns: {
@@ -284,7 +404,23 @@ export type Database = {
         Args: { p_family_id: string; p_user_id: string };
         Returns: undefined;
       };
+      respond_to_event: { Args: { p_event_id: string; p_status: string }; Returns: undefined };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      update_event: {
+        Args: {
+          p_all_day: boolean;
+          p_description: string;
+          p_ends_at: string;
+          p_event_id: string;
+          p_location_label: string;
+          p_participant_ids: string[];
+          p_responsible_ids: string[];
+          p_starts_at: string;
+          p_timezone: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
       update_member_role: {
         Args: { p_family_id: string; p_role: string; p_user_id: string };
         Returns: undefined;
