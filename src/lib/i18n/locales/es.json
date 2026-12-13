@@ -270,7 +270,7 @@
       "family": "Mi familia",
       "familyHint": "Miembros, invitaciones y permisos",
       "notifications": "Notificaciones",
-      "notificationsHint": "Avisos y recordatorios",
+      "notificationsHint": "De qué te avisamos",
       "calendar": "Calendario",
       "calendarHint": "Preferencias de visualización",
       "appearance": "Apariencia",
@@ -541,6 +541,86 @@
       "body": "Ha ocurrido un error inesperado al mostrarla. Lo que ya estaba guardado no cambia por esto.",
       "tipRetry": "Toca Reintentar para cargarla otra vez.",
       "tipReopen": "Si se repite, cierra la app y ábrela de nuevo."
+    }
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "open": "Notificaciones",
+    "openUnread_one": "Notificaciones, {{count}} nueva",
+    "openUnread_other": "Notificaciones, {{count}} nuevas",
+    "many": "9+",
+    "new": "Nuevas",
+    "earlier": "Anteriores",
+    "all": "Leídas",
+    "markAllRead": "Marcar todo como leído",
+    "choose": "Elegir de qué te avisamos",
+    "someone": "Alguien",
+    "anEvent": "un evento",
+    "rowNew": "Nueva: {{text}}",
+    "rowRead": "{{text}}",
+    "empty": {
+      "title": "Nada nuevo",
+      "body": "Cuando cambie algo en uno de tus eventos, en tu familia o con las personas de quienes cuidas, lo verás aquí."
+    },
+    "types": {
+      "event_added": "{{actor}} te ha añadido a «{{title}}»",
+      "event_changed": "«{{title}}» ha cambiado",
+      "event_cancelled": "«{{title}}» se ha cancelado",
+      "event_response_going": "{{actor}} irá a «{{title}}»",
+      "event_response_not_going": "{{actor}} no irá a «{{title}}»",
+      "event_response_maybe": "{{actor}} quizá vaya a «{{title}}»",
+      "event_charge_taken": "{{actor}} se encarga de «{{title}}»",
+      "location_started": "{{name}} ya comparte su ubicación",
+      "location_paused": "{{name}} ha puesto su ubicación en pausa",
+      "location_resumed": "{{name}} vuelve a compartir su ubicación",
+      "member_joined": "{{name}} se ha unido a la familia",
+      "role_changed": "{{actor}} ha cambiado tu rol a {{role}}",
+      "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}"
+    },
+    "detail": {
+      "now": "Ahora: {{when}}",
+      "was": "Era: {{when}}"
+    },
+    "ago": {
+      "now": "Ahora mismo",
+      "minutes_one": "Hace {{count}} min",
+      "minutes_other": "Hace {{count}} min",
+      "hours_one": "Hace {{count}} h",
+      "hours_other": "Hace {{count}} h",
+      "days_one": "Hace {{count}} día",
+      "days_other": "Hace {{count}} días"
+    },
+    "preferences": {
+      "title": "Notificaciones",
+      "intro": "Ounira solo te avisa de lo que te afecta. Apaga lo que prefieras no recibir.",
+      "events": {
+        "label": "Eventos en los que estás",
+        "hint": "Te añaden a un evento, o uno de los tuyos cambia o se cancela."
+      },
+      "responses": {
+        "label": "Respuestas a tus eventos",
+        "hint": "Alguien dice si irá, o se encarga de un evento que creaste."
+      },
+      "location": {
+        "label": "Ubicación",
+        "hint": "Alguien de quien cuidas empieza a compartir su ubicación, la pone en pausa o la retoma."
+      },
+      "family": {
+        "label": "Familia",
+        "hint": "Alguien se une, o cambian tu rol o tu perfil."
+      },
+      "push": {
+        "label": "También en este móvil",
+        "hint": "Los avisos llegan a tu móvil con Ounira cerrada. Dicen de qué tipo es la novedad, nunca los detalles."
+      }
+    },
+    "push": {
+      "offerTitle": "Recibe tus avisos con Ounira cerrada",
+      "offerBody": "Tu móvil dirá que hay una novedad, nunca los detalles.",
+      "allow": "Permitir notificaciones",
+      "blocked": "Las notificaciones de Ounira están desactivadas en los ajustes del móvil, así que no llega nada a este móvil.",
+      "openSettings": "Abrir ajustes",
+      "unavailable": "Los avisos con la app cerrada necesitan la app instalada. Aquí ves tus avisos en la campana."
     }
   }
 }

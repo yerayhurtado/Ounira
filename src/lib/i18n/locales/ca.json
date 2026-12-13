@@ -270,7 +270,7 @@
       "family": "La meva família",
       "familyHint": "Membres, invitacions i permisos",
       "notifications": "Notificacions",
-      "notificationsHint": "Avisos i recordatoris",
+      "notificationsHint": "De què t'avisem",
       "calendar": "Calendari",
       "calendarHint": "Preferències de visualització",
       "appearance": "Aparença",
@@ -541,6 +541,86 @@
       "body": "Hi ha hagut un error inesperat en mostrar-la. El que ja estava desat no canvia per això.",
       "tipRetry": "Toca Torna-ho a provar per carregar-la una altra vegada.",
       "tipReopen": "Si es repeteix, tanca l'app i torna-la a obrir."
+    }
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "open": "Notificacions",
+    "openUnread_one": "Notificacions, {{count}} de nova",
+    "openUnread_other": "Notificacions, {{count}} de noves",
+    "many": "9+",
+    "new": "Noves",
+    "earlier": "Anteriors",
+    "all": "Llegides",
+    "markAllRead": "Marca-ho tot com a llegit",
+    "choose": "Tria de què t'avisem",
+    "someone": "Algú",
+    "anEvent": "un esdeveniment",
+    "rowNew": "Nova: {{text}}",
+    "rowRead": "{{text}}",
+    "empty": {
+      "title": "Res de nou",
+      "body": "Quan canviï alguna cosa en un dels teus esdeveniments, a la teva família o amb les persones de qui tens cura, ho veuràs aquí."
+    },
+    "types": {
+      "event_added": "{{actor}} t'ha afegit a «{{title}}»",
+      "event_changed": "«{{title}}» ha canviat",
+      "event_cancelled": "«{{title}}» s'ha cancel·lat",
+      "event_response_going": "{{actor}} anirà a «{{title}}»",
+      "event_response_not_going": "{{actor}} no anirà a «{{title}}»",
+      "event_response_maybe": "{{actor}} potser anirà a «{{title}}»",
+      "event_charge_taken": "{{actor}} s'encarrega de «{{title}}»",
+      "location_started": "{{name}} ja comparteix la seva ubicació",
+      "location_paused": "{{name}} ha posat la seva ubicació en pausa",
+      "location_resumed": "{{name}} torna a compartir la seva ubicació",
+      "member_joined": "{{name}} s'ha unit a la família",
+      "role_changed": "{{actor}} ha canviat el teu rol a {{role}}",
+      "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}"
+    },
+    "detail": {
+      "now": "Ara: {{when}}",
+      "was": "Era: {{when}}"
+    },
+    "ago": {
+      "now": "Ara mateix",
+      "minutes_one": "Fa {{count}} min",
+      "minutes_other": "Fa {{count}} min",
+      "hours_one": "Fa {{count}} h",
+      "hours_other": "Fa {{count}} h",
+      "days_one": "Fa {{count}} dia",
+      "days_other": "Fa {{count}} dies"
+    },
+    "preferences": {
+      "title": "Notificacions",
+      "intro": "Ounira només t'avisa del que t'afecta. Apaga el que prefereixis no rebre.",
+      "events": {
+        "label": "Esdeveniments on ets",
+        "hint": "T'afegeixen a un esdeveniment, o un dels teus canvia o es cancel·la."
+      },
+      "responses": {
+        "label": "Respostes als teus esdeveniments",
+        "hint": "Algú diu si hi anirà, o s'encarrega d'un esdeveniment que vas crear."
+      },
+      "location": {
+        "label": "Ubicació",
+        "hint": "Algú de qui tens cura comença a compartir la seva ubicació, la posa en pausa o la reprèn."
+      },
+      "family": {
+        "label": "Família",
+        "hint": "Algú s'uneix, o et canvien el rol o el perfil."
+      },
+      "push": {
+        "label": "També en aquest mòbil",
+        "hint": "Els avisos arriben al teu mòbil amb Ounira tancada. Diuen de quin tipus és la novetat, mai els detalls."
+      }
+    },
+    "push": {
+      "offerTitle": "Rep els teus avisos amb Ounira tancada",
+      "offerBody": "El teu mòbil dirà que hi ha una novetat, mai els detalls.",
+      "allow": "Permet les notificacions",
+      "blocked": "Les notificacions d'Ounira estan desactivades als ajustos del mòbil, així que no arriba res a aquest mòbil.",
+      "openSettings": "Obre els ajustos",
+      "unavailable": "Els avisos amb l'app tancada necessiten l'app instal·lada. Aquí veus els teus avisos a la campana."
     }
   }
 }

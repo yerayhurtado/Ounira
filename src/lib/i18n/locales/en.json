@@ -270,7 +270,7 @@
       "family": "My family",
       "familyHint": "Members, invitations and permissions",
       "notifications": "Notifications",
-      "notificationsHint": "Alerts and reminders",
+      "notificationsHint": "What you are told about",
       "calendar": "Calendar",
       "calendarHint": "Display preferences",
       "appearance": "Appearance",
@@ -541,6 +541,86 @@
       "body": "An unexpected error happened while showing it. What was already saved does not change because of this.",
       "tipRetry": "Tap Try again to load it again.",
       "tipReopen": "If it happens again, close the app and open it again."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread_one": "Notifications, {{count}} new",
+    "openUnread_other": "Notifications, {{count}} new",
+    "many": "9+",
+    "new": "New",
+    "earlier": "Earlier",
+    "all": "Read",
+    "markAllRead": "Mark all as read",
+    "choose": "Choose what you are told about",
+    "someone": "Someone",
+    "anEvent": "an event",
+    "rowNew": "New: {{text}}",
+    "rowRead": "{{text}}",
+    "empty": {
+      "title": "Nothing new",
+      "body": "When something changes in one of your events, in your family or with the people you look after, you will see it here."
+    },
+    "types": {
+      "event_added": "{{actor}} added you to “{{title}}”",
+      "event_changed": "“{{title}}” has changed",
+      "event_cancelled": "“{{title}}” was cancelled",
+      "event_response_going": "{{actor}} is going to “{{title}}”",
+      "event_response_not_going": "{{actor}} is not going to “{{title}}”",
+      "event_response_maybe": "{{actor}} may go to “{{title}}”",
+      "event_charge_taken": "{{actor}} is taking charge of “{{title}}”",
+      "location_started": "{{name}} is now sharing their location",
+      "location_paused": "{{name}} paused their location",
+      "location_resumed": "{{name}} is sharing their location again",
+      "member_joined": "{{name}} joined the family",
+      "role_changed": "{{actor}} changed your role to {{role}}",
+      "kind_changed": "{{actor}} changed your profile to {{kind}}"
+    },
+    "detail": {
+      "now": "Now: {{when}}",
+      "was": "It was: {{when}}"
+    },
+    "ago": {
+      "now": "Just now",
+      "minutes_one": "{{count}} min ago",
+      "minutes_other": "{{count}} min ago",
+      "hours_one": "{{count}} h ago",
+      "hours_other": "{{count}} h ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago"
+    },
+    "preferences": {
+      "title": "Notifications",
+      "intro": "Ounira tells you only about what concerns you. Turn off what you would rather not hear about.",
+      "events": {
+        "label": "Events you are part of",
+        "hint": "You are added to an event, or one of yours moves or is cancelled."
+      },
+      "responses": {
+        "label": "Answers to your events",
+        "hint": "Someone says whether they are coming, or takes charge of an event you wrote."
+      },
+      "location": {
+        "label": "Location",
+        "hint": "Someone you look after starts sharing their location, pauses it or takes it up again."
+      },
+      "family": {
+        "label": "Family",
+        "hint": "Someone joins, or your role or your profile is changed."
+      },
+      "push": {
+        "label": "Also on this phone",
+        "hint": "News reaches your phone when Ounira is closed. It says what kind of news it is, never the details."
+      }
+    },
+    "push": {
+      "offerTitle": "Get your news with Ounira closed",
+      "offerBody": "Your phone will say that there is news, never the details.",
+      "allow": "Allow notifications",
+      "blocked": "Notifications are turned off for Ounira in the phone's settings, so nothing reaches this phone.",
+      "openSettings": "Open settings",
+      "unavailable": "Notifications with the app closed need the installed app. Here you see your news on the bell."
     }
   }
 }

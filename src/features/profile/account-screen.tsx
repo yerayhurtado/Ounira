@@ -117,7 +117,7 @@ function Account({ profile }: { profile: Profile }) {
           icon="notifications-outline"
           label={t('account.rows.notifications')}
           hint={t('account.rows.notificationsHint')}
-          unavailableLabel={soon}
+          onPress={() => router.push('/notification-preferences')}
         />
         <MenuRow
           icon="calendar-outline"

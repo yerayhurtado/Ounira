@@ -10,6 +10,7 @@ import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 import { useActiveFamily, useRequiredActiveFamily } from './active-family-provider';
 import { FamilySwitcherSheet } from './family-switcher-sheet';
 import { AvatarPhoto } from '@/features/profile/avatar-photo';
+import { useUnreadCount } from '@/features/notifications/use-notifications';
 import { useProfile } from '@/features/profile/use-profile';
 
 /**
@@ -23,6 +24,7 @@ export function FamilyTopBar() {
   const { families, selectFamily } = useActiveFamily();
   const [switching, setSwitching] = useState(false);
   const profile = useProfile();
+  const unread = useUnreadCount().data ?? 0;
 
   const leaveTo = (path: '/create-family' | '/join-family') => () => {
     setSwitching(false);
@@ -44,19 +46,47 @@ export function FamilyTopBar() {
         </AppText>
         <Ionicons name="chevron-down" size={18} color={colors.brand} />
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('home.openAccount')}
-        onPress={() => router.push('/account')}
-        style={styles.account}
-      >
-        {({ pressed }) => (
-          <View style={[styles.accountMark, pressed && styles.accountPressed]}>
-            <Ionicons name="person" size={20} color={colors.brand} />
-            <AvatarPhoto path={profile.data?.avatarPath} />
-          </View>
-        )}
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            unread > 0 ? t('notifications.openUnread', { count: unread }) : t('notifications.open')
+          }
+          onPress={() => router.push('/notifications')}
+          style={styles.account}
+        >
+          {({ pressed }) => (
+            <View style={[styles.accountMark, styles.bell, pressed && styles.accountPressed]}>
+              <Ionicons name="notifications-outline" size={20} color={colors.brand} />
+              {unread > 0 ? (
+                <View style={styles.badge}>
+                  <AppText
+                    variant="caption"
+                    color="textOnBrand"
+                    maxDisplayScale={1}
+                    style={styles.badgeText}
+                  >
+                    {unread > 9 ? t('notifications.many') : String(unread)}
+                  </AppText>
+                </View>
+              ) : null}
+            </View>
+          )}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('home.openAccount')}
+          onPress={() => router.push('/account')}
+          style={styles.account}
+        >
+          {({ pressed }) => (
+            <View style={[styles.accountMark, pressed && styles.accountPressed]}>
+              <Ionicons name="person" size={20} color={colors.brand} />
+              <AvatarPhoto path={profile.data?.avatarPath} />
+            </View>
+          )}
+        </Pressable>
+      </View>
       <FamilySwitcherSheet
         visible={switching}
         families={families}
@@ -101,6 +131,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.full,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  /** The count sits on the edge of the bell, so nothing may be cut there. */
+  bell: {
+    overflow: 'visible',
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+    borderRadius: radii.full,
+    borderWidth: 2,
+    borderColor: colors.background,
+    backgroundColor: colors.brand,
+  },
+  badgeText: {
+    fontSize: 11,
+    lineHeight: 14,
   },
   accountMark: {
     overflow: 'hidden',

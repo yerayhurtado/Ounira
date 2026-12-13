@@ -10,6 +10,7 @@ import { SignUpCelebration } from '@/features/auth/sign-up-celebration';
 import { ActiveFamilyProvider, useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilies } from '@/features/families/use-families';
 import { LocationPublisher } from '@/features/location/location-publisher';
+import { PushRegistrar } from '@/features/notifications/push-registrar';
 import { useProfileLanguageSync } from '@/features/profile/use-profile';
 import {
   comfortableScale,
@@ -92,10 +93,16 @@ export default function AppLayout() {
         <Stack.Screen name="create-family" options={{ title: t('families.create.title') }} />
         <Stack.Screen name="join-family" options={{ title: t('invitations.join.title') }} />
         <Stack.Screen name="account" options={{ title: t('account.title') }} />
+        <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
+        <Stack.Screen
+          name="notification-preferences"
+          options={{ title: t('notifications.preferences.title') }}
+        />
         <Stack.Screen name="edit-profile" options={{ title: t('account.editProfile') }} />
       </Stack>
       <SignUpCelebration />
       <LocationPublisher />
+      <PushRegistrar />
     </ActiveFamilyProvider>
   );
 }

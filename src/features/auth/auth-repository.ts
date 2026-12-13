@@ -90,7 +90,30 @@ export async function isSignedIn(): Promise<boolean | null> {
   return data.session !== null;
 }
 
+/** What has to happen while the person is still signed in, just before they stop being so. */
+const beforeSignOut = new Set<() => Promise<void>>();
+
+/**
+ * Registers something to do just before signing out, while the server still knows who
+ * is asking: for instance, telling it that this phone no longer receives the person's
+ * notifications. Returns the way to take it back.
+ */
+export function onBeforeSignOut(task: () => Promise<void>): () => void {
+  beforeSignOut.add(task);
+  return () => {
+    beforeSignOut.delete(task);
+  };
+}
+
 export async function signOut(): Promise<void> {
+  // None of this may keep someone from signing out: a failure, or no answer within a
+  // few seconds, is let go.
+  const giveUp = new Promise<void>((resolve) => setTimeout(resolve, 4000));
+  await Promise.race([
+    Promise.allSettled([...beforeSignOut].map((task) => task())).then(() => undefined),
+    giveUp,
+  ]);
+  beforeSignOut.clear();
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) {
     throw toAuthAppError(error);

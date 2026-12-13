@@ -43,6 +43,12 @@
           "cameraPermission": "Ounira uses the camera so you can take a photo for your profile.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#165A2B"
+        }
       ]
     ],
     "experiments": {

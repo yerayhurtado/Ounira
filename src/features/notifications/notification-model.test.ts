@@ -1,0 +1,178 @@
+import i18n from '@/lib/i18n';
+
+import {
+  ageOf,
+  categoryOf,
+  destinationOf,
+  notificationTypes,
+  readFacts,
+  type AppNotification,
+} from './notification-model';
+import { describeAge, describeNotification } from './notification-text';
+
+const notification = (
+  type: AppNotification['type'],
+  data: Record<string, unknown> = {},
+): AppNotification => ({
+  id: 'n1',
+  familyId: 'f1',
+  type,
+  facts: readFacts(data),
+  readAt: null,
+  createdAt: '2027-03-01T10:00:00Z',
+});
+
+const event = {
+  event_id: 'e1',
+  title: 'School pickup',
+  starts_at: '2027-03-04T16:30:00Z',
+  all_day: false,
+  actor_name: 'Alice',
+};
+
+beforeAll(() => i18n.changeLanguage('en'));
+
+describe('readFacts', () => {
+  it('keeps only what it understands', () => {
+    expect(readFacts({ ...event, status: 'dancing', role: 'emperor', extra: 1 })).toEqual({
+      eventId: 'e1',
+      title: 'School pickup',
+      startsAt: '2027-03-04T16:30:00Z',
+      allDay: false,
+      actorName: 'Alice',
+    });
+  });
+
+  it('survives anything the database could hold', () => {
+    expect(readFacts(null)).toEqual({});
+    expect(readFacts('text')).toEqual({});
+    expect(readFacts({ title: 7, all_day: 'yes' })).toEqual({});
+  });
+});
+
+describe('describeNotification', () => {
+  it('has a sentence for every kind of news, in every language', async () => {
+    for (const language of ['en', 'es', 'ca']) {
+      await i18n.changeLanguage(language);
+      for (const type of notificationTypes) {
+        const { title } = describeNotification(
+          i18n.t,
+          notification(type, { ...event, name: 'Gran', role: 'admin', kind: 'elder' }),
+          language,
+        );
+        expect(title.length).toBeGreaterThan(5);
+        expect(title).not.toContain('notifications.');
+        expect(title).not.toContain('{{');
+      }
+    }
+    await i18n.changeLanguage('en');
+  });
+
+  it('says who did what to which event, and when it is', () => {
+    const { title, detail } = describeNotification(
+      i18n.t,
+      notification('event_added', event),
+      'en',
+    );
+
+    expect(title).toBe('Alice added you to “School pickup”');
+    expect(detail).toContain('Mar');
+  });
+
+  it('tells the three answers apart', () => {
+    const say = (status: string) =>
+      describeNotification(i18n.t, notification('event_response', { ...event, status }), 'en')
+        .title;
+
+    expect(say('going')).toBe('Alice is going to “School pickup”');
+    expect(say('not_going')).toBe('Alice is not going to “School pickup”');
+    expect(say('maybe')).toBe('Alice may go to “School pickup”');
+  });
+
+  it('still reads well when the person who did it no longer has an account', () => {
+    const { title } = describeNotification(
+      i18n.t,
+      notification('event_added', { ...event, actor_name: null }),
+      'en',
+    );
+
+    expect(title).toBe('Someone added you to “School pickup”');
+  });
+
+  it('keeps an all-day event on its own day, whatever the time zone of the phone', () => {
+    const { detail } = describeNotification(
+      i18n.t,
+      notification('event_cancelled', {
+        ...event,
+        starts_at: '2027-03-04T00:00:00Z',
+        all_day: true,
+      }),
+      'en',
+    );
+
+    expect(detail).toBe('It was: Thu, Mar 4');
+  });
+
+  it("names the role in the reader's language", () => {
+    const { title } = describeNotification(
+      i18n.t,
+      notification('role_changed', { role: 'admin', actor_name: 'Alice' }),
+      'en',
+    );
+
+    expect(title).toBe('Alice changed your role to Admin');
+  });
+});
+
+describe('destinationOf', () => {
+  it('leads to what the news is about', () => {
+    expect(destinationOf(notification('event_changed', event))).toEqual({
+      screen: 'event',
+      eventId: 'e1',
+    });
+    expect(destinationOf(notification('location_paused', { user_id: 'u1' }))).toEqual({
+      screen: 'location',
+    });
+    expect(destinationOf(notification('member_joined', { user_id: 'u1' }))).toEqual({
+      screen: 'member',
+      userId: 'u1',
+    });
+    expect(destinationOf(notification('kind_changed', { kind: 'elder' }))).toEqual({
+      screen: 'family',
+    });
+  });
+
+  it('leads nowhere for an event that no longer exists', () => {
+    expect(destinationOf(notification('event_cancelled', event))).toBeNull();
+  });
+});
+
+describe('categories and age', () => {
+  it('puts every kind of news in one of the four the person can turn off', () => {
+    expect(notificationTypes.map(categoryOf)).toEqual([
+      'events',
+      'events',
+      'events',
+      'responses',
+      'responses',
+      'location',
+      'location',
+      'location',
+      'family',
+      'family',
+      'family',
+    ]);
+  });
+
+  it('says how long ago in the largest unit that fits', () => {
+    const at = (iso: string) => ageOf('2027-03-01T10:00:00Z', new Date(iso));
+
+    expect(at('2027-03-01T10:00:20Z')).toEqual({ unit: 'now', count: 0 });
+    expect(at('2027-03-01T10:05:00Z')).toEqual({ unit: 'minutes', count: 5 });
+    expect(at('2027-03-01T13:10:00Z')).toEqual({ unit: 'hours', count: 3 });
+    expect(at('2027-03-03T11:00:00Z')).toEqual({ unit: 'days', count: 2 });
+    expect(describeAge(i18n.t, '2027-03-01T10:00:00Z', new Date('2027-03-03T11:00:00Z'))).toBe(
+      '2 days ago',
+    );
+  });
+});

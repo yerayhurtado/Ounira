@@ -187,14 +187,42 @@ when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, s
 - `id uuid primary key default gen_random_uuid()`
 - `user_id uuid not null references profiles(id) on delete cascade`
 - `family_id uuid null references families(id) on delete cascade`
-- `type text not null`
-- `title text not null`
-- `body text null`
-- `data jsonb not null default '{}'::jsonb`
+- `type text not null`: one of `event_added`, `event_changed`, `event_cancelled`,
+  `event_response`, `event_charge_taken`, `location_started`, `location_paused`,
+  `location_resumed`, `member_joined`, `role_changed`, `kind_changed`
+- `data jsonb not null default '{}'`: the few facts needed to say it (event id, title and
+  start, who did it, the answer, the person's name, the new role or kind)
 - `read_at timestamptz null`
 - `created_at timestamptz not null default now()`
 
-Only expose notifications to their recipient.
+There is no stored title or body: the app writes the sentence from `type` and `data` in
+the reader's language (`src/features/notifications/notification-text.ts`).
+
+Rows are written only by triggers (`private.notify`), on `event_participants`, `events`,
+`location_shares` and `family_members`; nobody is told about what they did themselves.
+"An event moved" is a deferred constraint trigger: it runs at the end of the change, when
+who is in the event is settled. The recipient can read their rows, set `read_at` and
+delete them; nobody else can do anything with them. A person's rows older than 90 days
+are deleted when a new one is written for them.
+
+### `notification_preferences`
+- `user_id uuid primary key references profiles(id) on delete cascade`
+- `events`, `responses`, `location`, `family boolean not null default true`: the four kinds
+  of news; one that is off is not written at all
+- `push boolean not null default true`: whether news also reaches the person's phones
+- `updated_at timestamptz not null default now()`
+
+A missing row means everything on. The person reads and writes their own row only.
+
+### `push_tokens`
+- `token text primary key`: an Expo push token, checked by format
+- `user_id uuid not null references profiles(id) on delete cascade`
+- `platform text not null` (`ios` or `android`)
+- `updated_at timestamptz not null default now()`
+
+No client can read or write the table. `register_push_token` gives a phone to whoever is
+signed in on it now; `unregister_push_token` removes the caller's own. `private.notify`
+sends to the recipient's tokens through Expo's push service with `pg_net`.
 
 ## 3. Relationships
 
@@ -269,4 +297,4 @@ Before production, define:
 - Who may read `family_audit_log`.
 - Whether to add email or deep-link invitations alongside shared codes.
 - Data retention and account deletion policy.
-- Notification event taxonomy.
+- Telling adults when a phone has stopped sending its location (needs data from real phones first: a phone that is not moving sends nothing either).

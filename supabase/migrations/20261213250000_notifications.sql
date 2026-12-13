@@ -113,7 +113,9 @@ using (user_id = (select auth.uid()));
 grant select on public.notification_preferences to authenticated;
 grant insert (user_id, events, responses, location, family, push)
 on public.notification_preferences to authenticated;
-grant update (events, responses, location, family, push)
+-- `user_id` is in the list because saving is "insert, or update if it exists", which
+-- rewrites every column it was given; the policy below keeps it the person's own.
+grant update (user_id, events, responses, location, family, push)
 on public.notification_preferences to authenticated;
 
 create policy notification_preferences_select_own on public.notification_preferences

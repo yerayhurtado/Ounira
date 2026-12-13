@@ -70,6 +70,17 @@ and writes it to `app.json`. An Android build shows the map only once a Google M
 is set in `app.json` (`android.config.googleMaps.apiKey`); without one the map's place
 says so and the rest of the Location tab works.
 
+Notifications on the phone (push) also need a build, plus, once:
+
+- `eas init` (above), which gives the project the id the push address is made from.
+- Android: a Firebase project, its `google-services.json` set in `app.json`
+  (`android.googleServicesFile`) and its service account key uploaded with
+  `npx eas-cli@latest credentials`.
+- iOS: an Apple Developer account (paid). A free Apple account cannot sign an app that
+  receives push notifications.
+
+Without any of that the app works the same and shows news on the bell.
+
 ## Scripts
 
 | Script                 | What it does                                                                       |

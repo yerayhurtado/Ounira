@@ -83,6 +83,8 @@ Postponed on 2026-12-13. The Tasks tab was replaced by Location, and tasks are n
 
 **Exit criteria:** notifications are relevant, controllable and do not expose private content to unauthorized users.
 
+Status (2026-12-14): in-app notifications are built and verified in the browser against the local database and by database tests: the bell with its count, the list, read and unread, preferences for four kinds of news, and notifications written by the database for events, answers, location sharing and family changes. Push is written but has never reached a phone: it needs a build of the app, the project linked to EAS (`eas init`), Android's Firebase credentials and an Apple Developer account for iOS. Not built: telling adults when a phone has stopped sending its location, reminders before an event, and notifications about tasks (tasks do not exist yet).
+
 ## Phase 6 — Private beta
 
 - Test with varied family structures and real workflows.

@@ -231,6 +231,27 @@ Profile photos (decided 2026-12-13, `supabase/tests/database/08_avatars.test.sql
 - Replacing or removing a photo deletes the old file. Still to do: delete a person's
   files when their account is deleted (account deletion is not built yet).
 
+Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.test.sql`):
+- A notification belongs to one person. Only they can read it, mark it as read or delete
+  it. No client can write one: they come from triggers on what actually happened.
+- A location notification says who started, paused or resumed sharing. It never carries
+  a position.
+- The push sent to a phone says only what kind of news there is ("There is news about an
+  event you are part of"), in the person's language. No title, name, place or time: a
+  lock screen is read by whoever holds the phone. The details are read inside the app,
+  after signing in.
+- The push goes through Expo's push service, and from there Apple's and Google's. What
+  they receive is the phone's push address, that generic sentence, and the id and type of
+  the notification.
+- A phone's push address is known to the server only while its owner is signed in on it,
+  wants news on it and has allowed notifications. Signing out removes it first; signing
+  in as someone else on the same phone takes it over. If signing out happens with no
+  connection, the phone may still receive the generic sentence until then.
+- Each person can turn off each of the four kinds of news, and the phone as a whole. A
+  kind that is off is not written at all.
+- The app asks for the notification permission only when the person taps "Allow
+  notifications". Without it, news shows on the bell inside the app.
+
 ## 9. Client and operational security
 
 - Keep secrets out of source control and client bundles.

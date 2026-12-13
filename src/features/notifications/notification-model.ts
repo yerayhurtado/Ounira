@@ -1,0 +1,165 @@
+import {
+  familyRoles,
+  memberKinds,
+  type FamilyRole,
+  type MemberKind,
+} from '@/features/families/types';
+
+/** Everything Ounira tells a person about. The database writes these and nothing else. */
+export const notificationTypes = [
+  'event_added',
+  'event_changed',
+  'event_cancelled',
+  'event_response',
+  'event_charge_taken',
+  'location_started',
+  'location_paused',
+  'location_resumed',
+  'member_joined',
+  'role_changed',
+  'kind_changed',
+] as const;
+
+export type NotificationType = (typeof notificationTypes)[number];
+
+/** The four kinds of news a person can turn on and off. */
+export const notificationCategories = ['events', 'responses', 'location', 'family'] as const;
+
+export type NotificationCategory = (typeof notificationCategories)[number];
+
+export type NotificationPreferences = Record<NotificationCategory, boolean> & {
+  /** Whether news also reaches the phone when the app is closed. */
+  push: boolean;
+};
+
+export const defaultPreferences: NotificationPreferences = {
+  events: true,
+  responses: true,
+  location: true,
+  family: true,
+  push: true,
+};
+
+const answers = ['going', 'not_going', 'maybe'] as const;
+
+/** The few facts a notification carries, so that it can be said in the reader's language. */
+export type NotificationFacts = {
+  eventId?: string;
+  title?: string;
+  startsAt?: string;
+  allDay?: boolean;
+  /** Who did it. Absent when their account no longer exists. */
+  actorName?: string;
+  status?: (typeof answers)[number];
+  /** The person the news is about. */
+  userId?: string;
+  name?: string;
+  role?: FamilyRole;
+  kind?: MemberKind;
+};
+
+export type AppNotification = {
+  id: string;
+  familyId: string | null;
+  type: NotificationType;
+  facts: NotificationFacts;
+  readAt: string | null;
+  createdAt: string;
+};
+
+export function isNotificationType(value: string): value is NotificationType {
+  return (notificationTypes as readonly string[]).includes(value);
+}
+
+export function categoryOf(type: NotificationType): NotificationCategory {
+  switch (type) {
+    case 'event_added':
+    case 'event_changed':
+    case 'event_cancelled':
+      return 'events';
+    case 'event_response':
+    case 'event_charge_taken':
+      return 'responses';
+    case 'location_started':
+    case 'location_paused':
+    case 'location_resumed':
+      return 'location';
+    case 'member_joined':
+    case 'role_changed':
+    case 'kind_changed':
+      return 'family';
+  }
+}
+
+const text = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined;
+
+const oneOf = <T extends string>(allowed: readonly T[], value: unknown): T | undefined =>
+  allowed.find((item) => item === value);
+
+/** Reads the facts out of what the database stored, trusting nothing about its shape. */
+export function readFacts(raw: unknown): NotificationFacts {
+  if (typeof raw !== 'object' || raw === null) {
+    return {};
+  }
+  const data = raw as Record<string, unknown>;
+  return {
+    eventId: text(data.event_id),
+    title: text(data.title),
+    startsAt: text(data.starts_at),
+    allDay: typeof data.all_day === 'boolean' ? data.all_day : undefined,
+    actorName: text(data.actor_name),
+    status: oneOf(answers, data.status),
+    userId: text(data.user_id),
+    name: text(data.name),
+    role: oneOf(familyRoles, data.role),
+    kind: oneOf(memberKinds, data.kind),
+  };
+}
+
+/** Where tapping a notification takes the person. Null when there is nowhere to go. */
+export type Destination =
+  | { screen: 'event'; eventId: string }
+  | { screen: 'location' }
+  | { screen: 'member'; userId: string }
+  | { screen: 'family' }
+  | null;
+
+export function destinationOf({ type, facts }: AppNotification): Destination {
+  switch (type) {
+    case 'event_added':
+    case 'event_changed':
+    case 'event_response':
+    case 'event_charge_taken':
+      return facts.eventId !== undefined ? { screen: 'event', eventId: facts.eventId } : null;
+    // The event is gone: the notification is all there is to read.
+    case 'event_cancelled':
+      return null;
+    case 'location_started':
+    case 'location_paused':
+    case 'location_resumed':
+      return { screen: 'location' };
+    case 'member_joined':
+      return facts.userId !== undefined ? { screen: 'member', userId: facts.userId } : null;
+    case 'role_changed':
+    case 'kind_changed':
+      return { screen: 'family' };
+  }
+}
+
+export type Age = { unit: 'now' | 'minutes' | 'hours' | 'days'; count: number };
+
+/** How long ago something happened, in the largest unit that fits. */
+export function ageOf(createdAt: string, now: Date): Age {
+  const minutes = Math.floor((now.getTime() - new Date(createdAt).getTime()) / 60_000);
+  if (!Number.isFinite(minutes) || minutes < 1) {
+    return { unit: 'now', count: 0 };
+  }
+  if (minutes < 60) {
+    return { unit: 'minutes', count: minutes };
+  }
+  if (minutes < 60 * 24) {
+    return { unit: 'hours', count: Math.floor(minutes / 60) };
+  }
+  return { unit: 'days', count: Math.floor(minutes / (60 * 24)) };
+}

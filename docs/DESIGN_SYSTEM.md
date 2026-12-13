@@ -207,6 +207,12 @@ When something fails (`ErrorState`, `src/components/ui/error-state.tsx`):
 - When only a part of a screen failed (the pending invitations, say), `compact` draws one quiet block in its place: mark, title, sentence, "Try again". The rest of the screen keeps working.
 - Screens pass the error itself (`<ErrorState error={query.error} retrying={query.isFetching} onRetry={...} />`) and write no words of their own. A new kind of failure gets its code in `src/lib/errors.ts` and its texts under `errorState` in the three languages.
 
+Notifications (`src/features/notifications`):
+- A bell next to the account button, with the count of unread news on its edge (up to 9, then "9+"). No count, no badge.
+- The list shows what has not been read first ("New"), then the rest. Unread is said twice, never by colour alone: the round mark is filled and the sentence is heavier. Each row is one sentence about what happened, when the event is if it is about one, how long ago, and the family's name for someone who belongs to several.
+- Tapping a row marks it as read and goes to what it is about, switching family if needed. A row that leads nowhere (a cancelled event) has no arrow.
+- Few and calm: nothing is announced with a banner while the person is using the app; the bell changes. Preferences are four switches, one per kind of news, with a line saying exactly what each covers, and one for the phone.
+
 Profile photos (`AvatarPhoto`, `src/features/profile/avatar-photo.tsx`):
 - A person is a round mark with their initial; when they have a photo, the photo fills the mark. The initial stays underneath, so a photo that has not arrived yet, or fails to load, never leaves a hole.
 - Photos appear where the person is the subject: the account button of the top bar, the account card, the family roster, the faces on Home, the people of an event, the Location cards and the map's panel. The small "in charge" initials on event rows, and the marks on the map itself, stay as initials.
