@@ -24,6 +24,11 @@ export function OnboardingScreen() {
             onPress={() => router.push('/create-family')}
           />
           <Button
+            label={t('invitations.join.entry')}
+            variant="secondary"
+            onPress={() => router.push('/join-family')}
+          />
+          <Button
             label={t('home.openAccount')}
             variant="tertiary"
             onPress={() => router.push('/account')}

@@ -7,12 +7,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ConfirmDialog, ErrorState, LoadingState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { PendingInvitations } from '@/features/invitations/pending-invitations';
 import { toAppErrorCode } from '@/lib/errors';
 import { colors, minTouchTarget, radii, spacing } from '@/theme';
 
 import { useRequiredActiveFamily } from './active-family-provider';
 import { FamilyTopBar } from './family-top-bar';
-import { assignableRoles, canLeaveFamily, canRemoveMember, canRenameFamily } from './permissions';
+import {
+  assignableRoles,
+  canLeaveFamily,
+  canManageInvitations,
+  canRemoveMember,
+  canRenameFamily,
+} from './permissions';
 import type { Family, FamilyMember } from './types';
 import { useFamilyMembers, useLeaveFamily } from './use-families';
 
@@ -77,6 +84,8 @@ function FamilyDetails({ family }: { family: Family }) {
           </View>
         )}
       </View>
+
+      {canManageInvitations(family.role) ? <PendingInvitations family={family} /> : null}
 
       <View style={styles.section}>
         {canLeaveFamily(family.role) ? (

@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
 import {
@@ -16,11 +15,12 @@ import {
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { toAppErrorCode } from '@/lib/errors';
 import { formatDate } from '@/lib/i18n/format';
-import { colors, minTouchTarget, radii, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 import { useRequiredActiveFamily } from './active-family-provider';
 import { assignableRoles, canRemoveMember } from './permissions';
-import type { Family, FamilyMember, FamilyRole } from './types';
+import { RoleChoice } from './role-choice';
+import type { Family, FamilyMember } from './types';
 import { useFamilyMembers, useRemoveFamilyMember, useUpdateMemberRole } from './use-families';
 
 /** One person in the active family: their role, and the changes the viewer may make. */
@@ -115,7 +115,11 @@ function MemberDetails({
                 selected={role === member.role}
                 busy={role === pendingRole}
                 disabled={updateRole.isPending}
-                onPress={() => updateRole.mutate({ userId: member.userId, role })}
+                onPress={() => {
+                  if (role !== member.role) {
+                    updateRole.mutate({ userId: member.userId, role });
+                  }
+                }}
               />
             ))}
           </View>
@@ -154,56 +158,6 @@ function MemberDetails({
   );
 }
 
-function RoleChoice({
-  role,
-  selected,
-  busy,
-  disabled,
-  onPress,
-}: {
-  role: FamilyRole;
-  selected: boolean;
-  busy: boolean;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={t(`roles.${role}.label`)}
-      accessibilityHint={t(`roles.${role}.description`)}
-      aria-checked={selected}
-      aria-disabled={disabled}
-      aria-busy={busy}
-      disabled={disabled || selected}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.choice,
-        selected && styles.choiceSelected,
-        pressed && styles.choicePressed,
-      ]}
-    >
-      <View style={styles.choiceText}>
-        <AppText variant="bodyStrong">{t(`roles.${role}.label`)}</AppText>
-        <AppText variant="caption" color="textSecondary">
-          {t(`roles.${role}.description`)}
-        </AppText>
-      </View>
-      {busy ? (
-        <ActivityIndicator color={colors.brand} />
-      ) : (
-        <Ionicons
-          name={selected ? 'radio-button-on' : 'radio-button-off'}
-          size={22}
-          color={selected ? colors.brand : colors.borderStrong}
-        />
-      )}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   sections: {
     gap: spacing.xxl,
@@ -213,28 +167,6 @@ const styles = StyleSheet.create({
   },
   choices: {
     gap: spacing.sm,
-  },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: minTouchTarget,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  choiceSelected: {
-    borderColor: colors.brand,
-  },
-  choicePressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  choiceText: {
-    flex: 1,
-    gap: spacing.xxs,
   },
   readOnlyRole: {
     gap: spacing.xs,

@@ -13,6 +13,8 @@ export const appErrorCodes = [
   'not_authorized',
   'owner_cannot_leave',
   'family_limit_reached',
+  'invitation_invalid',
+  'invitation_limit_reached',
   'unknown',
 ] as const;
 

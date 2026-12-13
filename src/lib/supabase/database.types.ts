@@ -152,6 +152,71 @@ export type Database = {
           },
         ];
       };
+      invitations: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          family_id: string;
+          id: string;
+          revoked_at: string | null;
+          role: string;
+          status: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by: string;
+          expires_at: string;
+          family_id: string;
+          id?: string;
+          revoked_at?: string | null;
+          role: string;
+          status?: string;
+          token_hash: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          family_id?: string;
+          id?: string;
+          revoked_at?: string | null;
+          role?: string;
+          status?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_accepted_by_fkey';
+            columns: ['accepted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -188,7 +253,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_invitation: {
+        Args: { p_code: string };
+        Returns: {
+          family_id: string;
+          status: string;
+        }[];
+      };
       create_family: { Args: { p_name: string }; Returns: string };
+      create_invitation: {
+        Args: { p_family_id: string; p_role: string };
+        Returns: {
+          code: string;
+          expires_at: string;
+          invitation_id: string;
+        }[];
+      };
       get_family_members: {
         Args: { p_family_id: string };
         Returns: {
@@ -204,6 +284,7 @@ export type Database = {
         Args: { p_family_id: string; p_user_id: string };
         Returns: undefined;
       };
+      revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       update_member_role: {
         Args: { p_family_id: string; p_role: string; p_user_id: string };
         Returns: undefined;

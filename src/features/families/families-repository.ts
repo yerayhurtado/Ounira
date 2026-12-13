@@ -3,12 +3,7 @@ import { supabase } from '@/lib/supabase/client';
 import { toDataAppError } from '@/lib/supabase/data-errors';
 
 import { sortMembers } from './member-order';
-import { isFamilyRole, type Family, type FamilyMember, type FamilyRole } from './types';
-
-/** Unknown role values from the server are treated as the least privileged one. */
-function toRole(value: string): FamilyRole {
-  return isFamilyRole(value) ? value : 'viewer';
-}
+import { toFamilyRole, type Family, type FamilyMember, type FamilyRole } from './types';
 
 export async function listMyFamilies(userId: string): Promise<Family[]> {
   const { data, error } = await supabase
@@ -19,7 +14,7 @@ export async function listMyFamilies(userId: string): Promise<Family[]> {
     throw toDataAppError(error);
   }
   return data
-    .map((row) => ({ id: row.families.id, name: row.families.name, role: toRole(row.role) }))
+    .map((row) => ({ id: row.families.id, name: row.families.name, role: toFamilyRole(row.role) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -56,7 +51,7 @@ export async function getFamilyMembers(familyId: string): Promise<FamilyMember[]
     data.map((row) => ({
       userId: row.user_id,
       displayName: row.display_name,
-      role: toRole(row.role),
+      role: toFamilyRole(row.role),
       joinedAt: row.joined_at,
     })),
   );

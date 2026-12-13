@@ -19,6 +19,8 @@
     "not_authorized": "No tienes permiso para hacer esto.",
     "owner_cannot_leave": "Quien creó la familia no puede salir de ella por ahora.",
     "family_limit_reached": "Has llegado al máximo de familias que puedes crear.",
+    "invitation_invalid": "Ese código no es válido o ya no se puede usar. Pide uno nuevo a quien te invitó.",
+    "invitation_limit_reached": "Esta familia tiene demasiadas invitaciones pendientes. Revoca alguna antes de crear otra.",
     "unknown": "Algo ha fallado. Inténtalo de nuevo."
   },
   "validation": {
@@ -138,6 +140,40 @@
     "removeConfirmTitle": "¿Quitar a {{name}}?",
     "removeConfirmBody": "Dejará de ver lo que se comparte en {{family}}. Podrá volver con una nueva invitación.",
     "notFound": "Esta persona ya no forma parte de la familia."
+  },
+  "invitations": {
+    "title": "Invitaciones",
+    "invite": "Invitar a alguien",
+    "pendingEmpty": "No hay invitaciones pendientes.",
+    "expires": "Caduca el {{date}}",
+    "revoke": "Revocar",
+    "revokeHint": "Anula la invitación con rol {{role}}",
+    "revokeConfirmTitle": "¿Revocar esta invitación?",
+    "revokeConfirmBody": "El código dejará de funcionar. Si hace falta, podrás crear otra invitación.",
+    "create": {
+      "title": "Invitar a alguien",
+      "body": "Elige qué podrá hacer la persona que invitas. Después te daremos un código para que se lo envíes.",
+      "submit": "Crear invitación"
+    },
+    "created": {
+      "title": "Invitación lista",
+      "body": "Envía este código a la persona que quieres invitar. Sirve una sola vez y caduca el {{date}}.",
+      "once": "Por seguridad no podremos volver a mostrártelo. Si lo pierdes, revoca la invitación y crea otra.",
+      "codeLabel": "Código de invitación: {{code}}",
+      "share": "Compartir código",
+      "shareMessage": "Te invito a «{{family}}» en Ounira. Abre la app, elige «Tengo un código de invitación» y escribe: {{code}}",
+      "shareUnavailable": "No se ha podido abrir el menú de compartir. Copia el código y envíalo por donde prefieras.",
+      "done": "Hecho"
+    },
+    "join": {
+      "entry": "Tengo un código de invitación",
+      "title": "Unirme con un código",
+      "body": "Escribe el código que te ha enviado la persona que te invita.",
+      "codeLabel": "Código de invitación",
+      "codeHelper": "12 caracteres. Las mayúsculas y los guiones no importan.",
+      "incomplete": "El código tiene 12 caracteres.",
+      "submit": "Unirme a la familia"
+    }
   },
   "home": {
     "greeting": "Hola, {{name}}",

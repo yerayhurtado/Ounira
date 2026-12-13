@@ -19,6 +19,8 @@
     "not_authorized": "You do not have permission to do this.",
     "owner_cannot_leave": "The person who created the family cannot leave it for now.",
     "family_limit_reached": "You have reached the maximum number of families you can create.",
+    "invitation_invalid": "That code is not valid or can no longer be used. Ask the person who invited you for a new one.",
+    "invitation_limit_reached": "This family has too many pending invitations. Revoke one before creating another.",
     "unknown": "Something went wrong. Please try again."
   },
   "validation": {
@@ -138,6 +140,40 @@
     "removeConfirmTitle": "Remove {{name}}?",
     "removeConfirmBody": "They will no longer see what is shared in {{family}}. They can come back with a new invitation.",
     "notFound": "This person is no longer part of the family."
+  },
+  "invitations": {
+    "title": "Invitations",
+    "invite": "Invite someone",
+    "pendingEmpty": "There are no pending invitations.",
+    "expires": "Expires {{date}}",
+    "revoke": "Revoke",
+    "revokeHint": "Cancels the invitation with the {{role}} role",
+    "revokeConfirmTitle": "Revoke this invitation?",
+    "revokeConfirmBody": "The code will stop working. You can create another invitation if you need to.",
+    "create": {
+      "title": "Invite someone",
+      "body": "Choose what the person you invite will be able to do. Then we will give you a code to send them.",
+      "submit": "Create invitation"
+    },
+    "created": {
+      "title": "Invitation ready",
+      "body": "Send this code to the person you want to invite. It works once and expires {{date}}.",
+      "once": "For security we cannot show it again. If you lose it, revoke the invitation and create another.",
+      "codeLabel": "Invitation code: {{code}}",
+      "share": "Share code",
+      "shareMessage": "I am inviting you to \"{{family}}\" on Ounira. Open the app, choose \"I have an invitation code\" and enter: {{code}}",
+      "shareUnavailable": "The share menu could not be opened. Copy the code and send it however you prefer.",
+      "done": "Done"
+    },
+    "join": {
+      "entry": "I have an invitation code",
+      "title": "Join with a code",
+      "body": "Enter the code sent to you by the person inviting you.",
+      "codeLabel": "Invitation code",
+      "codeHelper": "12 characters. Capitals and dashes do not matter.",
+      "incomplete": "The code has 12 characters.",
+      "submit": "Join family"
+    }
   },
   "home": {
     "greeting": "Hello, {{name}}",

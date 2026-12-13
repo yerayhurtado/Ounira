@@ -6,6 +6,7 @@ import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ErrorState, LoadingState } from '@/components/ui';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
+import { canManageInvitations } from '@/features/families/permissions';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { useProfile } from '@/features/profile/use-profile';
 import { toAppErrorCode } from '@/lib/errors';
@@ -45,11 +46,16 @@ export function HomeScreen() {
                 {t('family.yourRole', { role: t(`roles.${family.role}.label`) })}
               </AppText>
             </View>
-            <Button
-              label={t('home.viewFamily')}
-              variant="secondary"
-              onPress={() => router.navigate('/family')}
-            />
+            <View style={styles.cardActions}>
+              {canManageInvitations(family.role) ? (
+                <Button label={t('invitations.invite')} onPress={() => router.push('/invite')} />
+              ) : null}
+              <Button
+                label={t('home.viewFamily')}
+                variant="secondary"
+                onPress={() => router.navigate('/family')}
+              />
+            </View>
           </View>
         </View>
       )}
@@ -71,5 +77,8 @@ const styles = StyleSheet.create({
   },
   cardText: {
     gap: spacing.xs,
+  },
+  cardActions: {
+    gap: spacing.sm,
   },
 });

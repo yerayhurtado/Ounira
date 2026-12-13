@@ -19,6 +19,8 @@
     "not_authorized": "No tens permís per fer això.",
     "owner_cannot_leave": "Qui va crear la família no en pot sortir de moment.",
     "family_limit_reached": "Has arribat al màxim de famílies que pots crear.",
+    "invitation_invalid": "Aquest codi no és vàlid o ja no es pot fer servir. Demana'n un de nou a qui et va convidar.",
+    "invitation_limit_reached": "Aquesta família té massa invitacions pendents. Revoca'n alguna abans de crear-ne una altra.",
     "unknown": "Alguna cosa ha fallat. Torna-ho a provar."
   },
   "validation": {
@@ -138,6 +140,40 @@
     "removeConfirmTitle": "Vols treure {{name}}?",
     "removeConfirmBody": "Deixarà de veure el que es comparteix a {{family}}. Podrà tornar amb una nova invitació.",
     "notFound": "Aquesta persona ja no forma part de la família."
+  },
+  "invitations": {
+    "title": "Invitacions",
+    "invite": "Convida algú",
+    "pendingEmpty": "No hi ha invitacions pendents.",
+    "expires": "Caduca el {{date}}",
+    "revoke": "Revoca",
+    "revokeHint": "Anul·la la invitació amb rol {{role}}",
+    "revokeConfirmTitle": "Vols revocar aquesta invitació?",
+    "revokeConfirmBody": "El codi deixarà de funcionar. Si cal, podràs crear una altra invitació.",
+    "create": {
+      "title": "Convida algú",
+      "body": "Tria què podrà fer la persona que convides. Després et donarem un codi perquè l'hi enviïs.",
+      "submit": "Crea la invitació"
+    },
+    "created": {
+      "title": "Invitació a punt",
+      "body": "Envia aquest codi a la persona que vols convidar. Serveix una sola vegada i caduca el {{date}}.",
+      "once": "Per seguretat no te'l podrem tornar a mostrar. Si el perds, revoca la invitació i crea'n una altra.",
+      "codeLabel": "Codi d'invitació: {{code}}",
+      "share": "Comparteix el codi",
+      "shareMessage": "Et convido a «{{family}}» a Ounira. Obre l'app, tria «Tinc un codi d'invitació» i escriu: {{code}}",
+      "shareUnavailable": "No s'ha pogut obrir el menú de compartir. Copia el codi i envia'l per on vulguis.",
+      "done": "Fet"
+    },
+    "join": {
+      "entry": "Tinc un codi d'invitació",
+      "title": "Uneix-me amb un codi",
+      "body": "Escriu el codi que t'ha enviat la persona que et convida.",
+      "codeLabel": "Codi d'invitació",
+      "codeHelper": "12 caràcters. Les majúscules i els guions no importen.",
+      "incomplete": "El codi té 12 caràcters.",
+      "submit": "Uneix-me a la família"
+    }
   },
   "home": {
     "greeting": "Hola, {{name}}",

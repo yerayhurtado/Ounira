@@ -3,6 +3,7 @@ import {
   canLeaveFamily,
   canManageInvitations,
   canRemoveMember,
+  canRevokeInvitation,
   canRenameFamily,
   invitableRoles,
 } from './permissions';
@@ -21,6 +22,13 @@ describe('family permissions', () => {
     expect(invitableRoles('admin')).toEqual(['member', 'viewer']);
     expect(invitableRoles('member')).toEqual([]);
     expect(invitableRoles('viewer')).toEqual([]);
+  });
+
+  it('lets an admin revoke member and viewer invitations but not admin ones', () => {
+    expect(canRevokeInvitation('owner', 'admin')).toBe(true);
+    expect(canRevokeInvitation('admin', 'viewer')).toBe(true);
+    expect(canRevokeInvitation('admin', 'admin')).toBe(false);
+    expect(canRevokeInvitation('member', 'viewer')).toBe(false);
   });
 
   it('never offers the owner role and never lets anyone change the owner', () => {

@@ -47,11 +47,13 @@ export default function AppLayout() {
           />
           <Stack.Screen name="rename-family" options={{ title: t('family.rename') }} />
           <Stack.Screen name="member/[userId]" options={{ title: t('member.title') }} />
+          <Stack.Screen name="invite" options={{ title: t('invitations.create.title') }} />
         </Stack.Protected>
         <Stack.Protected guard={!hasFamily} redirectTo={{ name: '(tabs)' }}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Screen name="create-family" options={{ title: t('families.create.title') }} />
+        <Stack.Screen name="join-family" options={{ title: t('invitations.join.title') }} />
         <Stack.Screen name="account" options={{ title: t('account.title') }} />
       </Stack>
       <SignUpCelebration />

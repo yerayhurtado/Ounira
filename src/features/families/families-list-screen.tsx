@@ -51,11 +51,18 @@ export function FamiliesListScreen() {
             );
           })}
         </View>
-        <Button
-          label={t('families.list.createAnother')}
-          variant="secondary"
-          onPress={() => router.push('/create-family')}
-        />
+        <View style={styles.actions}>
+          <Button
+            label={t('families.list.createAnother')}
+            variant="secondary"
+            onPress={() => router.push('/create-family')}
+          />
+          <Button
+            label={t('invitations.join.entry')}
+            variant="secondary"
+            onPress={() => router.push('/join-family')}
+          />
+        </View>
       </View>
     </Screen>
   );
@@ -66,6 +73,9 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
   },
   list: {
+    gap: spacing.sm,
+  },
+  actions: {
     gap: spacing.sm,
   },
   row: {

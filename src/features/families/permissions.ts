@@ -26,6 +26,11 @@ export function invitableRoles(role: FamilyRole): FamilyRole[] {
   return role === 'admin' ? ['member', 'viewer'] : [];
 }
 
+/** Whoever may invite at a role may also withdraw an invitation at that role. */
+export function canRevokeInvitation(actorRole: FamilyRole, invitedRole: FamilyRole): boolean {
+  return invitableRoles(actorRole).includes(invitedRole);
+}
+
 /** Roles the actor may give to the target, including the one the target already has. */
 export function assignableRoles(actorRole: FamilyRole, target: Target): FamilyRole[] {
   if (target.isSelf || target.role === 'owner') {
