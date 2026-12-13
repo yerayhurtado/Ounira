@@ -16,7 +16,16 @@ import { AppText, Button, InlineMessage } from '@/components/ui';
 import type { FamilyMember } from '@/features/families/types';
 import { toAppErrorCode } from '@/lib/errors';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
-import { colors, fontFamily, gradients, minTouchTarget, radii, shadows, spacing } from '@/theme';
+import {
+  colors,
+  fontFamily,
+  gradients,
+  minTouchTarget,
+  radii,
+  shadows,
+  spacing,
+  useDisplayScale,
+} from '@/theme';
 
 import { localDay, toLocalDate, type CalendarDay } from './calendar-dates';
 import { DayPickerSheet } from './day-picker-sheet';
@@ -397,6 +406,7 @@ function TitleField({
   autoFocus: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const scale = useDisplayScale();
 
   return (
     <View style={styles.titleField}>
@@ -435,7 +445,7 @@ function TitleField({
           returnKeyType="done"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          style={[styles.titleInput, noBrowserRing]}
+          style={[styles.titleInput, scaled(styles.titleInput, scale), noBrowserRing]}
         />
       </View>
       {error !== undefined ? (
@@ -550,6 +560,7 @@ function DetailField({
   'value' | 'onChangeText' | 'placeholder' | 'multiline' | 'returnKeyType'
 >) {
   const [focused, setFocused] = useState(false);
+  const scale = useDisplayScale();
   const [height, setHeight] = useState(0);
 
   return (
@@ -574,6 +585,7 @@ function DetailField({
           {...input}
           style={[
             styles.detailInput,
+            scaled(styles.detailInput, scale),
             noBrowserRing,
             multiline && styles.detailInputLong,
             multiline && Platform.OS === 'web' && { height: Math.max(72, height) },
@@ -591,6 +603,14 @@ function DetailField({
 
 const valueHeight = 40;
 const dot = 10;
+
+/** The writing in a field at the display scale in use: its size and, where set, its line height. */
+function scaled(style: { fontSize: number; lineHeight?: number }, scale: number) {
+  return {
+    fontSize: style.fontSize * scale,
+    lineHeight: style.lineHeight !== undefined ? style.lineHeight * scale : undefined,
+  };
+}
 
 const styles = StyleSheet.create({
   form: {

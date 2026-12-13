@@ -221,6 +221,7 @@ export type Database = {
           family_id: string;
           id: string;
           joined_at: string;
+          kind: string;
           role: string;
           user_id: string;
         };
@@ -229,6 +230,7 @@ export type Database = {
           family_id: string;
           id?: string;
           joined_at?: string;
+          kind?: string;
           role: string;
           user_id: string;
         };
@@ -236,6 +238,7 @@ export type Database = {
           family_id?: string;
           id?: string;
           joined_at?: string;
+          kind?: string;
           role?: string;
           user_id?: string;
         };
@@ -321,6 +324,58 @@ export type Database = {
           },
         ];
       };
+      location_shares: {
+        Row: {
+          accuracy_meters: number | null;
+          family_id: string;
+          id: string;
+          latitude: number | null;
+          longitude: number | null;
+          paused_at: string | null;
+          recorded_at: string | null;
+          started_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_meters?: number | null;
+          family_id: string;
+          id?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          paused_at?: string | null;
+          recorded_at?: string | null;
+          started_at?: string;
+          user_id: string;
+        };
+        Update: {
+          accuracy_meters?: number | null;
+          family_id?: string;
+          id?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          paused_at?: string | null;
+          recorded_at?: string | null;
+          started_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_shares_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'location_shares_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -395,17 +450,28 @@ export type Database = {
           avatar_url: string;
           display_name: string;
           joined_at: string;
+          kind: string;
           role: string;
           user_id: string;
         }[];
       };
       leave_family: { Args: { p_family_id: string }; Returns: undefined };
+      pause_location_share: { Args: { p_family_id: string }; Returns: undefined };
+      publish_location: {
+        Args: { p_accuracy_meters: number; p_latitude: number; p_longitude: number };
+        Returns: number;
+      };
       remove_family_member: {
         Args: { p_family_id: string; p_user_id: string };
         Returns: undefined;
       };
       respond_to_event: { Args: { p_event_id: string; p_status: string }; Returns: undefined };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      set_member_kind: {
+        Args: { p_family_id: string; p_kind: string; p_user_id: string };
+        Returns: undefined;
+      };
+      start_location_share: { Args: { p_family_id: string }; Returns: undefined };
       take_event_charge: { Args: { p_event_id: string }; Returns: undefined };
       update_event: {
         Args: {

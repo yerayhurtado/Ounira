@@ -26,7 +26,8 @@
     "same_password": "Elige una contraseña distinta de la que tenías. Pide un código nuevo para intentarlo otra vez.",
     "unknown": "Algo ha fallado. Inténtalo de nuevo.",
     "event_not_found": "Este evento ya no existe o no tienes acceso a él.",
-    "invalid_participants": "Alguna de las personas elegidas ya no está en la familia. Revisa la lista e inténtalo de nuevo."
+    "invalid_participants": "Alguna de las personas elegidas ya no está en la familia. Revisa la lista e inténtalo de nuevo.",
+    "dependent_cannot_administer": "Un menor o una persona mayor no puede administrar la familia. Cámbiale antes el rol."
   },
   "validation": {
     "required": "Este campo es obligatorio.",
@@ -99,7 +100,7 @@
     "home": "Inicio",
     "family": "Familia",
     "calendar": "Calendario",
-    "tasks": "Tareas",
+    "location": "Ubicación",
     "add": "Añadir"
   },
   "roles": {
@@ -118,6 +119,20 @@
     "viewer": {
       "label": "Solo lectura",
       "description": "Ve lo que se comparte, sin hacer cambios."
+    }
+  },
+  "kinds": {
+    "adult": {
+      "label": "Persona adulta",
+      "description": "Cuida de otras personas de la familia. Ve dónde están los menores y las personas mayores."
+    },
+    "child": {
+      "label": "Menor",
+      "description": "La familia cuida de esta persona. Su móvil comparte siempre su ubicación con las personas adultas."
+    },
+    "elder": {
+      "label": "Persona mayor",
+      "description": "La familia cuida de esta persona. Su móvil comparte su ubicación con las personas adultas, y puede pausarlo."
     }
   },
   "families": {
@@ -154,7 +169,8 @@
     "leave": "Salir de la familia",
     "leaveConfirmTitle": "¿Salir de {{family}}?",
     "leaveConfirmBody": "Dejarás de ver lo que se comparte en esta familia. Para volver necesitarás una nueva invitación.",
-    "ownerCannotLeave": "Como titular, por ahora no puedes salir de la familia."
+    "ownerCannotLeave": "Como titular, por ahora no puedes salir de la familia.",
+    "memberKindAndRole": "{{kind}}, {{role}}"
   },
   "member": {
     "title": "Persona",
@@ -163,7 +179,8 @@
     "remove": "Quitar de la familia",
     "removeConfirmTitle": "¿Quitar a {{name}}?",
     "removeConfirmBody": "Dejará de ver lo que se comparte en {{family}}. Podrá volver con una nueva invitación.",
-    "notFound": "Esta persona ya no forma parte de la familia."
+    "notFound": "Esta persona ya no forma parte de la familia.",
+    "kind": "Perfil"
   },
   "invitations": {
     "title": "Invitaciones",
@@ -269,18 +286,10 @@
       "version": "Versión {{version}}"
     }
   },
-  "upcoming": {
-    "tasks": {
-      "title": "Las tareas llegarán pronto",
-      "body": "Aquí repartiréis lo que hay que hacer y veréis qué está hecho."
-    }
-  },
   "create": {
     "title": "¿Qué quieres añadir?",
     "event": "Evento",
     "eventHint": "Una cita, una recogida, una visita.",
-    "task": "Tarea",
-    "taskHint": "Algo por hacer, con una persona responsable.",
     "invite": "Invitar a alguien",
     "inviteHint": "Comparte un código para que se una a tu familia.",
     "soon": "Próximamente"
@@ -298,6 +307,63 @@
     "monthCount_one": "{{count}} evento este mes",
     "monthCount_other": "{{count}} eventos este mes",
     "monthEmpty": "Sin eventos este mes"
+  },
+  "location": {
+    "updated": {
+      "now": "Actualizada ahora mismo",
+      "minutes_one": "Actualizada hace {{count}} min",
+      "minutes_other": "Actualizada hace {{count}} min",
+      "hours_one": "Actualizada hace {{count}} h",
+      "hours_other": "Actualizada hace {{count}} h",
+      "days_one": "Actualizada hace {{count}} día",
+      "days_other": "Actualizada hace {{count}} días"
+    },
+    "notice": {
+      "title": "Ounira comparte tu ubicación",
+      "body": "Las personas adultas de tu familia ven dónde estás."
+    },
+    "carer": {
+      "subtitle": "Dónde están las personas que cuida tu familia.",
+      "emptyTitle": "Todavía no hay nadie a quien localizar",
+      "emptyBody": "Aquí verás dónde están los menores y las personas mayores de la familia. Abre a esa persona en Familia y elige su perfil.",
+      "emptyBodyMember": "Aquí verás dónde están los menores y las personas mayores de la familia, cuando quien la administra les asigne ese perfil.",
+      "openFamily": "Ir a Familia",
+      "how": "La ubicación sale del móvil de cada persona: tiene que tener Ounira con su cuenta y activar la ubicación en esta misma pestaña."
+    },
+    "member": {
+      "off": "Aún no ha activado la ubicación en su móvil.",
+      "paused": "Ha puesto su ubicación en pausa.",
+      "waiting": "Ubicación activada. Aún no ha llegado la primera posición.",
+      "silentHint": "Su móvil lleva mucho sin enviar la ubicación. Puede estar apagado, sin conexión o sin permiso.",
+      "accuracy": "Precisión de unos {{meters}} m.",
+      "openMap": "Ver en el mapa",
+      "openMapLabel": "Ver a {{name}} en el mapa"
+    },
+    "own": {
+      "subtitle": "Tu familia cuida de ti. Esto es lo que ve.",
+      "offTitle": "Activa tu ubicación",
+      "offBodyChild": "Las personas adultas de {{family}} verán siempre dónde estás, también cuando Ounira esté cerrada.",
+      "offBodyElder": "Las personas adultas de {{family}} verán dónde estás, también cuando Ounira esté cerrada. Podrás ponerlo en pausa cuando quieras.",
+      "turnOn": "Activar ubicación",
+      "started": "Tu familia ya ve dónde estás",
+      "onTitle": "Tu familia ve dónde estás",
+      "onBody": "Solo las personas adultas de {{family}} pueden verlo. No se guarda por dónde has pasado, solo dónde estás ahora.",
+      "locating": "Buscando tu ubicación…",
+      "childNote": "Las personas adultas de tu familia deciden cuándo se desactiva.",
+      "pause": "Poner en pausa",
+      "paused": "Ubicación en pausa",
+      "pausedTitle": "Tu ubicación está en pausa",
+      "pausedBody": "Las personas adultas de {{family}} no ven dónde estás, y ven que lo has pausado.",
+      "resume": "Volver a compartir"
+    },
+    "permission": {
+      "denied": "Sin permiso de ubicación, Ounira no puede enviar dónde estás.",
+      "blocked": "La ubicación está desactivada para Ounira. Actívala en los ajustes del móvil.",
+      "lost": "Este móvil no está enviando tu ubicación: falta el permiso.",
+      "onlyWhileOpen": "Ahora solo se envía con Ounira abierta. Para que funcione siempre, elige «Permitir siempre» en los ajustes de ubicación.",
+      "allow": "Dar permiso",
+      "openSettings": "Abrir ajustes"
+    }
   },
   "events": {
     "title": "Evento",

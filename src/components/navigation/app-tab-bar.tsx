@@ -5,7 +5,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
 import { useKeyboardVisible } from '@/lib/layout/use-keyboard-visible';
-import { colors, fadeInto, fontFamily, minTouchTarget, radii, spacing } from '@/theme';
+import {
+  colors,
+  fadeInto,
+  fontFamily,
+  minTouchTarget,
+  radii,
+  spacing,
+  useDisplayScale,
+} from '@/theme';
 
 export type AppTabBarProps = BottomTabBarProps & {
   /** Accessible name of the middle button. */
@@ -15,6 +23,8 @@ export type AppTabBarProps = BottomTabBarProps & {
 
 const barMaxWidth = 480;
 const iconSize = 24;
+const iconHolderHeight = 28;
+const tabHeight = 56;
 
 /**
  * The app's main navigation: a bar that floats above the content, with the
@@ -111,6 +121,7 @@ type TabProps = {
 
 function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
   const color = focused ? colors.brand : colors.textSecondary;
+  const scale = useDisplayScale();
 
   return (
     <Pressable
@@ -119,14 +130,22 @@ function Tab({ label, focused, renderIcon, onPress, onLongPress }: TabProps) {
       accessibilityLabel={label}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.tab, pressed && styles.tabPressed]}
+      style={({ pressed }) => [
+        styles.tab,
+        { minHeight: tabHeight * scale },
+        pressed && styles.tabPressed,
+      ]}
     >
-      <View style={styles.iconHolder}>{renderIcon?.({ focused, color, size: iconSize })}</View>
+      <View style={[styles.iconHolder, { height: iconHolderHeight * scale }]}>
+        {renderIcon?.({ focused, color, size: iconSize * scale })}
+      </View>
       <AppText
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.85}
         maxFontSizeMultiplier={1.3}
+        // Five things share the width of the bar: the labels grow, but less than the rest.
+        maxDisplayScale={1.12}
         style={[styles.label, { color }, focused && styles.labelFocused]}
       >
         {label}
@@ -161,7 +180,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    minHeight: 56,
+    minHeight: tabHeight,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xxs,
@@ -171,7 +190,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   iconHolder: {
-    height: 28,
+    height: iconHolderHeight,
     alignItems: 'center',
     justifyContent: 'center',
   },

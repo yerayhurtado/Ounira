@@ -14,8 +14,20 @@ jest.mock(
 beforeAll(() => i18n.changeLanguage('en'));
 
 const members: FamilyMember[] = [
-  { userId: 'ben', displayName: 'Ben', role: 'member', joinedAt: '2027-01-01T00:00:00Z' },
-  { userId: 'ana', displayName: 'Ana', role: 'owner', joinedAt: '2027-01-01T00:00:00Z' },
+  {
+    userId: 'ben',
+    displayName: 'Ben',
+    role: 'member',
+    kind: 'adult',
+    joinedAt: '2027-01-01T00:00:00Z',
+  },
+  {
+    userId: 'ana',
+    displayName: 'Ana',
+    role: 'owner',
+    kind: 'adult',
+    joinedAt: '2027-01-01T00:00:00Z',
+  },
 ];
 
 const initial = newEventForm(

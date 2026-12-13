@@ -10,6 +10,7 @@ import {
   shadows,
   spacing,
   type ColorToken,
+  useDisplayScale,
 } from '@/theme';
 
 import { AppText } from './app-text';
@@ -106,6 +107,7 @@ export function Button({
 }: ButtonProps) {
   const inactive = disabled || loading;
   const variantStyle = variantStyles[variant];
+  const scale = useDisplayScale();
 
   return (
     <Pressable
@@ -122,6 +124,7 @@ export function Button({
       style={({ pressed }) => [
         styles.container,
         {
+          minHeight: minTouchTarget * scale,
           backgroundColor: pressed ? variantStyle.backgroundPressed : variantStyle.background,
           borderColor: variantStyle.border,
         },

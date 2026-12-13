@@ -1,4 +1,5 @@
 import {
+  assignableKinds,
   assignableRoles,
   canLeaveFamily,
   canManageInvitations,
@@ -77,6 +78,34 @@ describe('family permissions', () => {
       'viewer',
     ]);
     expect(canRemoveMember('owner', { role: 'owner', isSelf: true })).toBe(false);
+  });
+
+  it('does not offer admin for someone the family looks after', () => {
+    expect(assignableRoles('owner', { ...other('member'), kind: 'child' })).toEqual([
+      'member',
+      'viewer',
+    ]);
+    expect(assignableRoles('owner', { ...other('viewer'), kind: 'elder' })).toEqual([
+      'member',
+      'viewer',
+    ]);
+  });
+
+  it('lets the owner and admins choose the kind of members and viewers', () => {
+    expect(assignableKinds('owner', other('member'))).toEqual(['adult', 'child', 'elder']);
+    expect(assignableKinds('admin', other('viewer'))).toEqual(['adult', 'child', 'elder']);
+  });
+
+  it('keeps whoever administers the family an adult, and nobody changes their own kind', () => {
+    expect(assignableKinds('owner', other('admin'))).toEqual([]);
+    expect(assignableKinds('admin', other('owner'))).toEqual([]);
+    expect(assignableKinds('owner', { role: 'owner', isSelf: true })).toEqual([]);
+    expect(assignableKinds('admin', { role: 'member', isSelf: true })).toEqual([]);
+  });
+
+  it('does not let members or viewers choose anyone’s kind', () => {
+    expect(assignableKinds('member', other('viewer'))).toEqual([]);
+    expect(assignableKinds('viewer', other('member'))).toEqual([]);
   });
 
   it('lets everyone but the owner leave', () => {

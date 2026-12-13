@@ -40,14 +40,20 @@ A profile is user-owned. Users may update their own profile only.
 - `family_id uuid not null references families(id) on delete cascade`
 - `user_id uuid not null references profiles(id) on delete cascade`
 - `role text not null check (role in ('owner','admin','member','viewer'))`
+- `kind text not null default 'adult' check (kind in ('adult','child','elder'))`
 - `joined_at timestamptz not null default now()`
 - `unique (family_id, user_id)`
+- `check (kind = 'adult' or role in ('member','viewer'))`
 
 A user may have multiple rows, one for each family. A partial unique index allows
 exactly one `owner` row per family. Clients cannot insert, update or delete rows:
 membership changes go through `create_family`, `update_member_role`,
 `remove_family_member`, `leave_family` and `accept_invitation`, each of which checks
 the caller's role. Owner transfer is not built; until it is, the owner cannot leave.
+
+`kind` says whether the family looks after the person (`child`, `elder`) or the person
+is one of its adults. It is changed only through `set_member_kind`, by the owner or an
+admin, never by the person themselves. See `docs/SECURITY.md`, section 4.
 
 ### `invitations`
 - `id uuid primary key default gen_random_uuid()`
@@ -151,23 +157,24 @@ Enforce same-family membership between task and assignee.
 - `id uuid primary key default gen_random_uuid()`
 - `family_id uuid not null references families(id) on delete cascade`
 - `user_id uuid not null references profiles(id) on delete cascade`
-- `status text not null check (status in ('active','revoked','expired'))`
 - `started_at timestamptz not null default now()`
-- `expires_at timestamptz not null`
-- `revoked_at timestamptz null`
-- `created_at timestamptz not null default now()`
-
-A user must explicitly create a share. A share must expire. Prevent more than one ambiguous active share per user/family where appropriate.
-
-### `location_updates`
-- `id uuid primary key default gen_random_uuid()`
-- `share_id uuid not null unique references location_shares(id) on delete cascade`
-- `latitude double precision not null`
-- `longitude double precision not null`
+- `paused_at timestamptz null`
+- `latitude double precision null`
+- `longitude double precision null`
 - `accuracy_meters double precision null`
-- `recorded_at timestamptz not null`
+- `recorded_at timestamptz null`
+- `unique (family_id, user_id)`
 
-This table stores only the latest location for an active share (`unique(share_id)`). Do not turn it into a location history table by adding multiple rows without a separate privacy review and explicit product approval.
+One row per child or elder and family, holding the latest position and nothing else:
+each new position overwrites the one before. There is no `location_updates` table and
+no history. A row exists once the person has turned sharing on from their own phone;
+`paused_at` is set while an elder has paused it, and a paused row has no position.
+
+Clients can only read, and only the person the row is about and the adults of that
+family. Rows are written by `start_location_share` (the person, if they are a child or
+an elder there), `pause_location_share` (an elder) and `publish_location` (the person's
+own position, onto their running shares). Triggers on `family_members` delete the row
+when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, section 7.
 
 ### `notifications`
 - `id uuid primary key default gen_random_uuid()`
@@ -189,7 +196,7 @@ Only expose notifications to their recipient.
 - `families` 1:N `events`, `tasks`, `invitations`.
 - `events` many-to-many `profiles` through `event_participants`.
 - `tasks` many-to-many `profiles` through `task_assignments`.
-- `profiles` can create location shares within a family.
+- A `profile` that is a child or an elder in a family can have one location share with it.
 - `notifications` belong to one recipient.
 
 ## 4. Indexes
@@ -204,7 +211,7 @@ Add indexes for common access paths:
 - `task_assignments(user_id, task_id)`
 - `invitations(family_id, status, expires_at)`
 - `notifications(user_id, created_at desc)`
-- `location_shares(family_id, user_id, status, expires_at)`
+- `location_shares(user_id)` (the unique `(family_id, user_id)` covers reads by family)
 
 Review query plans before adding speculative indexes.
 
@@ -219,7 +226,7 @@ General rules:
 - Invitations: only authorized family roles can create/revoke/list; acceptance must validate the token and recipient securely.
 - Events/tasks: only family members can read; writes depend on role and product policy.
 - Participant/assignment rows: validate that the target user belongs to the event/task family.
-- Location: only active, authorized shares are readable; users manage their own sharing consent.
+- Location: a share is readable by the person it is about and by the adults of that family; only the person's own phone starts it and feeds it.
 - Notifications: recipient-only access.
 
 Do not use a client-supplied `family_id` as proof of authorization. Avoid RLS policies that recursively query the same protected table without a safe helper strategy. Review policies with tests using multiple users and multiple families.
@@ -249,11 +256,10 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 ## 7. Open decisions
 
 Before production, define:
-- Role permissions for tasks and location (family administration and events are decided: see `docs/SECURITY.md` section 4).
+- Role permissions for tasks (family administration, member kinds, events and location are decided: see `docs/SECURITY.md` sections 4 and 7).
 - Whether task creators can edit after creation.
 - Owner transfer and family deletion workflow.
 - Who may read `family_audit_log`.
 - Whether to add email or deep-link invitations alongside shared codes.
 - Data retention and account deletion policy.
-- Whether location is visible to all family members or a selected subset.
 - Notification event taxonomy.

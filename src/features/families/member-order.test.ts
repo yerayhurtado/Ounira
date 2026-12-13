@@ -5,6 +5,7 @@ const member = (displayName: string, role: FamilyRole): FamilyMember => ({
   userId: displayName,
   displayName,
   role,
+  kind: 'adult',
   joinedAt: '2026-01-01T00:00:00Z',
 });
 

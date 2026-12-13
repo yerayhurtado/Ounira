@@ -19,6 +19,7 @@ export const appErrorCodes = [
   'invitation_limit_reached',
   'event_not_found',
   'invalid_participants',
+  'dependent_cannot_administer',
   'unknown',
 ] as const;
 

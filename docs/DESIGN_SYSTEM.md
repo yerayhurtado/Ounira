@@ -150,21 +150,19 @@ Components must support disabled, loading, pressed, focused and error states whe
 Primary destinations:
 - Home
 - Calendar
-- Tasks
+- Location
 - Family
-- Map
 
 Use a mobile navigation pattern optimized for one-handed use. Keep the active family context visible and easy to change. Avoid placing destructive actions in primary navigation.
 
 As built (`src/components/navigation/app-tab-bar.tsx`):
-- A solid bar that floats above the content, rounded, with a soft shadow. Four destinations split two and two around one middle button: Home, Calendar, add, Tasks, Family.
-- The middle button is the one primary action of the bar. It does not navigate: it opens a short menu of what can be added to the family. Options that are not built yet are listed as coming soon and cannot be pressed.
+- A solid bar that floats above the content, rounded, with a soft shadow. Four destinations split two and two around one middle button: Home, Calendar, add, Location, Family.
+- The middle button is the one primary action of the bar. It does not navigate: it opens a short menu of what can be added to the family. Only what the person's role allows is offered.
 - The current destination is shown by a filled icon, green instead of grey, and a heavier label, so it never depends on color alone. There is no shape behind it: a background that covers icon and label was tried and left no room around the longest labels on narrow phones. Every destination keeps its label; icons are never used alone.
 - The bar is solid on purpose. Translucent and glass bars were tried and rejected: over Ounira's light surfaces they look the same as a solid bar, and over photographs or colored content they put unpredictable color behind small labels, so contrast can no longer be guaranteed. They would also need a blur library and look different on iOS and Android.
 - Content scrolls underneath and dissolves into the page color. Screens inside the tabs leave room for the bar through `Screen`, which reads the bar's height.
 - The bar steps aside while the keyboard is open.
-- Map has no place in the bar yet. Where it lives is decided when location sharing is built.
-- Tasks currently opens a notice saying it is coming. It is a placeholder, not a feature.
+- At the larger size of an elder's profile the bar grows too: taller, with larger icons. Its labels grow less than other text, because five things share its width.
 
 Surfaces, light and depth (`src/theme/gradients.ts`, `src/theme/shadows.ts`, `Backdrop`):
 - The page is off-white with a few very soft sage shapes resting in its corners (`Backdrop`, part of `Screen`). Decoration only; never strong enough to affect text.
@@ -172,6 +170,24 @@ Surfaces, light and depth (`src/theme/gradients.ts`, `src/theme/shadows.ts`, `Ba
 - Three gradients exist, each a short run of neighbouring tones: `brand` (the Home card, the main button, the calendar's add button, a selected person), `sage` and `warm` (the two Home tiles and the "nobody in charge" notice). Tests check that the allowed text colors stay readable on every stop. Ordinary cards stay plain.
 - Buttons are pill-shaped. The main action carries the brand gradient and may show a small icon before its label.
 - A screen opened over the tabs shows its title centred and a round white back control.
+
+Location (`src/features/location`):
+- The tab shows different things to different people, and says which in its first line.
+- An adult sees one card per child and elder of the family: the person, their kind, how long ago their position was updated, and a wide button that opens it in the phone's maps app. A fresh position has a green dot. An hour-old one is shown plainly, without alarm, because a phone that is not moving sends nothing new. Only after a long silence does the card turn to the warning color and say what may be wrong (phone off, no signal, no permission), so that an old position is never read as where the person is now.
+- A card without a position is quiet (outlined, no shadow) and says why: not turned on yet on their phone, paused, or still waiting for the first position.
+- A child or an elder sees one card about themselves. Before turning it on, it says who will see their location and that it works with the app closed. Once on, it is the brand's green card: "Your family can see where you are", who exactly, that no trail is kept, and when the position was last sent. An elder has a pause button; a child has a line saying that the adults decide.
+- If the phone is not really sending (permission missing, or only while the app is open), the green card carries a warm notice with the one button that fixes it. The app never implies it is working when it is not.
+- With nobody to locate, an adult sees what the tab is for and, if they can assign kinds, a button to the Family tab.
+
+Member kinds (`KindChoice`, member screen):
+- Under a person's role, the member screen has "Profile": adult, child, elder, each with a line saying what choosing it does, location included. Only the owner and admins can change it, and only for members and viewers.
+- In the roster a child or an elder is named as such before their role. Words used: "Persona adulta", "Menor", "Persona mayor".
+
+Larger print for elders (`src/theme/display-scale.ts`):
+- When the active family is one where the person is an elder, the whole app is drawn 25% larger: every text, the height of buttons, fields and the tab bar, and the writing inside fields. Cards grow with their content.
+- It is one scale for the whole app, applied in `AppText`, so no screen opts in or out. A text that sets its own size is enlarged too. The few places with no room to grow set a limit (`maxDisplayScale`).
+- It adds to the text size chosen in the phone's settings; it does not replace it.
+- New screens must be checked at this size on a 360-wide phone: no clipped text, no sideways scrolling.
 
 Account (`src/features/profile`):
 - Opens with the person on a green card lit with the brand gradient: their initial, name and email, and the way to edit the profile. It is the one loud element of the screen.
@@ -342,7 +358,7 @@ Before adding an image:
 - Meet WCAG contrast expectations where applicable.
 - Do not communicate status through color alone.
 - Provide accessible labels for icon-only buttons.
-- Support screen readers and dynamic text.
+- Support screen readers and dynamic text. An elder's profile enlarges the whole interface by 25% on top of the phone's own text size (section 8).
 - Respect reduced motion.
 - Ensure touch targets are large enough.
 - Test keyboard/focus behavior where relevant.

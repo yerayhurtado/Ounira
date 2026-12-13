@@ -15,7 +15,7 @@ export type CreateSheetProps = {
 
 /**
  * What the middle button of the tab bar opens: the things a person can add to the
- * family. Tasks are not built yet, so they are listed as coming, not faked.
+ * family. Only what their role allows is offered.
  */
 export function CreateSheet({ visible, onEvent, onInvite, onClose }: CreateSheetProps) {
   const { t } = useTranslation();
@@ -36,12 +36,6 @@ export function CreateSheet({ visible, onEvent, onInvite, onClose }: CreateSheet
             onPress={onEvent}
           />
         ) : null}
-        <SheetOption
-          icon="checkbox-outline"
-          label={t('create.task')}
-          hint={t('create.taskHint')}
-          unavailableLabel={t('create.soon')}
-        />
         {onInvite !== undefined ? (
           <SheetOption
             icon="person-add-outline"

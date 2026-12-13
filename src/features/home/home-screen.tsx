@@ -53,7 +53,7 @@ import { TodayCard } from './today-card';
 /**
  * Home is the family's day at a glance: what is on today, what waits for this person,
  * what has nobody in charge, and what is coming. Everything on it is real data from the
- * shared calendar; tasks will join it when they exist.
+ * shared calendar.
  */
 export function HomeScreen() {
   const { t, i18n } = useTranslation();

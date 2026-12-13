@@ -23,7 +23,17 @@
         }
       ],
       "expo-localization",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ounira shares your location with the adults of your family when your family looks after you.",
+          "locationAlwaysAndWhenInUsePermission": "Ounira shares your location with the adults of your family, also when the app is closed, when your family looks after you.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "locationAlwaysPermission": "Ounira shares your location with the adults of your family, also when the app is closed, when your family looks after you."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

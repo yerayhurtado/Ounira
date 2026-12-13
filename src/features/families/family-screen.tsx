@@ -137,7 +137,13 @@ function MemberRow({
   const target = { role: member.role, isSelf };
   const manageable =
     assignableRoles(actor.role, target).length > 0 || canRemoveMember(actor.role, target);
-  const roleLabel = t(`roles.${member.role}.label`);
+  const roleLabel =
+    member.kind === 'adult'
+      ? t(`roles.${member.role}.label`)
+      : t('family.memberKindAndRole', {
+          kind: t(`kinds.${member.kind}.label`),
+          role: t(`roles.${member.role}.label`),
+        });
   const name = isSelf ? t('family.memberYou', { name: member.displayName }) : member.displayName;
 
   const content = (

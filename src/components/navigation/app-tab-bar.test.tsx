@@ -6,7 +6,7 @@ import { AppTabBar } from './app-tab-bar';
 const routes = [
   { key: 'home-key', name: 'index', title: 'Home' },
   { key: 'calendar-key', name: 'calendar', title: 'Calendar' },
-  { key: 'tasks-key', name: 'tasks', title: 'Tasks' },
+  { key: 'location-key', name: 'location', title: 'Location' },
   { key: 'family-key', name: 'family', title: 'Family' },
 ];
 
@@ -32,15 +32,15 @@ describe('AppTabBar', () => {
 
     expect(screen.getAllByRole('tab')).toHaveLength(4);
     expect(screen.getByRole('tab', { name: 'Home' })).toBeSelected();
-    expect(screen.getByRole('tab', { name: 'Tasks' })).not.toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Location' })).not.toBeSelected();
   });
 
   it('goes to another destination when it is pressed', async () => {
     const { navigateToTab } = await renderBar();
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'Tasks' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Location' }));
 
-    expect(navigateToTab).toHaveBeenCalledWith('tasks-key');
+    expect(navigateToTab).toHaveBeenCalledWith('location-key');
   });
 
   it('announces a press on the current destination without navigating again', async () => {

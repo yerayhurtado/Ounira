@@ -26,7 +26,8 @@
     "same_password": "Choose a password different from your previous one. Ask for a new code to try again.",
     "unknown": "Something went wrong. Please try again.",
     "event_not_found": "This event no longer exists or you do not have access to it.",
-    "invalid_participants": "One of the people you chose is no longer in the family. Check the list and try again."
+    "invalid_participants": "One of the people you chose is no longer in the family. Check the list and try again.",
+    "dependent_cannot_administer": "A child or an older person cannot administer the family. Change their role first."
   },
   "validation": {
     "required": "This field is required.",
@@ -99,7 +100,7 @@
     "home": "Home",
     "family": "Family",
     "calendar": "Calendar",
-    "tasks": "Tasks",
+    "location": "Location",
     "add": "Add"
   },
   "roles": {
@@ -118,6 +119,20 @@
     "viewer": {
       "label": "View only",
       "description": "Sees what is shared, without making changes."
+    }
+  },
+  "kinds": {
+    "adult": {
+      "label": "Adult",
+      "description": "Looks after other people in the family. Sees where the children and older people are."
+    },
+    "child": {
+      "label": "Child",
+      "description": "The family looks after this person. Their phone always shares their location with the adults."
+    },
+    "elder": {
+      "label": "Older person",
+      "description": "The family looks after this person. Their phone shares their location with the adults, and they can pause it."
     }
   },
   "families": {
@@ -154,7 +169,8 @@
     "leave": "Leave family",
     "leaveConfirmTitle": "Leave {{family}}?",
     "leaveConfirmBody": "You will no longer see what is shared in this family. To come back you will need a new invitation.",
-    "ownerCannotLeave": "As the owner, you cannot leave the family for now."
+    "ownerCannotLeave": "As the owner, you cannot leave the family for now.",
+    "memberKindAndRole": "{{kind}}, {{role}}"
   },
   "member": {
     "title": "Person",
@@ -163,7 +179,8 @@
     "remove": "Remove from family",
     "removeConfirmTitle": "Remove {{name}}?",
     "removeConfirmBody": "They will no longer see what is shared in {{family}}. They can come back with a new invitation.",
-    "notFound": "This person is no longer part of the family."
+    "notFound": "This person is no longer part of the family.",
+    "kind": "Profile"
   },
   "invitations": {
     "title": "Invitations",
@@ -269,18 +286,10 @@
       "version": "Version {{version}}"
     }
   },
-  "upcoming": {
-    "tasks": {
-      "title": "Tasks are coming soon",
-      "body": "This is where you will share out what needs doing and see what is done."
-    }
-  },
   "create": {
     "title": "What would you like to add?",
     "event": "Event",
     "eventHint": "An appointment, a pickup, a visit.",
-    "task": "Task",
-    "taskHint": "Something to do, with someone responsible.",
     "invite": "Invite someone",
     "inviteHint": "Share a code so they can join your family.",
     "soon": "Coming soon"
@@ -298,6 +307,63 @@
     "monthCount_one": "{{count}} event this month",
     "monthCount_other": "{{count}} events this month",
     "monthEmpty": "No events this month"
+  },
+  "location": {
+    "updated": {
+      "now": "Updated just now",
+      "minutes_one": "Updated {{count}} min ago",
+      "minutes_other": "Updated {{count}} min ago",
+      "hours_one": "Updated {{count}} h ago",
+      "hours_other": "Updated {{count}} h ago",
+      "days_one": "Updated {{count}} day ago",
+      "days_other": "Updated {{count}} days ago"
+    },
+    "notice": {
+      "title": "Ounira is sharing your location",
+      "body": "The adults in your family can see where you are."
+    },
+    "carer": {
+      "subtitle": "Where the people your family looks after are.",
+      "emptyTitle": "There is nobody to locate yet",
+      "emptyBody": "This is where you will see the children and older people of the family. Open that person in Family and choose their profile.",
+      "emptyBodyMember": "This is where you will see the children and older people of the family, once whoever administers it gives them that profile.",
+      "openFamily": "Go to Family",
+      "how": "The location comes from each person's own phone: they need Ounira with their account, and to turn location on in this same tab."
+    },
+    "member": {
+      "off": "Has not turned location on on their phone yet.",
+      "paused": "Has paused their location.",
+      "waiting": "Location is on. The first position has not arrived yet.",
+      "silentHint": "Their phone has not sent a location for a long time. It may be off, offline or without permission.",
+      "accuracy": "Accurate to about {{meters}} m.",
+      "openMap": "See on the map",
+      "openMapLabel": "See {{name}} on the map"
+    },
+    "own": {
+      "subtitle": "Your family looks after you. This is what they see.",
+      "offTitle": "Turn on your location",
+      "offBodyChild": "The adults in {{family}} will always see where you are, also when Ounira is closed.",
+      "offBodyElder": "The adults in {{family}} will see where you are, also when Ounira is closed. You can pause it whenever you want.",
+      "turnOn": "Turn on location",
+      "started": "Your family can now see where you are",
+      "onTitle": "Your family can see where you are",
+      "onBody": "Only the adults in {{family}} can see it. Where you have been is not kept, only where you are now.",
+      "locating": "Finding your location…",
+      "childNote": "The adults in your family decide when it is turned off.",
+      "pause": "Pause",
+      "paused": "Location paused",
+      "pausedTitle": "Your location is paused",
+      "pausedBody": "The adults in {{family}} cannot see where you are, and can see that you paused it.",
+      "resume": "Share again"
+    },
+    "permission": {
+      "denied": "Without location permission, Ounira cannot send where you are.",
+      "blocked": "Location is turned off for Ounira. Turn it on in the phone settings.",
+      "lost": "This phone is not sending your location: the permission is missing.",
+      "onlyWhileOpen": "Right now it is only sent while Ounira is open. To make it work always, choose \"Always allow\" in the location settings.",
+      "allow": "Give permission",
+      "openSettings": "Open settings"
+    }
   },
   "events": {
     "title": "Event",

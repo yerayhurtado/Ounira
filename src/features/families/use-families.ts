@@ -9,9 +9,10 @@ import {
   listMyFamilies,
   removeFamilyMember,
   renameFamily,
+  setMemberKind,
   updateMemberRole,
 } from './families-repository';
-import type { FamilyRole } from './types';
+import type { FamilyRole, MemberKind } from './types';
 
 export const familiesKey = (userId: string) => ['families', userId] as const;
 export const familyMembersKey = (familyId: string) => ['family-members', familyId] as const;
@@ -70,6 +71,15 @@ export function useUpdateMemberRole(familyId: string) {
   return useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: FamilyRole }) =>
       updateMemberRole(familyId, userId, role),
+    onSettled: refresh,
+  });
+}
+
+export function useSetMemberKind(familyId: string) {
+  const refresh = useRefreshFamily(familyId);
+  return useMutation({
+    mutationFn: ({ userId, kind }: { userId: string; kind: MemberKind }) =>
+      setMemberKind(familyId, userId, kind),
     onSettled: refresh,
   });
 }

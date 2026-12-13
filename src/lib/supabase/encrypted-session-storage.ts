@@ -32,7 +32,12 @@ export const encryptedSessionStorage = {
     const cipher = new aesjs.ModeOfOperation.ctr(encryptionKey, new aesjs.Counter(1));
     const encrypted = cipher.encrypt(aesjs.utils.utf8.toBytes(value));
 
-    await SecureStore.setItemAsync(key, aesjs.utils.hex.fromBytes(encryptionKey));
+    // Readable once the phone has been unlocked after starting, and not only while it
+    // is unlocked: sharing location in the background has to send it from a locked
+    // phone in a pocket. The key still never leaves this device or goes into a backup.
+    await SecureStore.setItemAsync(key, aesjs.utils.hex.fromBytes(encryptionKey), {
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+    });
     await AsyncStorage.setItem(key, aesjs.utils.hex.fromBytes(encrypted));
   },
 

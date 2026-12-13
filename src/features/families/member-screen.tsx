@@ -18,10 +18,16 @@ import { formatDate } from '@/lib/i18n/format';
 import { spacing } from '@/theme';
 
 import { useRequiredActiveFamily } from './active-family-provider';
-import { assignableRoles, canRemoveMember } from './permissions';
+import { KindChoice } from './kind-choice';
+import { assignableKinds, assignableRoles, canRemoveMember } from './permissions';
 import { RoleChoice } from './role-choice';
 import type { Family, FamilyMember } from './types';
-import { useFamilyMembers, useRemoveFamilyMember, useUpdateMemberRole } from './use-families';
+import {
+  useFamilyMembers,
+  useRemoveFamilyMember,
+  useSetMemberKind,
+  useUpdateMemberRole,
+} from './use-families';
 
 /** One person in the active family: their role, and the changes the viewer may make. */
 export function MemberScreen({ memberId }: { memberId: string }) {
@@ -86,9 +92,13 @@ function MemberDetails({
   const updateRole = useUpdateMemberRole(family.id);
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 
-  const target = { role: member.role, isSelf: member.userId === userId };
+  const setKind = useSetMemberKind(family.id);
+
+  const target = { role: member.role, isSelf: member.userId === userId, kind: member.kind };
   const roleChoices = assignableRoles(family.role, target);
   const pendingRole = updateRole.isPending ? updateRole.variables.role : null;
+  const kindChoices = assignableKinds(family.role, target);
+  const pendingKind = setKind.isPending ? setKind.variables.kind : null;
 
   return (
     <View style={styles.sections}>
@@ -127,6 +137,36 @@ function MemberDetails({
           <View style={styles.readOnlyRole}>
             <AppText variant="bodyStrong">{t(`roles.${member.role}.label`)}</AppText>
             <AppText color="textSecondary">{t(`roles.${member.role}.description`)}</AppText>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="title">{t('member.kind')}</AppText>
+        {setKind.isError ? (
+          <InlineMessage tone="error">{t(`errors.${toAppErrorCode(setKind.error)}`)}</InlineMessage>
+        ) : null}
+        {kindChoices.length > 0 ? (
+          <View accessibilityRole="radiogroup" style={styles.choices}>
+            {kindChoices.map((kind) => (
+              <KindChoice
+                key={kind}
+                kind={kind}
+                selected={kind === member.kind}
+                busy={kind === pendingKind}
+                disabled={setKind.isPending}
+                onPress={() => {
+                  if (kind !== member.kind) {
+                    setKind.mutate({ userId: member.userId, kind });
+                  }
+                }}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.readOnlyRole}>
+            <AppText variant="bodyStrong">{t(`kinds.${member.kind}.label`)}</AppText>
+            <AppText color="textSecondary">{t(`kinds.${member.kind}.description`)}</AppText>
           </View>
         )}
       </View>

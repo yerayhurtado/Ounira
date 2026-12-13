@@ -40,7 +40,27 @@ This roadmap is a proposed sequence, not a promise of dates. Prioritize security
 
 Status: built and verified in the browser against the local database, except event filtering, which has not been started. Not yet tried on a phone. Recurring events remain P1.
 
-## Phase 3 — Tasks
+## Phase 3 — Member kinds and location of the people a family looks after
+
+Brought forward on 2026-12-13, ahead of tasks, and redefined: location is no longer an
+optional, time-limited share between any members.
+
+- Three kinds of member: adult, child, elder. The owner and admins assign them.
+- A child's or an elder's phone shares where they are with the adults of the family,
+  continuously, including in the background. Adults do not share.
+- Turned on from the person's own phone. An elder can pause; a child cannot.
+- Latest position only, no history. Access rules and their database tests.
+- The Location tab: adults see where each child and elder is and can open it in the
+  phone's maps app; a child or an elder sees their own sharing.
+- An elder sees the whole app in larger print.
+
+**Exit criteria:** only the adults of a family can see where its children and elders are, it cannot be started or fed by anyone but the person's own phone, and it keeps working with the app closed.
+
+Status: built. Verified in the browser against the local database with an owner, an elder and a child, and by database tests. Not verified: anything on a real phone, and in particular background location, which needs a development build (it does not exist in Expo Go or on the web, where the position is only sent while the app is open). Not built: a map inside the app, alerts when someone stops sending, arrival and departure notices, and anything a child should see differently from an adult.
+
+## Phase 4 — Tasks
+
+Postponed on 2026-12-13. The Tasks tab was replaced by Location, and tasks are no longer offered in the add menu.
 
 - Create and edit tasks.
 - Assign one or more members.
@@ -49,18 +69,6 @@ Status: built and verified in the browser against the local database, except eve
 - My tasks and family tasks views.
 
 **Exit criteria:** responsibilities are visible, assignable and reliably synchronized.
-
-## Phase 4 — Location sharing
-
-- Permission education and explicit opt-in.
-- Start and stop sharing.
-- Expiration.
-- Latest-location update.
-- Family-scoped access controls.
-- Stale/denied/unavailable states.
-- Privacy and RLS tests.
-
-**Exit criteria:** location is never shared without consent, expires correctly and is inaccessible to unauthorized users.
 
 ## Phase 5 — Notifications and refinement
 

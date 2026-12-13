@@ -3,18 +3,30 @@ import { supabase } from '@/lib/supabase/client';
 import { toDataAppError } from '@/lib/supabase/data-errors';
 
 import { sortMembers } from './member-order';
-import { toFamilyRole, type Family, type FamilyMember, type FamilyRole } from './types';
+import {
+  toFamilyRole,
+  toMemberKind,
+  type Family,
+  type FamilyMember,
+  type FamilyRole,
+  type MemberKind,
+} from './types';
 
 export async function listMyFamilies(userId: string): Promise<Family[]> {
   const { data, error } = await supabase
     .from('family_members')
-    .select('role, families (id, name)')
+    .select('role, kind, families (id, name)')
     .eq('user_id', userId);
   if (error) {
     throw toDataAppError(error);
   }
   return data
-    .map((row) => ({ id: row.families.id, name: row.families.name, role: toFamilyRole(row.role) }))
+    .map((row) => ({
+      id: row.families.id,
+      name: row.families.name,
+      role: toFamilyRole(row.role),
+      kind: toMemberKind(row.kind),
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -52,6 +64,7 @@ export async function getFamilyMembers(familyId: string): Promise<FamilyMember[]
       userId: row.user_id,
       displayName: row.display_name,
       role: toFamilyRole(row.role),
+      kind: toMemberKind(row.kind),
       joinedAt: row.joined_at,
     })),
   );
@@ -66,6 +79,22 @@ export async function updateMemberRole(
     p_family_id: familyId,
     p_user_id: userId,
     p_role: role,
+  });
+  if (error) {
+    throw toDataAppError(error);
+  }
+}
+
+/** Says whether the family looks after this person, and as a child or as an elder. */
+export async function setMemberKind(
+  familyId: string,
+  userId: string,
+  kind: MemberKind,
+): Promise<void> {
+  const { error } = await supabase.rpc('set_member_kind', {
+    p_family_id: familyId,
+    p_user_id: userId,
+    p_kind: kind,
   });
   if (error) {
     throw toDataAppError(error);

@@ -64,7 +64,20 @@ Family administration, as implemented and tested in Phase 1
   `src/features/families/permissions.ts` only decides which controls are shown.
 - Membership changes and invitation events are written to `family_audit_log`, which
   clients cannot read yet.
-- Permissions for tasks and location are still to be defined with those features.
+- Permissions for tasks are still to be defined with that feature.
+
+Member kinds, as decided on 2026-12-13 (`supabase/tests/database/06_member_kinds.test.sql`):
+- Every membership has a kind: `adult` (the default), `child` or `elder`. The kind says
+  whether the family looks after the person; the role still says what they may change.
+  It belongs to the membership: a person can be looked after in one family and be an
+  adult in another.
+- Only the owner and admins change kinds, through `set_member_kind`, with the same
+  reach they have over roles (the owner over everyone else, an admin over members and
+  viewers). Nobody changes their own kind.
+- The owner and admins are always adults: a child or an elder is a member or a viewer,
+  and cannot be promoted to admin while they are one. A family therefore always has an
+  adult.
+- Every change of kind is written to `family_audit_log`.
 
 Events and attendance, as decided on 2026-12-13 and tested in Phase 2
 (`supabase/tests/database/04_events.test.sql`):
@@ -121,21 +134,57 @@ As implemented in Phase 1:
 
 ## 7. Location privacy
 
-Location is particularly sensitive.
+Location is the most sensitive data Ounira holds. The model was decided on 2026-12-13
+and replaces the earlier one (optional, time-limited sharing between any members).
 
-Required safeguards:
-- Explicit opt-in before any sharing.
-- Clear explanation of audience and duration.
-- Sharing can be revoked at any time.
-- Shares expire automatically.
-- Only authorized members can read an active share.
-- Do not store location history by default.
-- Do not collect location when the feature is inactive.
-- Handle OS permission changes.
-- Display update time and accuracy where useful.
-- Avoid exposing exact coordinates in logs, analytics or crash reports.
+Who shares and who sees:
+- Only a child or an elder of a family shares where they are, and only with the adults
+  of that family. Other children and elders do not see it. Other families do not see it,
+  even one the same person also belongs to.
+- Adults do not share their location at all.
+- Row Level Security on `location_shares` allows reading a row to the person it is about
+  and to adults of that family (`private.is_family_adult`), and to nobody else.
 
-Do not implement continuous background tracking unless separately approved with a documented privacy, battery and platform-permission review.
+How it starts and stops:
+- It starts on the person's own phone, from the Location tab, after the screen has said
+  who will see it and that it also works with the app closed. `start_location_share`
+  refuses anyone who is not a child or an elder in that family, and there is no way to
+  start it or to send a position for somebody else, whatever the caller's role. An adult
+  decides who is a child or an elder; the phone in that person's hand is what shares.
+- An elder can pause and resume (`pause_location_share`). Pausing erases the position,
+  and the adults see that it is paused.
+- A child cannot pause. For a child it ends when an adult changes their kind back to
+  adult, or when they leave the family or are removed. In both cases the row and its
+  position are deleted by a trigger.
+- The operating system can always take the permission away. The app then says so on that
+  phone, and the adults see a position that stops being updated.
+
+What is kept:
+- Only the latest position: one row per person and family, overwritten by each new
+  position, stamped with the server's time. There is no location history, and no table
+  that could hold one. Do not add one without a separate privacy review and explicit
+  product approval.
+- Coordinates never go into logs, analytics or crash reports. They leave Ounira only
+  when an adult taps to open a position in the phone's own maps app.
+
+On the phone:
+- The position is read in the background by a task (`expo-location` with
+  `expo-task-manager`) that does one thing: send it. The system shows that it is
+  happening (a persistent notification on Android, the location indicator on iOS).
+- The phone reads its position only while a share of its owner is running. If the server
+  answers that nothing took the position (paused, or ended by an adult), the task stops
+  itself. Signing out stops it.
+- The key that decrypts the stored session is kept in the Keychain / Keystore as
+  "after first unlock, this device only", so a locked phone in a pocket can still send
+  its position. It is not included in backups; restoring a phone means signing in again.
+- Without the "always" permission, or on a build that has no background location (the
+  web, Expo Go), the position is sent only while the app is open, and the app says so.
+
+Before release: the stores review background location (Google Play asks for a
+declaration and a video; Apple asks for the reason for "always"). A child's account and
+an elder's consent also have legal requirements (in Spain, parental consent for minors
+under 14; an elder is an adult and must agree themselves) that need review before
+launch.
 
 ## 8. Data minimization and retention
 
@@ -164,7 +213,10 @@ Do not implement continuous background tracking unless separately approved with 
 - Invitation token is expired, revoked or reused.
 - User assigns an event participant from another family.
 - User attempts to read another user's location.
-- Location share expires but stale coordinates remain readable.
+- A child or an elder, or an adult of another family, attempts to read someone's location.
+- An adult attempts to start, pause or feed a share on someone else's behalf.
+- A child attempts to pause or delete their own share.
+- A share is paused, or the person becomes an adult or leaves, but coordinates remain readable.
 - User changes active family while a mutation is in progress.
 - Client manipulates role or ownership fields.
 - Account is deleted while the user owns a family.
@@ -175,7 +227,7 @@ Do not release until:
 - RLS is enabled and tested for every exposed table.
 - Multi-family isolation tests pass.
 - Invitation flows are protected.
-- Location consent, expiry and revocation are verified.
+- Location: who can read, starting on the person's own phone, pausing and ending are verified, on real devices as well as in the database.
 - Secrets are absent from client builds and repository history.
 - Account deletion and retention behavior are documented.
 - Privacy disclosures match actual behavior.

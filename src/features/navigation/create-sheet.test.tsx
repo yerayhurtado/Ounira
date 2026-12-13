@@ -12,12 +12,6 @@ jest.mock(
 beforeAll(() => i18n.changeLanguage('en'));
 
 describe('CreateSheet', () => {
-  it('lists tasks as coming soon, not as something that works', async () => {
-    await render(<CreateSheet visible onInvite={jest.fn()} onClose={jest.fn()} />);
-
-    expect(screen.getByRole('button', { name: 'Task. Coming soon' })).toBeDisabled();
-  });
-
   it('offers adding an event when the role allows it', async () => {
     const onEvent = jest.fn();
     await render(<CreateSheet visible onEvent={onEvent} onClose={jest.fn()} />);

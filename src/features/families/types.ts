@@ -11,16 +11,32 @@ export function toFamilyRole(value: string): FamilyRole {
   return isFamilyRole(value) ? value : 'viewer';
 }
 
-/** A family the signed-in person belongs to, with their own role in it. */
+/**
+ * The place a person has in a family when it comes to care: an adult looks after
+ * others; a child or an elder is looked after. Separate from the role, which says
+ * what the person may change.
+ */
+export const memberKinds = ['adult', 'child', 'elder'] as const;
+
+export type MemberKind = (typeof memberKinds)[number];
+
+/** A kind the app does not know is shown as an adult. What they can see is the database's call. */
+export function toMemberKind(value: string): MemberKind {
+  return memberKinds.find((kind) => kind === value) ?? 'adult';
+}
+
+/** A family the signed-in person belongs to, with their own role and kind in it. */
 export type Family = {
   id: string;
   name: string;
   role: FamilyRole;
+  kind: MemberKind;
 };
 
 export type FamilyMember = {
   userId: string;
   displayName: string;
   role: FamilyRole;
+  kind: MemberKind;
   joinedAt: string;
 };

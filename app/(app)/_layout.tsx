@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { HeaderBack } from '@/components/layout/header-back';
@@ -6,13 +7,37 @@ import { Screen } from '@/components/layout/screen';
 import { stackHeaderOptions } from '@/components/layout/stack-header';
 import { ErrorState, LoadingState } from '@/components/ui';
 import { SignUpCelebration } from '@/features/auth/sign-up-celebration';
-import { ActiveFamilyProvider } from '@/features/families/active-family-provider';
+import { ActiveFamilyProvider, useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilies } from '@/features/families/use-families';
+import { LocationPublisher } from '@/features/location/location-publisher';
 import { useProfileLanguageSync } from '@/features/profile/use-profile';
 import { toAppErrorCode } from '@/lib/errors';
+import {
+  comfortableScale,
+  setDisplayScale,
+  standardScale,
+  typography,
+  useDisplayScale,
+} from '@/theme';
+
+/**
+ * An elder sees the whole app in larger print: text, buttons and fields. It follows
+ * the family being shown, because that is where the person is an elder, and is set
+ * before the screen is painted so nothing is ever drawn at the wrong size.
+ */
+function ProfileDisplay() {
+  const { activeFamily } = useActiveFamily();
+  const elder = activeFamily?.kind === 'elder';
+  useLayoutEffect(() => {
+    setDisplayScale(elder ? comfortableScale : standardScale);
+    return () => setDisplayScale(standardScale);
+  }, [elder]);
+  return null;
+}
 
 export default function AppLayout() {
   const { t } = useTranslation();
+  const scale = useDisplayScale();
   useProfileLanguageSync();
   const families = useFamilies();
 
@@ -38,9 +63,14 @@ export default function AppLayout() {
 
   return (
     <ActiveFamilyProvider families={families.data}>
+      <ProfileDisplay />
       <Stack
         screenOptions={{
           ...stackHeaderOptions,
+          headerTitleStyle: {
+            ...stackHeaderOptions.headerTitleStyle,
+            fontSize: typography.heading.fontSize * scale,
+          },
           headerBackVisible: false,
           headerLeft: () => <HeaderBack />,
         }}
@@ -64,6 +94,7 @@ export default function AppLayout() {
         <Stack.Screen name="edit-profile" options={{ title: t('account.editProfile') }} />
       </Stack>
       <SignUpCelebration />
+      <LocationPublisher />
     </ActiveFamilyProvider>
   );
 }

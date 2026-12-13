@@ -36,7 +36,8 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Enforce authorization in the backend and with Supabase Row Level Security (RLS). UI checks are never security boundaries.
 - A user may belong to multiple families.
 - Any authenticated user may create a family and invite other people, subject to sensible abuse protections.
-- Location sharing is optional, explicit, revocable and time-limited. Do not retain location history by default.
+- Location is for the people a family looks after. Each member of a family is an adult, a child or an elder (decided 2026-12-13). A child's or an elder's own phone shares where they are, continuously and in the background, with the adults of that family and with nobody else. It is turned on from that person's phone, an elder can pause it, and only the latest position is kept. Adults do not share their location. Do not retain location history.
+- An elder sees the whole app in larger print (text, buttons, fields).
 - Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
 - Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
 - Keep the product useful when location permission is denied or unavailable.
@@ -52,7 +53,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Shared calendar and event details.
 - Event participants and attendance confirmation.
 - Tasks, assignment and completion.
-- Optional consent-based location sharing with expiry.
+- Member kinds (adult, child, elder) and location of the children and elders a family looks after, visible to its adults.
 - In-app notification foundation and notification preferences.
 - Language and basic account settings.
 
@@ -67,7 +68,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 ### Explicitly out of scope until separately approved
 - Full chat or social network.
 - Video calls.
-- Continuous GPS tracking or location history.
+- Location history, and continuous location of anyone who is not a child or an elder of the family.
 - Medical records or clinical decision support.
 - AI assistants.
 - Payments and subscription billing implementation.
@@ -127,12 +128,11 @@ See `docs/ARCHITECTURE.md`, `docs/DATABASE.md` and the rules in `.claude/rules/`
 Treat family data as private. Every read and write must be scoped to an authorized family membership or the user's own profile.
 
 Location:
-- Must be opt-in per user.
-- Must communicate what is shared, with whom and for how long.
-- Must be easy to stop.
-- Must expire automatically.
-- Must not be available to non-members or unauthorized roles.
-- Do not store a location trail by default.
+- Only children and elders of a family share, and only with the adults of that family. Never with non-members, never with other children or elders, never across families.
+- It starts on the person's own phone, which must say plainly who will see it and that it also works with the app closed. Nobody can start it or send a position on someone else's behalf.
+- An elder can pause it at any time, and the adults see that it is paused. A child cannot; it ends when an adult changes the child's kind or the child leaves the family.
+- The phone must always show that it is being located (system indicator or notification).
+- Keep only the latest position. Do not store a location trail.
 
 Never rely on client-side role checks alone. Use RLS and trusted server-side validation. See `docs/SECURITY.md`.
 

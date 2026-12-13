@@ -26,7 +26,8 @@
     "same_password": "Tria una contrasenya diferent de la que tenies. Demana un codi nou per tornar-ho a provar.",
     "unknown": "Alguna cosa ha fallat. Torna-ho a provar.",
     "event_not_found": "Aquest esdeveniment ja no existeix o no hi tens accés.",
-    "invalid_participants": "Alguna de les persones triades ja no és a la família. Revisa la llista i torna-ho a provar."
+    "invalid_participants": "Alguna de les persones triades ja no és a la família. Revisa la llista i torna-ho a provar.",
+    "dependent_cannot_administer": "Un menor o una persona gran no pot administrar la família. Canvia-li abans el rol."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
@@ -99,7 +100,7 @@
     "home": "Inici",
     "family": "Família",
     "calendar": "Calendari",
-    "tasks": "Tasques",
+    "location": "Ubicació",
     "add": "Afegeix"
   },
   "roles": {
@@ -118,6 +119,20 @@
     "viewer": {
       "label": "Només lectura",
       "description": "Veu el que es comparteix, sense fer canvis."
+    }
+  },
+  "kinds": {
+    "adult": {
+      "label": "Persona adulta",
+      "description": "Té cura d'altres persones de la família. Veu on són els menors i les persones grans."
+    },
+    "child": {
+      "label": "Menor",
+      "description": "La família té cura d'aquesta persona. El seu mòbil comparteix sempre la seva ubicació amb les persones adultes."
+    },
+    "elder": {
+      "label": "Persona gran",
+      "description": "La família té cura d'aquesta persona. El seu mòbil comparteix la seva ubicació amb les persones adultes, i pot posar-ho en pausa."
     }
   },
   "families": {
@@ -154,7 +169,8 @@
     "leave": "Surt de la família",
     "leaveConfirmTitle": "Vols sortir de {{family}}?",
     "leaveConfirmBody": "Deixaràs de veure el que es comparteix en aquesta família. Per tornar-hi necessitaràs una nova invitació.",
-    "ownerCannotLeave": "Com a titular, de moment no pots sortir de la família."
+    "ownerCannotLeave": "Com a titular, de moment no pots sortir de la família.",
+    "memberKindAndRole": "{{kind}}, {{role}}"
   },
   "member": {
     "title": "Persona",
@@ -163,7 +179,8 @@
     "remove": "Treu de la família",
     "removeConfirmTitle": "Vols treure {{name}}?",
     "removeConfirmBody": "Deixarà de veure el que es comparteix a {{family}}. Podrà tornar amb una nova invitació.",
-    "notFound": "Aquesta persona ja no forma part de la família."
+    "notFound": "Aquesta persona ja no forma part de la família.",
+    "kind": "Perfil"
   },
   "invitations": {
     "title": "Invitacions",
@@ -269,18 +286,10 @@
       "version": "Versió {{version}}"
     }
   },
-  "upcoming": {
-    "tasks": {
-      "title": "Les tasques arribaran aviat",
-      "body": "Aquí repartireu el que cal fer i veureu què està fet."
-    }
-  },
   "create": {
     "title": "Què vols afegir?",
     "event": "Esdeveniment",
     "eventHint": "Una cita, una recollida, una visita.",
-    "task": "Tasca",
-    "taskHint": "Una cosa per fer, amb una persona responsable.",
     "invite": "Convida algú",
     "inviteHint": "Comparteix un codi perquè s'uneixi a la teva família.",
     "soon": "Aviat"
@@ -298,6 +307,63 @@
     "monthCount_one": "{{count}} esdeveniment aquest mes",
     "monthCount_other": "{{count}} esdeveniments aquest mes",
     "monthEmpty": "Cap esdeveniment aquest mes"
+  },
+  "location": {
+    "updated": {
+      "now": "Actualitzada ara mateix",
+      "minutes_one": "Actualitzada fa {{count}} min",
+      "minutes_other": "Actualitzada fa {{count}} min",
+      "hours_one": "Actualitzada fa {{count}} h",
+      "hours_other": "Actualitzada fa {{count}} h",
+      "days_one": "Actualitzada fa {{count}} dia",
+      "days_other": "Actualitzada fa {{count}} dies"
+    },
+    "notice": {
+      "title": "Ounira comparteix la teva ubicació",
+      "body": "Les persones adultes de la teva família veuen on ets."
+    },
+    "carer": {
+      "subtitle": "On són les persones de qui té cura la teva família.",
+      "emptyTitle": "Encara no hi ha ningú a qui localitzar",
+      "emptyBody": "Aquí veuràs on són els menors i les persones grans de la família. Obre aquesta persona a Família i tria el seu perfil.",
+      "emptyBodyMember": "Aquí veuràs on són els menors i les persones grans de la família, quan qui l'administra els assigni aquest perfil.",
+      "openFamily": "Anar a Família",
+      "how": "La ubicació surt del mòbil de cada persona: ha de tenir Ounira amb el seu compte i activar la ubicació en aquesta mateixa pestanya."
+    },
+    "member": {
+      "off": "Encara no ha activat la ubicació al seu mòbil.",
+      "paused": "Ha posat la seva ubicació en pausa.",
+      "waiting": "Ubicació activada. Encara no ha arribat la primera posició.",
+      "silentHint": "El seu mòbil fa molt que no envia la ubicació. Pot estar apagat, sense connexió o sense permís.",
+      "accuracy": "Precisió d'uns {{meters}} m.",
+      "openMap": "Veure al mapa",
+      "openMapLabel": "Veure {{name}} al mapa"
+    },
+    "own": {
+      "subtitle": "La teva família té cura de tu. Això és el que veu.",
+      "offTitle": "Activa la teva ubicació",
+      "offBodyChild": "Les persones adultes de {{family}} veuran sempre on ets, també quan Ounira estigui tancada.",
+      "offBodyElder": "Les persones adultes de {{family}} veuran on ets, també quan Ounira estigui tancada. Podràs posar-ho en pausa quan vulguis.",
+      "turnOn": "Activar ubicació",
+      "started": "La teva família ja veu on ets",
+      "onTitle": "La teva família veu on ets",
+      "onBody": "Només les persones adultes de {{family}} ho poden veure. No es desa per on has passat, només on ets ara.",
+      "locating": "Buscant la teva ubicació…",
+      "childNote": "Les persones adultes de la teva família decideixen quan es desactiva.",
+      "pause": "Posar en pausa",
+      "paused": "Ubicació en pausa",
+      "pausedTitle": "La teva ubicació està en pausa",
+      "pausedBody": "Les persones adultes de {{family}} no veuen on ets, i veuen que ho has posat en pausa.",
+      "resume": "Tornar a compartir"
+    },
+    "permission": {
+      "denied": "Sense permís d'ubicació, Ounira no pot enviar on ets.",
+      "blocked": "La ubicació està desactivada per a Ounira. Activa-la als ajustos del mòbil.",
+      "lost": "Aquest mòbil no està enviant la teva ubicació: falta el permís.",
+      "onlyWhileOpen": "Ara només s'envia amb Ounira oberta. Perquè funcioni sempre, tria «Permetre sempre» als ajustos d'ubicació.",
+      "allow": "Donar permís",
+      "openSettings": "Obrir ajustos"
+    }
   },
   "events": {
     "title": "Esdeveniment",

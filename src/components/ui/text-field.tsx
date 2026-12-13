@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, fontFamily, minTouchTarget, radii, spacing, typography } from '@/theme';
+import {
+  colors,
+  fontFamily,
+  minTouchTarget,
+  radii,
+  spacing,
+  typography,
+  useDisplayScale,
+} from '@/theme';
 
 import { AppText } from './app-text';
 
@@ -26,6 +34,7 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
+  const scale = useDisplayScale();
   const message = error ?? helper;
 
   return (
@@ -34,6 +43,7 @@ export function TextField({
       <View
         style={[
           styles.field,
+          { minHeight: minTouchTarget * scale },
           focused && styles.fieldFocused,
           error !== undefined && styles.fieldError,
           !editable && styles.fieldDisabled,
@@ -54,7 +64,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={styles.input}
+          style={[styles.input, { fontSize: typography.body.fontSize * scale }]}
         />
         {trailing}
       </View>

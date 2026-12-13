@@ -70,8 +70,8 @@ export default function TabsLayout() {
           options={{ title: t('tabs.calendar'), tabBarIcon: icon('calendar-outline', 'calendar') }}
         />
         <Tabs.Screen
-          name="tasks"
-          options={{ title: t('tabs.tasks'), tabBarIcon: icon('checkbox-outline', 'checkbox') }}
+          name="location"
+          options={{ title: t('tabs.location'), tabBarIcon: icon('location-outline', 'location') }}
         />
         <Tabs.Screen
           name="family"
