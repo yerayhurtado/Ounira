@@ -32,7 +32,10 @@ export default function AuthLayout() {
         <Stack.Screen name="sign-up" />
         <Stack.Screen name="forgot-password" />
       </Stack.Protected>
-      <Stack.Screen name="welcome" />
+      {/* Once seen, the welcome gives way to sign-in, wherever it was opened from. */}
+      <Stack.Protected guard={!introSeen} redirectTo={{ name: 'sign-in' }}>
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
     </Stack>
   );
 }

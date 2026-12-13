@@ -3,6 +3,7 @@ import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -18,6 +19,8 @@ import { useCompactHeight } from '@/lib/layout/use-compact-height';
 import { useKeyboardVisible } from '@/lib/layout/use-keyboard-visible';
 import { useAnimatedValue, useEntrance } from '@/lib/motion/entrance';
 import { colors, duration, easing, fadeFrom, maxContentWidth, spacing } from '@/theme';
+
+import { replayIntro } from './intro-store';
 
 /** One photograph per screen. Sources and licenses: assets/images/README.md. */
 export type AuthPhoto = 'signIn' | 'signUp' | 'recovery';
@@ -163,11 +166,15 @@ export function AuthFrame({
             <View style={[styles.topShade, { height: insets.top + topShadeHeight }]} />
           </Animated.View>
           {/* The name alone: the supplied symbol files have a solid background, so they cannot sit on a picture. */}
-          <View
+          <Pressable
+            // Development only: a long press on the name shows the welcome screens again.
+            onLongPress={__DEV__ ? replayIntro : undefined}
+            disabled={!__DEV__}
+            accessible={false}
             style={[styles.brand, { top: insets.top + spacing.md, left: insets.left + spacing.xl }]}
           >
             <Wordmark color="textOnBrand" size={26} onPhoto />
-          </View>
+          </Pressable>
         </Animated.View>
         <Animated.View
           style={[styles.panel, { paddingBottom: bottomPadding }, frame.lift(1, panelTravel)]}

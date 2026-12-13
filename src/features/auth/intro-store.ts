@@ -46,6 +46,16 @@ export function markIntroSeen(next: IntroDestination) {
   void AsyncStorage.setItem(storageKey, 'true').catch(() => undefined);
 }
 
+/**
+ * Shows the welcome again on this device. Used in development to review those
+ * screens without clearing the app's data.
+ */
+export function replayIntro() {
+  destination = null;
+  setState('pending');
+  void AsyncStorage.removeItem(storageKey).catch(() => undefined);
+}
+
 /** Returns where the person asked to go when they finished the welcome, once. */
 export function takeIntroDestination(): IntroDestination | null {
   const next = destination;
