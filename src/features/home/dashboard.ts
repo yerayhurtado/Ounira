@@ -45,8 +45,18 @@ export function buildDashboard(
   today: CalendarDay,
   now: Date,
   userId: string,
+  /**
+   * For someone the family looks after: only the events they take part in. Nothing
+   * waits for their answer, and what has nobody in charge is the adults' concern.
+   */
+  ownOnly = false,
 ): Dashboard {
   const horizon = addDays(today, upcomingDays);
+  if (ownOnly) {
+    events = events.filter((event) =>
+      event.participants.some((participant) => participant.userId === userId),
+    );
+  }
   const byDay = groupEventsByDay(events);
   const todayEvents = byDay.get(dayKey(today)) ?? [];
 
@@ -76,14 +86,16 @@ export function buildDashboard(
     today: todayEvents,
     next,
     alsoToday: todayEvents.filter((event) => event !== next),
-    toAnswer: open.filter((event) =>
+    toAnswer: (ownOnly ? [] : open).filter((event) =>
       event.participants.some(
         (participant) => participant.userId === userId && participant.status === 'pending',
       ),
     ),
-    unassigned: open.filter(
-      (event) => !event.participants.some((participant) => participant.isResponsible),
-    ),
+    unassigned: ownOnly
+      ? []
+      : open.filter(
+          (event) => !event.participants.some((participant) => participant.isResponsible),
+        ),
     upcoming,
   };
 }

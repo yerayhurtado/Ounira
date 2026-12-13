@@ -137,6 +137,10 @@ Someone named as responsible is a participant too. Changing the time of an event
 sets every answer back to `pending`. Rows are written only by the event functions
 and by `respond_to_event`, which changes the caller's own answer and nothing else.
 
+A child or an elder is not asked: a guard (`private.guard_participation`) writes their
+row as `going` and keeps it so, refuses their own "no" or "maybe", and refuses a child
+putting themselves in charge (an elder may, in the events they wrote).
+
 ### `tasks`
 - `id uuid primary key default gen_random_uuid()`
 - `family_id uuid not null references families(id) on delete cascade`
@@ -188,7 +192,7 @@ when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, s
 - `user_id uuid not null references profiles(id) on delete cascade`
 - `family_id uuid null references families(id) on delete cascade`
 - `type text not null`: one of `event_added`, `event_changed`, `event_cancelled`,
-  `event_response`, `event_charge_taken`, `location_started`, `location_paused`,
+  `event_reminder`, `event_response`, `event_charge_taken`, `location_started`, `location_paused`,
   `location_resumed`, `member_joined`, `role_changed`, `kind_changed`
 - `data jsonb not null default '{}'`: the few facts needed to say it (event id, title and
   start, who did it, the answer, the person's name, the new role or kind)
@@ -204,6 +208,18 @@ Rows are written only by triggers (`private.notify`), on `event_participants`, `
 who is in the event is settled. The recipient can read their rows, set `read_at` and
 delete them; nobody else can do anything with them. A person's rows older than 90 days
 are deleted when a new one is written for them.
+
+What reaches a person also follows their kind in that family: no answers reach a child,
+and no news of where people are reaches a child or an elder. A change to a person's own
+role or kind always reaches them.
+
+Reminders: `private.send_event_reminders()` runs every ten minutes (`pg_cron`, job
+`ounira-event-reminders`) and writes `event_reminder` for everyone in an event who has
+not said no: the day before (between 24 and 12 hours ahead), and within the hour before
+it starts. An all-day event is announced once, the evening before, by the clock of the
+timezone it was written in. An event written at the last minute is not announced again.
+`private.event_reminders (event_id, user_id, lead)` records what has gone out, so that
+nothing goes twice; it is not reachable from the API.
 
 ### `notification_preferences`
 - `user_id uuid primary key references profiles(id) on delete cascade`
@@ -259,7 +275,8 @@ General rules:
 - Families: only members can read; creation must create the creator's owner membership atomically.
 - Family members: members can see the roster; only owner/admin can manage membership, subject to owner safeguards.
 - Invitations: only authorized family roles can create/revoke/list; acceptance must validate the token and recipient securely.
-- Events/tasks: only family members can read; writes depend on role and product policy.
+- Events: an adult reads every event of their families; a child or an elder only the events they are in (an elder also those they wrote). Writes depend on role and on kind: see `docs/SECURITY.md`, section 4.
+- Tasks: only family members can read; writes depend on role and product policy.
 - Participant/assignment rows: validate that the target user belongs to the event/task family.
 - Location: a share is readable by the person it is about and by the adults of that family; only the person's own phone starts it and feeds it.
 - Notifications: recipient-only access.

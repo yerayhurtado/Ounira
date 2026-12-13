@@ -172,7 +172,8 @@
     "leaveConfirmTitle": "¿Salir de {{family}}?",
     "leaveConfirmBody": "Dejarás de ver lo que se comparte en esta familia. Para volver necesitarás una nueva invitación.",
     "ownerCannotLeave": "Como titular, por ahora no puedes salir de la familia.",
-    "memberKindAndRole": "{{kind}}, {{role}}"
+    "memberKindAndRole": "{{kind}}, {{role}}",
+    "childCannotLeave": "Solo una persona adulta de la familia puede sacarte de ella."
   },
   "member": {
     "title": "Persona",
@@ -230,7 +231,8 @@
       "nothing": "No hay nada en el calendario",
       "now": "Ahora",
       "inMinutes": "En {{count}} min",
-      "inHours": "En {{count}} h"
+      "inHours": "En {{count}} h",
+      "with": "Con {{names}}"
     },
     "stats": {
       "toAnswer": "Por responder",
@@ -321,7 +323,12 @@
     "eventCount_other": "{{count}} eventos",
     "monthCount_one": "{{count}} evento este mes",
     "monthCount_other": "{{count}} eventos este mes",
-    "monthEmpty": "Sin eventos este mes"
+    "monthEmpty": "Sin eventos este mes",
+    "showList": "Ver como lista",
+    "showMonth": "Ver el mes",
+    "nothingLeft": "No queda nada este mes.",
+    "month": "Mes",
+    "list": "Lista"
   },
   "location": {
     "updated": {
@@ -449,8 +456,8 @@
       "endTime": "Hora de fin: {{value}}",
       "location": "Lugar",
       "notes": "Notas",
-      "people": "¿Quién participa?",
-      "peopleHelper": "Marca a quién incluye el evento y quién se encarga.",
+      "people": "¿De quién es este evento?",
+      "peopleHelper": "Un menor o una persona mayor solo ve los eventos en los que está. Marca también quién se encarga.",
       "includes": "Incluir a {{name}}",
       "responsible": "Responsable",
       "responsibleFor": "{{name}} se encarga",
@@ -489,7 +496,8 @@
       "title": "Nadie se encarga todavía",
       "body": "Si te encargas, quedas como responsable y como que vas."
     },
-    "youAreInCharge": "Te encargas"
+    "youAreInCharge": "Te encargas",
+    "rowLabelPlain": "{{title}}. {{time}}"
   },
   "errorState": {
     "whatToDo": "Qué puedes hacer",
@@ -575,7 +583,8 @@
       "location_resumed": "{{name}} vuelve a compartir su ubicación",
       "member_joined": "{{name}} se ha unido a la familia",
       "role_changed": "{{actor}} ha cambiado tu rol a {{role}}",
-      "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}"
+      "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}",
+      "event_reminder": "Recordatorio: «{{title}}»"
     },
     "detail": {
       "now": "Ahora: {{when}}",

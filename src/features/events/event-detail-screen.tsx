@@ -21,7 +21,7 @@ import { toAppErrorCode } from '@/lib/errors';
 import { colors, gradients, radii, shadows, spacing, type ColorToken } from '@/theme';
 
 import { eventWhen, whenText } from './event-format';
-import { canEditEvents, canTakeCharge } from './permissions';
+import { canChangeEvent, canTakeCharge, isCarer } from './permissions';
 import { TakeChargeButton } from './take-charge-button';
 import {
   attendanceAnswers,
@@ -75,8 +75,9 @@ function EventDetail({ event }: { event: FamilyEvent }) {
 
   // The role that counts is the one held in the event's own family, which may not be
   // the family currently on screen.
-  const role = families.find((family) => family.id === event.familyId)?.role;
-  const mayEdit = role !== undefined && canEditEvents(role);
+  const membership = families.find((family) => family.id === event.familyId);
+  const mayEdit = canChangeEvent(event, membership, userId);
+  const carer = isCarer(membership);
   const nobodyInCharge = !event.participants.some((participant) => participant.isResponsible);
 
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
@@ -106,14 +107,14 @@ function EventDetail({ event }: { event: FamilyEvent }) {
       </View>
 
       {/* The gap that matters most, with its fix next to it. */}
-      {nobodyInCharge ? (
+      {nobodyInCharge && carer ? (
         <View style={styles.unowned}>
           <View style={styles.unownedMark}>
             <Ionicons name="alert" size={18} color={colors.warning} />
           </View>
           <View style={styles.unownedText}>
             <AppText variant="bodyStrong">{t('events.takeCharge.title')}</AppText>
-            {canTakeCharge(event, role) ? (
+            {canTakeCharge(event, membership) ? (
               <>
                 <AppText variant="caption" color="textSecondary">
                   {t('events.takeCharge.body')}
@@ -127,7 +128,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
         </View>
       ) : null}
 
-      {mine !== undefined ? (
+      {mine !== undefined && carer ? (
         <View style={styles.section}>
           <AppText variant="heading">{t('events.answer.title')}</AppText>
           <View style={styles.answers}>

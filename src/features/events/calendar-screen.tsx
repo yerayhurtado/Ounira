@@ -26,10 +26,10 @@ import {
   type CalendarMonth,
 } from './calendar-dates';
 import { takeCalendarDay } from './calendar-focus';
-import { formatDayLong } from './event-format';
+import { formatDayLong, formatMonthTitle } from './event-format';
 import { EventRow } from './event-row';
 import { MonthCalendar } from './month-calendar';
-import { canEditEvents, canTakeCharge } from './permissions';
+import { canEditEvents, canTakeCharge, isCarer } from './permissions';
 import { TakeChargeButton } from './take-charge-button';
 import { useMonthEvents, useRefreshEventsOnFocus } from './use-events';
 import { EventRowsSkeleton } from './event-skeletons';
@@ -68,13 +68,16 @@ export function CalendarScreen() {
   );
   useRefreshEventsOnFocus(family.id);
 
+  // A grid of small days is hard to read in large print: an elder starts on the list.
+  const [view, setView] = useState<'month' | 'list'>(family.kind === 'elder' ? 'list' : 'month');
   const events = useMonthEvents(family.id, month, weekStartsOn);
   const members = useFamilyMembers(family.id);
 
   const byDay = groupEventsByDay(events.data ?? []);
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
   const dayEvents = byDay.get(dayKey(selected)) ?? [];
-  const mayEdit = canEditEvents(family.role);
+  const mayEdit = canEditEvents(family);
+  const carer = isCarer(family);
   const awayFromToday =
     !isSameDay(selected, today) || month.year !== today.year || month.month !== today.month;
 
@@ -100,6 +103,16 @@ export function CalendarScreen() {
     const span = eventSpan(event);
     return compareDays(span.first, monthEnd) <= 0 && compareDays(span.last, monthStart) >= 0;
   }).length;
+
+  // The list: each day of the month that has something, and in the month we are in,
+  // from today on.
+  const thisMonth = month.year === today.year && month.month === today.month;
+  const listDays: CalendarDay[] = [];
+  for (let day = monthStart; compareDays(day, monthEnd) <= 0; day = addDays(day, 1)) {
+    if (byDay.has(dayKey(day)) && (!thisMonth || compareDays(day, today) >= 0)) {
+      listDays.push(day);
+    }
+  }
 
   const selectedText = formatDayLong(selected, i18n.language);
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(selected) } });
@@ -132,81 +145,179 @@ export function CalendarScreen() {
         ) : null}
       </View>
 
-      <MonthCalendar
-        month={month}
-        onMonthChange={showMonth}
-        onToday={
-          awayFromToday
-            ? () => {
-                setMonth(monthOf(today));
-                setSelected(today);
-              }
-            : undefined
-        }
-        weekStartsOn={weekStartsOn}
-        selected={selected}
-        today={today}
-        marked={new Set(byDay.keys())}
-        dayLabel={(day) => {
-          const date = formatDayLong(day, i18n.language);
-          const count = byDay.get(dayKey(day))?.length ?? 0;
-          return count > 0 ? t('calendar.dayWithEvents', { date, count }) : date;
-        }}
-        onSelect={select}
-      />
-
-      <View style={styles.agenda}>
-        <View style={styles.agendaHeader}>
-          <Ionicons name="calendar-outline" size={22} color={colors.brand} />
-          <View style={styles.agendaTitle}>
-            <AppText variant="heading" accessibilityRole="header">
-              {isSameDay(selected, today) ? t('calendar.today') : selectedText}
+      <View style={styles.views} accessibilityRole="tablist">
+        {(['month', 'list'] as const).map((option) => (
+          <Pressable
+            key={option}
+            accessibilityRole="tab"
+            accessibilityLabel={t(option === 'month' ? 'calendar.showMonth' : 'calendar.showList')}
+            accessibilityState={{ selected: view === option }}
+            onPress={() => setView(option)}
+            style={({ pressed }) => [
+              styles.viewOption,
+              view === option && styles.viewChosen,
+              pressed && styles.togglePressed,
+            ]}
+          >
+            <Ionicons
+              name={option === 'month' ? 'calendar-outline' : 'list-outline'}
+              size={18}
+              color={view === option ? colors.textOnBrand : colors.brand}
+            />
+            <AppText variant="label" color={view === option ? 'textOnBrand' : 'brand'}>
+              {t(option === 'month' ? 'calendar.month' : 'calendar.list')}
             </AppText>
-            {isSameDay(selected, today) ? (
-              <AppText variant="caption" color="textSecondary">
-                {selectedText}
+          </Pressable>
+        ))}
+      </View>
+
+      {view === 'month' ? (
+        <MonthCalendar
+          month={month}
+          onMonthChange={showMonth}
+          onToday={
+            awayFromToday
+              ? () => {
+                  setMonth(monthOf(today));
+                  setSelected(today);
+                }
+              : undefined
+          }
+          weekStartsOn={weekStartsOn}
+          selected={selected}
+          today={today}
+          marked={new Set(byDay.keys())}
+          dayLabel={(day) => {
+            const date = formatDayLong(day, i18n.language);
+            const count = byDay.get(dayKey(day))?.length ?? 0;
+            return count > 0 ? t('calendar.dayWithEvents', { date, count }) : date;
+          }}
+          onSelect={select}
+        />
+      ) : null}
+
+      {view === 'month' ? (
+        <View style={styles.agenda}>
+          <View style={styles.agendaHeader}>
+            <Ionicons name="calendar-outline" size={22} color={colors.brand} />
+            <View style={styles.agendaTitle}>
+              <AppText variant="heading" accessibilityRole="header">
+                {isSameDay(selected, today) ? t('calendar.today') : selectedText}
+              </AppText>
+              {isSameDay(selected, today) ? (
+                <AppText variant="caption" color="textSecondary">
+                  {selectedText}
+                </AppText>
+              ) : null}
+            </View>
+            {dayEvents.length > 0 ? (
+              <AppText variant="label" color="brand">
+                {t('calendar.eventCount', { count: dayEvents.length })}
               </AppText>
             ) : null}
           </View>
-          {dayEvents.length > 0 ? (
-            <AppText variant="label" color="brand">
-              {t('calendar.eventCount', { count: dayEvents.length })}
-            </AppText>
-          ) : null}
-        </View>
 
-        {events.isPending ? (
-          <EventRowsSkeleton />
-        ) : events.isError ? (
-          <ErrorState
-            error={events.error}
-            retrying={events.isFetching}
-            onRetry={() => void events.refetch()}
-          />
-        ) : dayEvents.length === 0 ? (
-          <View style={styles.empty}>
-            <AppText color="textSecondary">{t('calendar.empty')}</AppText>
+          {events.isPending ? (
+            <EventRowsSkeleton />
+          ) : events.isError ? (
+            <ErrorState
+              error={events.error}
+              retrying={events.isFetching}
+              onRetry={() => void events.refetch()}
+            />
+          ) : dayEvents.length === 0 ? (
+            <View style={styles.empty}>
+              <AppText color="textSecondary">{t('calendar.empty')}</AppText>
+            </View>
+          ) : (
+            <View style={styles.list}>
+              {dayEvents.map((event) => (
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  day={selected}
+                  names={names}
+                  userId={userId}
+                  plain={!carer}
+                  onPress={() =>
+                    router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } })
+                  }
+                  action={
+                    canTakeCharge(event, family) ? <TakeChargeButton event={event} /> : undefined
+                  }
+                />
+              ))}
+            </View>
+          )}
+        </View>
+      ) : (
+        <View style={styles.listView}>
+          <View style={styles.monthNav}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('calendar.previousMonth')}
+              onPress={() => showMonth(addMonths(month, -1))}
+              style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
+            >
+              <Ionicons name="chevron-back" size={24} color={colors.brand} />
+            </Pressable>
+            <AppText variant="heading" accessibilityRole="header" style={styles.monthName}>
+              {formatMonthTitle(month, i18n.language)}
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('calendar.nextMonth')}
+              onPress={() => showMonth(addMonths(month, 1))}
+              style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
+            >
+              <Ionicons name="chevron-forward" size={24} color={colors.brand} />
+            </Pressable>
           </View>
-        ) : (
-          <View style={styles.list}>
-            {dayEvents.map((event) => (
-              <EventRow
-                key={event.id}
-                event={event}
-                day={selected}
-                names={names}
-                userId={userId}
-                onPress={() =>
-                  router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } })
-                }
-                action={
-                  canTakeCharge(event, family.role) ? <TakeChargeButton event={event} /> : undefined
-                }
-              />
-            ))}
-          </View>
-        )}
-      </View>
+          {events.isPending ? (
+            <EventRowsSkeleton />
+          ) : events.isError ? (
+            <ErrorState
+              error={events.error}
+              retrying={events.isFetching}
+              onRetry={() => void events.refetch()}
+            />
+          ) : listDays.length === 0 ? (
+            <View style={styles.empty}>
+              <AppText color="textSecondary">
+                {t(thisMonth ? 'calendar.nothingLeft' : 'calendar.monthEmpty')}
+              </AppText>
+            </View>
+          ) : (
+            listDays.map((day) => (
+              <View key={dayKey(day)} style={styles.agenda}>
+                <AppText variant="heading" accessibilityRole="header">
+                  {isSameDay(day, today) ? t('calendar.today') : formatDayLong(day, i18n.language)}
+                </AppText>
+                <View style={styles.list}>
+                  {(byDay.get(dayKey(day)) ?? []).map((event) => (
+                    <EventRow
+                      key={event.id}
+                      event={event}
+                      day={day}
+                      names={names}
+                      userId={userId}
+                      plain={!carer}
+                      onPress={() =>
+                        router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } })
+                      }
+                      action={
+                        canTakeCharge(event, family) ? (
+                          <TakeChargeButton event={event} />
+                        ) : undefined
+                      }
+                    />
+                  ))}
+                </View>
+              </View>
+            ))
+          )}
+        </View>
+      )}
     </Screen>
   );
 }
@@ -216,7 +327,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
+  },
+  /** Month or list: two halves of one control, the chosen one filled. */
+  views: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    marginBottom: spacing.lg,
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  viewOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: 44,
+    borderRadius: radii.full,
+  },
+  viewChosen: {
+    backgroundColor: colors.brand,
   },
   title: {
     flex: 1,
@@ -235,6 +368,30 @@ const styles = StyleSheet.create({
   addPressed: {
     backgroundImage: undefined,
     backgroundColor: colors.brandPressed,
+  },
+  toggle: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  togglePressed: {
+    opacity: 0.7,
+  },
+  listView: {
+    gap: spacing.sm,
+  },
+  monthNav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  monthName: {
+    flex: 1,
+    textAlign: 'center',
   },
   agenda: {
     marginTop: spacing.xl,

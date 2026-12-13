@@ -73,6 +73,7 @@ export function canRemoveMember(actorRole: FamilyRole, target: Target): boolean 
 }
 
 /** The owner stays until ownership transfer exists. */
-export function canLeaveFamily(role: FamilyRole): boolean {
-  return role !== 'owner';
+export function canLeaveFamily(role: FamilyRole, kind: MemberKind = 'adult'): boolean {
+  // A child leaving would end the sharing of their location: an adult takes them out.
+  return role !== 'owner' && kind !== 'child';
 }

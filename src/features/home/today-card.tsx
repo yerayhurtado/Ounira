@@ -22,6 +22,11 @@ export type TodayCardProps = {
   names: ReadonlyMap<string, string>;
   /** Whether to offer taking charge when the event has nobody responsible. */
   mayTakeCharge: boolean;
+  /**
+   * For a child or an elder, their own id: the card then says who goes with them,
+   * and leaves out whether anybody is in charge.
+   */
+  companionOf?: string;
   onOpen: (event: FamilyEvent) => void;
   onAdd?: () => void;
 };
@@ -37,6 +42,7 @@ export function TodayCard({
   now,
   names,
   mayTakeCharge,
+  companionOf,
   onOpen,
   onAdd,
 }: TodayCardProps) {
@@ -75,7 +81,18 @@ export function TodayCard({
       ? t('home.tomorrow')
       : formatDayCompact(first, i18n.language, today.year);
   const soon = isToday ? startsIn(event, now) : null;
-  const responsible = responsibleNames(event, names);
+  const responsible =
+    companionOf === undefined
+      ? responsibleNames(event, names)
+      : responsibleNames(
+          {
+            ...event,
+            participants: event.participants.filter(
+              (participant) => participant.userId !== companionOf,
+            ),
+          },
+          names,
+        );
 
   return (
     <View style={styles.card}>
@@ -158,10 +175,12 @@ export function TodayCard({
                 numberOfLines={1}
                 style={styles.pillText}
               >
-                {responsible.join(', ')}
+                {companionOf === undefined
+                  ? responsible.join(', ')
+                  : t('home.hero.with', { names: responsible.join(', ') })}
               </AppText>
             </View>
-          ) : (
+          ) : companionOf !== undefined ? null : (
             <>
               <View style={styles.pill}>
                 <Ionicons name="alert-circle-outline" size={18} color={colors.textOnBrand} />

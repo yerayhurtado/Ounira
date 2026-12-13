@@ -21,6 +21,11 @@ export type EventRowProps = {
   onPress: () => void;
   /** Something to do about this event without opening it, such as taking charge of it. */
   action?: ReactNode;
+  /**
+   * For a child or an elder: no warning that nobody is in charge, and no answer of
+   * their own, since neither is theirs to deal with.
+   */
+  plain?: boolean;
 };
 
 const inChargeSize = 44;
@@ -36,7 +41,15 @@ const statusIcon = {
  * One event in a day's agenda, as a card: who is in charge on the left, what it is in
  * the middle, when on the right. Nobody has to open the event to learn whose job it is.
  */
-export function EventRow({ event, day, names, userId, onPress, action }: EventRowProps) {
+export function EventRow({
+  event,
+  day,
+  names,
+  userId,
+  onPress,
+  action,
+  plain = false,
+}: EventRowProps) {
   const { t, i18n } = useTranslation();
   const time = agendaTime(event, day, i18n.language);
   const timeText = agendaTimeText(time, t);
@@ -47,34 +60,42 @@ export function EventRow({ event, day, names, userId, onPress, action }: EventRo
       ? t('events.responsible', { count: responsible.length, names: responsible.join(', ') })
       : t('events.noResponsible');
 
-  const mine = event.participants.find((participant) => participant.userId === userId);
+  const unowned = responsible.length === 0;
+  const found = event.participants.find((participant) => participant.userId === userId);
+  const mine = plain && found?.isResponsible !== true ? undefined : found;
 
   return (
-    <View style={[styles.card, responsible.length === 0 && styles.cardOpen]}>
+    <View style={[styles.card, unowned && !plain && styles.cardOpen]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('events.rowLabel', {
-          title: event.title,
-          time: timeText,
-          responsible: responsibleText,
-        })}
+        accessibilityLabel={
+          unowned && plain
+            ? t('events.rowLabelPlain', { title: event.title, time: timeText })
+            : t('events.rowLabel', {
+                title: event.title,
+                time: timeText,
+                responsible: responsibleText,
+              })
+        }
         accessibilityHint={mine !== undefined ? t(`events.myStatus.${mine.status}`) : undefined}
         onPress={onPress}
         style={({ pressed }) => [styles.open, pressed && styles.pressed]}
       >
         <View style={styles.main}>
-          <InCharge names={responsible} />
+          <InCharge names={responsible} plain={plain} />
           <View style={styles.text}>
             <AppText variant="bodyStrong" numberOfLines={2}>
               {event.title}
             </AppText>
-            <AppText
-              variant="caption"
-              color={responsible.length > 0 ? 'textSecondary' : 'warning'}
-              numberOfLines={2}
-            >
-              {responsibleText}
-            </AppText>
+            {unowned && plain ? null : (
+              <AppText
+                variant="caption"
+                color={unowned ? 'warning' : 'textSecondary'}
+                numberOfLines={2}
+              >
+                {responsibleText}
+              </AppText>
+            )}
             {event.locationLabel !== null ? (
               <View style={styles.place}>
                 <Ionicons name="location-outline" size={14} color={colors.brand} />
@@ -146,15 +167,17 @@ export function responsibleNames(event: FamilyEvent, names: ReadonlyMap<string, 
 }
 
 /** The person in charge as a round initial. The names are spelled out next to it. */
-function InCharge({ names }: { names: string[] }) {
+function InCharge({ names, plain }: { names: string[]; plain: boolean }) {
   const first = names[0];
   return (
     <View
-      style={[styles.inCharge, first === undefined && styles.inChargeMissing]}
+      style={[styles.inCharge, first === undefined && !plain && styles.inChargeMissing]}
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      {first === undefined ? (
+      {first === undefined && plain ? (
+        <Ionicons name="calendar-outline" size={20} color={colors.brand} />
+      ) : first === undefined ? (
         <Ionicons name="alert" size={20} color={colors.warning} />
       ) : names.length > 1 ? (
         <Ionicons name="people" size={20} color={colors.brand} />

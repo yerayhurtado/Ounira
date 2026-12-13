@@ -10,6 +10,7 @@ export const notificationTypes = [
   'event_added',
   'event_changed',
   'event_cancelled',
+  'event_reminder',
   'event_response',
   'event_charge_taken',
   'location_started',
@@ -26,6 +27,22 @@ export type NotificationType = (typeof notificationTypes)[number];
 export const notificationCategories = ['events', 'responses', 'location', 'family'] as const;
 
 export type NotificationCategory = (typeof notificationCategories)[number];
+
+/**
+ * The kinds of news that can reach someone, by what they are in the family. Location
+ * news goes to the adults who look after others; answers go to whoever writes events,
+ * which a child does not.
+ */
+export function categoriesFor(kind: MemberKind): NotificationCategory[] {
+  switch (kind) {
+    case 'adult':
+      return [...notificationCategories];
+    case 'elder':
+      return ['events', 'responses', 'family'];
+    case 'child':
+      return ['events', 'family'];
+  }
+}
 
 export type NotificationPreferences = Record<NotificationCategory, boolean> & {
   /** Whether news also reaches the phone when the app is closed. */
@@ -76,6 +93,7 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'event_added':
     case 'event_changed':
     case 'event_cancelled':
+    case 'event_reminder':
       return 'events';
     case 'event_response':
     case 'event_charge_taken':
@@ -129,6 +147,7 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
   switch (type) {
     case 'event_added':
     case 'event_changed':
+    case 'event_reminder':
     case 'event_response':
     case 'event_charge_taken':
       return facts.eventId !== undefined ? { screen: 'event', eventId: facts.eventId } : null;

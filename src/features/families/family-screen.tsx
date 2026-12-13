@@ -90,7 +90,7 @@ function FamilyDetails({ family }: { family: Family }) {
       {canManageInvitations(family.role) ? <PendingInvitations family={family} /> : null}
 
       <View style={styles.section}>
-        {canLeaveFamily(family.role) ? (
+        {canLeaveFamily(family.role, family.kind) ? (
           <Button
             label={t('family.leave')}
             variant="destructiveQuiet"
@@ -101,7 +101,7 @@ function FamilyDetails({ family }: { family: Family }) {
           />
         ) : (
           <AppText variant="caption" color="textSecondary">
-            {t('family.ownerCannotLeave')}
+            {t(family.kind === 'child' ? 'family.childCannotLeave' : 'family.ownerCannotLeave')}
           </AppText>
         )}
       </View>

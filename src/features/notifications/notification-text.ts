@@ -54,6 +54,8 @@ export function describeNotification(
         title: t('notifications.types.event_cancelled', { title }),
         detail: when === null ? null : t('notifications.detail.was', { when }),
       };
+    case 'event_reminder':
+      return { title: t('notifications.types.event_reminder', { title }), detail: when };
     case 'event_response':
       return {
         title: t(`notifications.types.event_response_${facts.status ?? 'going'}`, { actor, title }),

@@ -172,7 +172,8 @@
     "leaveConfirmTitle": "Leave {{family}}?",
     "leaveConfirmBody": "You will no longer see what is shared in this family. To come back you will need a new invitation.",
     "ownerCannotLeave": "As the owner, you cannot leave the family for now.",
-    "memberKindAndRole": "{{kind}}, {{role}}"
+    "memberKindAndRole": "{{kind}}, {{role}}",
+    "childCannotLeave": "Only an adult of the family can take you out of it."
   },
   "member": {
     "title": "Person",
@@ -230,7 +231,8 @@
       "nothing": "Nothing on the calendar",
       "now": "Now",
       "inMinutes": "In {{count}} min",
-      "inHours": "In {{count}} h"
+      "inHours": "In {{count}} h",
+      "with": "With {{names}}"
     },
     "stats": {
       "toAnswer": "To answer",
@@ -321,7 +323,12 @@
     "eventCount_other": "{{count}} events",
     "monthCount_one": "{{count}} event this month",
     "monthCount_other": "{{count}} events this month",
-    "monthEmpty": "No events this month"
+    "monthEmpty": "No events this month",
+    "showList": "Show as a list",
+    "showMonth": "Show the month",
+    "nothingLeft": "Nothing else this month.",
+    "month": "Month",
+    "list": "List"
   },
   "location": {
     "updated": {
@@ -449,8 +456,8 @@
       "endTime": "End time: {{value}}",
       "location": "Place",
       "notes": "Notes",
-      "people": "Who takes part?",
-      "peopleHelper": "Mark who the event includes and who is in charge.",
+      "people": "Who is this event for?",
+      "peopleHelper": "A child or an elder only sees the events they are in. Also mark who is in charge.",
       "includes": "Include {{name}}",
       "responsible": "Responsible",
       "responsibleFor": "{{name}} is in charge",
@@ -489,7 +496,8 @@
       "title": "Nobody is in charge yet",
       "body": "If you take it, you're marked as responsible and as going."
     },
-    "youAreInCharge": "You're in charge"
+    "youAreInCharge": "You're in charge",
+    "rowLabelPlain": "{{title}}. {{time}}"
   },
   "errorState": {
     "whatToDo": "What you can do",
@@ -575,7 +583,8 @@
       "location_resumed": "{{name}} is sharing their location again",
       "member_joined": "{{name}} joined the family",
       "role_changed": "{{actor}} changed your role to {{role}}",
-      "kind_changed": "{{actor}} changed your profile to {{kind}}"
+      "kind_changed": "{{actor}} changed your profile to {{kind}}",
+      "event_reminder": "Reminder: “{{title}}”"
     },
     "detail": {
       "now": "Now: {{when}}",

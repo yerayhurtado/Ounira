@@ -187,6 +187,15 @@ Member kinds (`KindChoice`, member screen):
 - Under a person's role, the member screen has "Profile": adult, child, elder, each with a line saying what choosing it does, location included. Only the owner and admins can change it, and only for members and viewers.
 - In the roster a child or an elder is named as such before their role. Words used: "Persona adulta", "Menor", "Persona mayor".
 
+What each kind of person sees (decided 2026-12-14). Everyone has the same app and the same four tabs; what differs is how much of the family's life is put in front of them. What must not be seen is withheld by the database, not hidden by the screen.
+- Home. An adult gets the whole panel: today, what waits for their answer, what has nobody in charge, the coming days. A child or an elder gets their own day: the next thing they have, with who goes with them ("Con Jordi"), and their own coming days. No counters, nothing to answer, nothing about who is missing.
+- Calendar. One control under the title switches between "Mes" and "Lista". An elder starts on the list, which reads better in large print than a grid of small days; everyone else on the month. A child or an elder finds only their own events in either.
+- Events. An adult is asked "¿Vas a ir?"; a child or an elder is not: they are in the event, and it says who is in charge. Edit and delete show only to whoever may use them: adults by role, an elder on the events they wrote, a child never. "Sin responsable" and "Me encargo" are shown to adults only.
+- The form asks "¿De quién es este evento?", and says under it that a child or an elder only sees the events they are in.
+- The middle button of the tab bar is not drawn for someone who can add nothing (a child, a read-only member); the four tabs then share the bar. An elder is offered "Evento" only.
+- Family. A child has no "leave" button: a line says that only an adult can take them out.
+- Notification preferences list only the kinds of news that can reach the person: a child has events and family; an elder also the answers to their events; an adult all four.
+
 Larger print for elders (`src/theme/display-scale.ts`):
 - When the active family is one where the person is an elder, the whole app is drawn 25% larger: every text, the height of buttons, fields and the tab bar, and the writing inside fields. Cards grow with their content.
 - It is one scale for the whole app, applied in `AppText`, so no screen opts in or out. A text that sets its own size is enlarged too. The few places with no room to grow set a limit (`maxDisplayScale`).

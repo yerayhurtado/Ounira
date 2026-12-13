@@ -16,7 +16,7 @@ import { requestCalendarDay } from './calendar-focus';
 import { EventForm } from './event-form';
 import { eventWhen, whenText } from './event-format';
 import { formFromEvent, newEventForm } from './event-form-model';
-import { canEditEvents } from './permissions';
+import { canChangeEvent, canEditEvents } from './permissions';
 import type { FamilyEvent } from './types';
 import { useCreateEvent, useEvent, useUpdateEvent } from './use-events';
 import { EventFormSkeleton } from './event-skeletons';
@@ -48,7 +48,7 @@ export function NewEventScreen({ day }: { day?: string }) {
     );
   });
 
-  if (canEditEvents(family.role) && members.isSuccess) {
+  if (canEditEvents(family) && members.isSuccess) {
     return (
       <EventForm
         initial={initial}
@@ -79,7 +79,7 @@ export function NewEventScreen({ day }: { day?: string }) {
 
   return (
     <Screen scroll hasHeader>
-      {!canEditEvents(family.role) ? (
+      {!canEditEvents(family) ? (
         <InlineMessage tone="info">{t('events.form.viewerNotice')}</InlineMessage>
       ) : members.isError ? (
         <ErrorState
@@ -127,8 +127,8 @@ function EditEvent({ event }: { event: FamilyEvent }) {
   // background must not overwrite what the person is typing.
   const [initial] = useState(() => formFromEvent(event));
 
-  const role = families.find((family) => family.id === event.familyId)?.role;
-  const mayEdit = role !== undefined && canEditEvents(role);
+  const membership = families.find((family) => family.id === event.familyId);
+  const mayEdit = canChangeEvent(event, membership, userId);
 
   if (mayEdit && members.isSuccess) {
     return (

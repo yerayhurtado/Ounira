@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "android": {
       "predictiveBackGestureEnabled": false,
-      "package": "ounira.app"
+      "package": "app.ounira"
     },
     "web": {
       "output": "single"
@@ -60,7 +60,7 @@
       "ca": "./assets/permissions/ca.json"
     },
     "ios": {
-      "bundleIdentifier": "ounira.app"
+      "bundleIdentifier": "app.ounira"
     }
   }
 }

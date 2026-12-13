@@ -40,7 +40,7 @@ export default function TabsLayout() {
   const [creating, setCreating] = useState(false);
 
   // These decide what is offered. Whether each thing can really be done is the database's call.
-  const addEvent = canEditEvents(family.role)
+  const addEvent = canEditEvents(family)
     ? () => {
         setCreating(false);
         router.push('/event/new');
@@ -57,7 +57,13 @@ export default function TabsLayout() {
     <>
       <Tabs
         tabBar={(props) => (
-          <AppTabBar {...props} createLabel={t('tabs.add')} onCreate={() => setCreating(true)} />
+          <AppTabBar
+            {...props}
+            createLabel={t('tabs.add')}
+            onCreate={
+              addEvent !== undefined || invite !== undefined ? () => setCreating(true) : undefined
+            }
+          />
         )}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
       >

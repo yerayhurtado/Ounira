@@ -199,3 +199,29 @@ describe('how close an event is', () => {
     expect(startsIn(far, at(8))).toBeNull();
   });
 });
+
+describe('for someone the family looks after', () => {
+  const mine = event({ title: 'My check-up', participants: [me('pending'), ben] });
+  const theirs = event({ title: 'Lawyer', startsAt: local(10, 18), endsAt: local(10, 19) });
+  const open = event({
+    title: 'Nobody yet',
+    startsAt: local(12, 9),
+    endsAt: local(12, 10),
+    participants: [me('going')],
+  });
+
+  it('shows only the events the person takes part in, and asks them for no answer', () => {
+    const board = buildDashboard([mine, theirs, open], today, now, 'ana', true);
+
+    expect(titles(board.today)).toEqual(['My check-up']);
+    expect(board.toAnswer).toEqual([]);
+    expect(board.upcoming.flatMap((day) => titles(day.events))).toEqual(['Nobody yet']);
+  });
+
+  it("never lists events waiting for somebody to take charge: that is the adults' concern", () => {
+    expect(buildDashboard([mine, theirs, open], today, now, 'ana', true).unassigned).toEqual([]);
+    expect(titles(buildDashboard([mine, theirs, open], today, now, 'ana').unassigned)).toEqual([
+      'Nobody yet',
+    ]);
+  });
+});

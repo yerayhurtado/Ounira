@@ -172,7 +172,8 @@
     "leaveConfirmTitle": "Vols sortir de {{family}}?",
     "leaveConfirmBody": "Deixaràs de veure el que es comparteix en aquesta família. Per tornar-hi necessitaràs una nova invitació.",
     "ownerCannotLeave": "Com a titular, de moment no pots sortir de la família.",
-    "memberKindAndRole": "{{kind}}, {{role}}"
+    "memberKindAndRole": "{{kind}}, {{role}}",
+    "childCannotLeave": "Només una persona adulta de la família te'n pot treure."
   },
   "member": {
     "title": "Persona",
@@ -230,7 +231,8 @@
       "nothing": "No hi ha res al calendari",
       "now": "Ara",
       "inMinutes": "D'aquí a {{count}} min",
-      "inHours": "D'aquí a {{count}} h"
+      "inHours": "D'aquí a {{count}} h",
+      "with": "Amb {{names}}"
     },
     "stats": {
       "toAnswer": "Per respondre",
@@ -321,7 +323,12 @@
     "eventCount_other": "{{count}} esdeveniments",
     "monthCount_one": "{{count}} esdeveniment aquest mes",
     "monthCount_other": "{{count}} esdeveniments aquest mes",
-    "monthEmpty": "Cap esdeveniment aquest mes"
+    "monthEmpty": "Cap esdeveniment aquest mes",
+    "showList": "Mostra com a llista",
+    "showMonth": "Mostra el mes",
+    "nothingLeft": "No queda res aquest mes.",
+    "month": "Mes",
+    "list": "Llista"
   },
   "location": {
     "updated": {
@@ -449,8 +456,8 @@
       "endTime": "Hora de fi: {{value}}",
       "location": "Lloc",
       "notes": "Notes",
-      "people": "Qui hi participa?",
-      "peopleHelper": "Marca qui inclou l'esdeveniment i qui se n'encarrega.",
+      "people": "De qui és aquest esdeveniment?",
+      "peopleHelper": "Un menor o una persona gran només veu els esdeveniments en què és. Marca també qui se n'encarrega.",
       "includes": "Inclou {{name}}",
       "responsible": "Responsable",
       "responsibleFor": "{{name}} se n'encarrega",
@@ -489,7 +496,8 @@
       "title": "Encara no se n'encarrega ningú",
       "body": "Si te n'encarregues, quedes com a responsable i com que hi vas."
     },
-    "youAreInCharge": "Te n'encarregues"
+    "youAreInCharge": "Te n'encarregues",
+    "rowLabelPlain": "{{title}}. {{time}}"
   },
   "errorState": {
     "whatToDo": "Què pots fer",
@@ -575,7 +583,8 @@
       "location_resumed": "{{name}} torna a compartir la seva ubicació",
       "member_joined": "{{name}} s'ha unit a la família",
       "role_changed": "{{actor}} ha canviat el teu rol a {{role}}",
-      "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}"
+      "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}",
+      "event_reminder": "Recordatori: «{{title}}»"
     },
     "detail": {
       "now": "Ara: {{when}}",

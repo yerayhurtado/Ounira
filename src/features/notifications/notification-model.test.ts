@@ -2,6 +2,7 @@ import i18n from '@/lib/i18n';
 
 import {
   ageOf,
+  categoriesFor,
   categoryOf,
   destinationOf,
   notificationTypes,
@@ -153,6 +154,7 @@ describe('categories and age', () => {
       'events',
       'events',
       'events',
+      'events',
       'responses',
       'responses',
       'location',
@@ -174,5 +176,23 @@ describe('categories and age', () => {
     expect(describeAge(i18n.t, '2027-03-01T10:00:00Z', new Date('2027-03-03T11:00:00Z'))).toBe(
       '2 days ago',
     );
+  });
+});
+
+describe('categoriesFor', () => {
+  it('offers each person the kinds of news that can reach them', () => {
+    expect(categoriesFor('adult')).toEqual(['events', 'responses', 'location', 'family']);
+    expect(categoriesFor('elder')).toEqual(['events', 'responses', 'family']);
+    expect(categoriesFor('child')).toEqual(['events', 'family']);
+  });
+});
+
+describe('a reminder', () => {
+  it('is news about an event, says which, and leads to it', () => {
+    const reminder = notification('event_reminder', { ...event, lead: 'day' });
+
+    expect(categoryOf('event_reminder')).toBe('events');
+    expect(destinationOf(reminder)).toEqual({ screen: 'event', eventId: 'e1' });
+    expect(describeNotification(i18n.t, reminder, 'en').title).toContain('Reminder');
   });
 });

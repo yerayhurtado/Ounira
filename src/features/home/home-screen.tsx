@@ -70,15 +70,17 @@ export function HomeScreen() {
   useFocusEffect(useCallback(() => setNow(new Date()), []));
   useRefreshEventsOnFocus(family.id);
 
+  // An adult runs the family's days; a child or an elder is shown their own.
+  const carer = family.kind === 'adult';
   const today = localDay(now);
   const events = useEventsWindow(family.id, today, upcomingDays);
   // Only needed when the coming days are empty: then the next event may be further away.
   const board =
-    events.data !== undefined ? buildDashboard(events.data, today, now, userId) : undefined;
+    events.data !== undefined ? buildDashboard(events.data, today, now, userId, !carer) : undefined;
   const nothingSoon = board !== undefined && board.next === null && board.upcoming.length === 0;
-  const later = useNextEvent(family.id, nothingSoon);
+  const later = useNextEvent(family.id, nothingSoon && carer);
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
-  const mayEdit = canEditEvents(family.role);
+  const mayEdit = canEditEvents(family);
 
   const openEvent = (event: FamilyEvent) =>
     router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } });
@@ -113,6 +115,8 @@ export function HomeScreen() {
             now={now}
             names={names}
             mayEdit={mayEdit}
+            carer={carer}
+            userId={userId}
             onOpen={openEvent}
             onAdd={addEvent}
             onSeeCalendar={() => router.navigate('/calendar')}
@@ -138,6 +142,8 @@ function Board({
   now,
   names,
   mayEdit,
+  carer,
+  userId,
   onOpen,
   onAdd,
   onSeeCalendar,
@@ -149,6 +155,9 @@ function Board({
   now: Date;
   names: ReadonlyMap<string, string>;
   mayEdit: boolean;
+  /** An adult: shown what the whole family has pending, not only their own day. */
+  carer: boolean;
+  userId: string;
   onOpen: (event: FamilyEvent) => void;
   onAdd: () => void;
   onSeeCalendar: () => void;
@@ -173,26 +182,29 @@ function Board({
           today={today}
           now={now}
           names={names}
-          mayTakeCharge={mayEdit}
+          mayTakeCharge={mayEdit && carer}
+          companionOf={carer ? undefined : userId}
           onOpen={onOpen}
           onAdd={mayEdit ? onAdd : undefined}
         />
       </Animated.View>
 
-      <Animated.View style={[styles.stats, entrance.rise(1, 16)]}>
-        <Stat
-          label={t('home.stats.toAnswer')}
-          count={board.toAnswer.length}
-          icon="chatbubble-ellipses-outline"
-          tone={{ gradient: 'sage', text: 'brand' }}
-        />
-        <Stat
-          label={t('home.stats.unassigned')}
-          count={board.unassigned.length}
-          icon="hand-left-outline"
-          tone={{ gradient: 'warm', text: 'warning' }}
-        />
-      </Animated.View>
+      {carer ? (
+        <Animated.View style={[styles.stats, entrance.rise(1, 16)]}>
+          <Stat
+            label={t('home.stats.toAnswer')}
+            count={board.toAnswer.length}
+            icon="chatbubble-ellipses-outline"
+            tone={{ gradient: 'sage', text: 'brand' }}
+          />
+          <Stat
+            label={t('home.stats.unassigned')}
+            count={board.unassigned.length}
+            icon="hand-left-outline"
+            tone={{ gradient: 'warm', text: 'warning' }}
+          />
+        </Animated.View>
+      ) : null}
 
       <Animated.View style={[styles.sections, entrance.rise(2, 16)]}>
         {board.toAnswer.length > 0 ? (
@@ -237,6 +249,7 @@ function Board({
               showDate={false}
               events={board.alsoToday}
               names={names}
+              plain={!carer}
               onOpen={onOpen}
             />
           </Section>
@@ -261,6 +274,7 @@ function Board({
                 dayText={dayText(day)}
                 events={events}
                 names={names}
+                plain={!carer}
                 onOpen={onOpen}
               />
             ))

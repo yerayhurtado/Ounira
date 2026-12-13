@@ -11,11 +11,12 @@ import {
   Skeleton,
   SkeletonCard,
 } from '@/components/ui';
+import { useActiveFamily } from '@/features/families/active-family-provider';
 import { toAppErrorCode } from '@/lib/errors';
 import { openNotificationSettings } from '@/lib/notifications/device-push';
 import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
-import { notificationCategories, type NotificationPreferences } from './notification-model';
+import { categoriesFor, type NotificationPreferences } from './notification-model';
 import { useNotificationPreferences, useSaveNotificationPreferences } from './use-notifications';
 import { usePushPermission } from './use-push';
 
@@ -24,6 +25,7 @@ export function NotificationPreferencesScreen() {
   const { t } = useTranslation();
   const preferences = useNotificationPreferences();
   const save = useSaveNotificationPreferences();
+  const kind = useActiveFamily().activeFamily?.kind ?? 'adult';
   const { permission, ask } = usePushPermission();
 
   if (preferences.data === undefined) {
@@ -49,6 +51,7 @@ export function NotificationPreferencesScreen() {
   }
 
   const chosen = preferences.data;
+  const categories = categoriesFor(kind);
   const change = (key: keyof NotificationPreferences) => (value: boolean) =>
     save.mutate({ ...chosen, [key]: value });
 
@@ -66,7 +69,7 @@ export function NotificationPreferencesScreen() {
       <View style={styles.content}>
         <AppText color="textSecondary">{t('notifications.preferences.intro')}</AppText>
         <View style={styles.card}>
-          {notificationCategories.map((category, index) => (
+          {categories.map((category, index) => (
             <Choice
               key={category}
               first={index === 0}

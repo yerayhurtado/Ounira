@@ -89,7 +89,32 @@ Events and attendance, as decided on 2026-12-13 and tested in Phase 2
 | Edit or delete any event of the family, whoever wrote it | Yes | Yes | Yes | No |
 | Answer their own attendance, when they take part | Yes | Yes | Yes | Yes |
 
-- There are no private events: every member of a family sees all of its events.
+These are the rules by role, and they hold for adults. What a person is in the family
+(their kind) narrows them (decided 2026-12-14):
+
+| | Adult | Elder | Child |
+| --- | --- | --- | --- |
+| Reads | Every event of the family | The events they are in, and those they wrote | The events they are in |
+| Creates an event | By role | By role | No |
+| Edits or deletes | By role, any event | Only the events they wrote | No |
+| Takes charge of an event | By role | Only in the events they wrote | No |
+| Answers attendance | Yes | No: they are simply in it | No: they are simply in it |
+| Leaves the family | Yes (not the owner) | Yes | No: an adult takes them out |
+
+- An event belongs to the people chosen for it. A child or an elder never reads an event
+  they are not in, nor who takes part in it: the row-level rule on `events` asks
+  `private.can_see_event`, and the rule on participants follows from it. This is what
+  keeps one person's appointment out of another's phone, and an adults' matter out of a
+  child's.
+- A child or an elder is not asked whether they are coming. Their place in an event is
+  written as `going` and stays so, also when the time of the event changes; their own
+  "no" or "maybe" is refused. An adult who becomes a child or an elder stops being
+  waited for.
+- The rules by kind are guards on the tables themselves (triggers on `events`,
+  `event_participants` and `family_members`), so they hold whatever function does the
+  writing.
+- A child cannot leave a family on their own, because leaving would end the sharing of
+  their location. An adult removes them, or changes their kind.
 - Nobody can answer attendance for someone else.
 - Only members of the event's family can be participants. A person who leaves or is
   removed stops taking part in that family's events, and keeps no rights over the
@@ -153,9 +178,9 @@ How it starts and stops:
   decides who is a child or an elder; the phone in that person's hand is what shares.
 - An elder can pause and resume (`pause_location_share`). Pausing erases the position,
   and the adults see that it is paused.
-- A child cannot pause. For a child it ends when an adult changes their kind back to
-  adult, or when they leave the family or are removed. In both cases the row and its
-  position are deleted by a trigger.
+- A child cannot pause, and cannot leave the family on their own. For a child it ends
+  when an adult changes their kind back to adult or removes them from the family. In
+  both cases the row and its position are deleted by a trigger.
 - The operating system can always take the permission away. The app then says so on that
   phone, and the adults see a position that stops being updated.
 
@@ -273,6 +298,10 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - A child or an elder, or an adult of another family, attempts to read someone's location.
 - An adult attempts to start, pause or feed a share on someone else's behalf.
 - A child attempts to pause or delete their own share.
+- A child attempts to leave the family, to end the sharing of their location.
+- A child or an elder attempts to read an event they are not in, or who takes part in it.
+- A child attempts to create, change or delete an event; an elder, one somebody else wrote.
+- A child or an elder attempts to answer that they are not coming.
 - A share is paused, or the person becomes an adult or leaves, but coordinates remain readable.
 - User changes active family while a mutation is in progress.
 - Client manipulates role or ownership fields.

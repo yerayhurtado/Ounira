@@ -109,6 +109,16 @@ describe('family permissions', () => {
   });
 
   it('lets everyone but the owner leave', () => {
-    expect(familyRoles.filter(canLeaveFamily)).toEqual(['admin', 'member', 'viewer']);
+    expect(familyRoles.filter((role) => canLeaveFamily(role))).toEqual([
+      'admin',
+      'member',
+      'viewer',
+    ]);
+  });
+
+  it('does not let a child leave on their own: an adult takes them out', () => {
+    expect(canLeaveFamily('member', 'child')).toBe(false);
+    expect(canLeaveFamily('viewer', 'child')).toBe(false);
+    expect(canLeaveFamily('member', 'elder')).toBe(true);
   });
 });

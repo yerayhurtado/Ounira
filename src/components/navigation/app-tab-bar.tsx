@@ -18,7 +18,8 @@ import {
 export type AppTabBarProps = BottomTabBarProps & {
   /** Accessible name of the middle button. */
   createLabel: string;
-  onCreate: () => void;
+  /** Leave undefined for someone who can add nothing: the bar then has no middle button. */
+  onCreate?: () => void;
 };
 
 const barMaxWidth = 480;
@@ -119,16 +120,18 @@ export function AppTabBar({
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.fade]} />
       <View role="tablist" style={styles.bar}>
         {state.routes.slice(0, half).map((_, index) => tab(index))}
-        <View style={styles.createSlot}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={createLabel}
-            onPress={onCreate}
-            style={({ pressed }) => [styles.create, pressed && styles.createPressed]}
-          >
-            <Ionicons name="add" size={28} color={colors.textOnBrand} />
-          </Pressable>
-        </View>
+        {onCreate !== undefined ? (
+          <View style={styles.createSlot}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={createLabel}
+              onPress={onCreate}
+              style={({ pressed }) => [styles.create, pressed && styles.createPressed]}
+            >
+              <Ionicons name="add" size={28} color={colors.textOnBrand} />
+            </Pressable>
+          </View>
+        ) : null}
         {state.routes.slice(half).map((_, index) => tab(half + index))}
       </View>
     </View>

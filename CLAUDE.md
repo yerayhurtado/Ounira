@@ -38,6 +38,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Any authenticated user may create a family and invite other people, subject to sensible abuse protections.
 - Location is for the people a family looks after. Each member of a family is an adult, a child or an elder (decided 2026-12-13). A child's or an elder's own phone shares where they are, continuously and in the background, with the adults of that family and with nobody else. It is turned on from that person's phone, an elder can pause it, and only the latest position is kept. Adults do not share their location. Do not retain location history.
 - An elder sees the whole app in larger print (text, buttons, fields).
+- What a person sees and does follows their kind (decided 2026-12-14). An event belongs to the people chosen for it. An adult sees the family's whole calendar; a child or an elder sees only the events they are in. A child or an elder is not asked whether they are coming: the event is made for them, shows on their phone, and they are reminded of it. A child creates and changes nothing. An elder may write events, and change only those. A child cannot leave a family on their own; an adult takes them out.
 - Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
 - Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
 - Keep the product useful when location permission is denied or unavailable.
@@ -130,7 +131,7 @@ Treat family data as private. Every read and write must be scoped to an authoriz
 Location:
 - Only children and elders of a family share, and only with the adults of that family. Never with non-members, never with other children or elders, never across families.
 - It starts on the person's own phone, which must say plainly who will see it and that it also works with the app closed. Nobody can start it or send a position on someone else's behalf.
-- An elder can pause it at any time, and the adults see that it is paused. A child cannot; it ends when an adult changes the child's kind or the child leaves the family.
+- An elder can pause it at any time, and the adults see that it is paused. A child cannot; it ends when an adult changes the child's kind or takes the child out of the family. A child cannot leave a family on their own.
 - The phone must always show that it is being located (system indicator or notification).
 - Keep only the latest position. Do not store a location trail.
 

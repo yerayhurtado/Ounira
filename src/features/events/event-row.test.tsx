@@ -98,4 +98,17 @@ describe('EventRow', () => {
     expect(act).toHaveBeenCalledTimes(1);
     expect(open).not.toHaveBeenCalled();
   });
+
+  it('spares a child or an elder what is not theirs to deal with', async () => {
+    const open = event({
+      participants: [{ userId: 'ben', status: 'pending', isResponsible: false }],
+    });
+    await render(
+      <EventRow event={open} day={day} names={names} userId="ben" onPress={jest.fn()} plain />,
+    );
+
+    expect(screen.queryByText(i18n.t('events.noResponsible'))).toBeNull();
+    expect(screen.queryByText(i18n.t('events.myStatus.pending'))).toBeNull();
+    expect(screen.getByRole('button', { name: /^School pickup\. [^.]*$/ })).toBeOnTheScreen();
+  });
 });

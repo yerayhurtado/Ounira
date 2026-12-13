@@ -22,6 +22,8 @@ export type AgendaCardProps = {
   events: FamilyEvent[];
   names: ReadonlyMap<string, string>;
   onOpen: (event: FamilyEvent) => void;
+  /** For a child or an elder: says who is in charge, and nothing when nobody is. */
+  plain?: boolean;
 };
 
 /**
@@ -37,6 +39,7 @@ export function AgendaCard({
   events,
   names,
   onOpen,
+  plain = false,
 }: AgendaCardProps) {
   const { t, i18n } = useTranslation();
 
@@ -63,17 +66,21 @@ export function AgendaCard({
             <Pressable
               key={event.id}
               accessibilityRole="button"
-              accessibilityLabel={t('events.rowLabel', {
-                title: event.title,
-                time: timeText,
-                responsible:
-                  responsible.length > 0
-                    ? t('events.responsible', {
-                        count: responsible.length,
-                        names: responsibleText,
-                      })
-                    : responsibleText,
-              })}
+              accessibilityLabel={
+                responsible.length === 0 && plain
+                  ? t('events.rowLabelPlain', { title: event.title, time: timeText })
+                  : t('events.rowLabel', {
+                      title: event.title,
+                      time: timeText,
+                      responsible:
+                        responsible.length > 0
+                          ? t('events.responsible', {
+                              count: responsible.length,
+                              names: responsibleText,
+                            })
+                          : responsibleText,
+                    })
+              }
               onPress={() => onOpen(event)}
               style={({ pressed }) => [
                 styles.line,
@@ -91,14 +98,16 @@ export function AgendaCard({
                       {timeText}
                     </AppText>
                   </View>
-                  <AppText
-                    variant="caption"
-                    color={responsible.length > 0 ? 'textSecondary' : 'warning'}
-                    numberOfLines={1}
-                    style={styles.who}
-                  >
-                    {responsibleText}
-                  </AppText>
+                  {responsible.length === 0 && plain ? null : (
+                    <AppText
+                      variant="caption"
+                      color={responsible.length > 0 ? 'textSecondary' : 'warning'}
+                      numberOfLines={1}
+                      style={styles.who}
+                    >
+                      {responsibleText}
+                    </AppText>
+                  )}
                 </View>
               </View>
               <View
