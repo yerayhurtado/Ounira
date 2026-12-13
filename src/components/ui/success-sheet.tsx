@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Modal, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAnimatedValue, useNativeDriver } from '@/lib/motion/entrance';
 import { colors, duration, easing, maxContentWidth, radii, spacing } from '@/theme';
 
 import { AppText } from './app-text';
@@ -16,12 +17,6 @@ export type SuccessSheetProps = {
   onAction: () => void;
 };
 
-const useNativeDriver = Platform.OS !== 'web';
-
-/** One animated value that lives as long as the component. */
-function useAnimatedValue(initial: number): Animated.Value {
-  return useState(() => new Animated.Value(initial))[0];
-}
 const sheetTravel = 360;
 const badgeSize = 72;
 

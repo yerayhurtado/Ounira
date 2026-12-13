@@ -8,6 +8,7 @@ import { AppText, Button, InlineMessage, PasswordField, TextField } from '@/comp
 import { toAppErrorCode } from '@/lib/errors';
 import { fallbackLanguage, isAppLanguage } from '@/lib/i18n';
 import { getDeviceTimezone } from '@/lib/i18n/device';
+import { useCompactHeight } from '@/lib/layout/use-compact-height';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
 import {
   passwordMinLength,
@@ -24,6 +25,7 @@ import { requestSignUpCelebration } from './sign-up-celebration';
 export function SignUpScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const compact = useCompactHeight();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,8 +82,13 @@ export function SignUpScreen() {
   }
 
   return (
-    <AuthFrame photo="signUp" title={t('auth.signUp.title')} subtitle={t('auth.signUp.subtitle')}>
-      <View style={styles.form}>
+    <AuthFrame
+      photo="signUp"
+      title={t('auth.signUp.title')}
+      // Three fields leave little room on a short phone: the explanations give way.
+      subtitle={compact ? undefined : t('auth.signUp.subtitle')}
+    >
+      <View style={[styles.form, compact && styles.formCompact]}>
         {signUpMutation.isError ? (
           <InlineMessage tone="error">
             {t(`errors.${toAppErrorCode(signUpMutation.error)}`)}
@@ -89,7 +96,7 @@ export function SignUpScreen() {
         ) : null}
         <TextField
           label={t('auth.signUp.name')}
-          helper={t('auth.signUp.nameHelper')}
+          helper={compact ? undefined : t('auth.signUp.nameHelper')}
           value={displayName}
           onChangeText={setDisplayName}
           error={submitted ? fieldIssueMessage(t, nameIssue) : undefined}
@@ -112,7 +119,7 @@ export function SignUpScreen() {
         />
         <PasswordField
           label={t('auth.password')}
-          helper={t('auth.signUp.passwordHelper', { min: passwordMinLength })}
+          helper={compact ? undefined : t('auth.signUp.passwordHelper', { min: passwordMinLength })}
           value={password}
           onChangeText={setPassword}
           error={submitted ? fieldIssueMessage(t, passwordIssue) : undefined}
@@ -142,6 +149,9 @@ export function SignUpScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.lg,
+  },
+  formCompact: {
+    gap: spacing.md,
   },
   alternative: {
     // One line where it fits; the link drops below the question at large text sizes.

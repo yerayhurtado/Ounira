@@ -1,13 +1,15 @@
 import type { TextStyle } from 'react-native';
 
 /**
- * Names registered by `useFonts` in the root layout. Three weights only:
- * the design system asks us to avoid a wide spread of font weights.
+ * Names registered by `useFonts` in the root layout. Three weights of the interface
+ * typeface only: the design system asks us to avoid a wide spread of font weights.
  */
 export const fontFamily = {
   regular: 'Manrope_400Regular',
   medium: 'Manrope_500Medium',
   semibold: 'Manrope_600SemiBold',
+  /** The product name only. Never used for interface text. */
+  wordmark: 'Comfortaa_700Bold',
 } as const;
 
 export const typography = {

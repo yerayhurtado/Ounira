@@ -10,7 +10,8 @@ redraw these files.
 | `logo-monochrome.jpg` | Charcoal symbol, white background     | White, when no color  |
 
 All three are 1024 × 1024 JPEGs without transparency and with the same geometry.
-They contain the symbol only; there is no version with the name.
+They contain the symbol only; there is no version with the name. The name is set by
+the app as a wordmark: "ounira" in lowercase Comfortaa Bold.
 
 In the app they are used only through `src/components/brand/logo.tsx`.
 

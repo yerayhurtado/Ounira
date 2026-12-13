@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, InlineMessage, PasswordField, TextField } from '@/components/ui';
 import { toAppErrorCode } from '@/lib/errors';
+import { useCompactHeight } from '@/lib/layout/use-compact-height';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
 import {
   emailCodeLength,
@@ -26,6 +27,8 @@ import { completePasswordReset, requestPasswordReset } from './auth-repository';
 export function ForgotPasswordScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  // On a short phone the hints under the fields give way so the form fits.
+  const compact = useCompactHeight();
   const [email, setEmail] = useState('');
   /** The address a code was sent to. Null until the first step is done. */
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -75,10 +78,11 @@ export function ForgotPasswordScreen() {
     return (
       <AuthFrame
         photo="recovery"
+        contentKey="request"
         title={t('auth.recovery.title')}
         subtitle={t('auth.recovery.subtitle')}
       >
-        <View style={styles.form}>
+        <View style={[styles.form, compact && styles.formCompact]}>
           {request.isError ? (
             <InlineMessage tone="error">
               {t(`errors.${toAppErrorCode(request.error)}`)}
@@ -111,10 +115,11 @@ export function ForgotPasswordScreen() {
   return (
     <AuthFrame
       photo="recovery"
+      contentKey="reset"
       title={t('auth.recovery.codeTitle')}
       subtitle={t('auth.recovery.codeSubtitle', { email: sentTo })}
     >
-      <View style={styles.form}>
+      <View style={[styles.form, compact && styles.formCompact]}>
         {reset.isError ? (
           <InlineMessage tone="error">{t(`errors.${toAppErrorCode(reset.error)}`)}</InlineMessage>
         ) : resendCount > 0 && request.isSuccess ? (
@@ -122,7 +127,7 @@ export function ForgotPasswordScreen() {
         ) : null}
         <TextField
           label={t('auth.recovery.code')}
-          helper={t('auth.recovery.codeHelper', { length: emailCodeLength })}
+          helper={compact ? undefined : t('auth.recovery.codeHelper', { length: emailCodeLength })}
           value={code}
           onChangeText={(value) => {
             setCode(value.replace(/\D/g, '').slice(0, emailCodeLength));
@@ -137,7 +142,7 @@ export function ForgotPasswordScreen() {
         />
         <PasswordField
           label={t('auth.recovery.newPassword')}
-          helper={t('auth.signUp.passwordHelper', { min: passwordMinLength })}
+          helper={compact ? undefined : t('auth.signUp.passwordHelper', { min: passwordMinLength })}
           value={password}
           onChangeText={setPassword}
           error={submitted ? fieldIssueMessage(t, passwordIssue) : undefined}
@@ -174,6 +179,9 @@ export function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.lg,
+  },
+  formCompact: {
+    gap: spacing.md,
   },
   alternative: {
     alignItems: 'center',

@@ -48,7 +48,8 @@ If an asset is missing, ask before generating or replacing it.
 
 What the supplied files are, as measured:
 - Format: 1024 × 1024 JPEG, RGB, no transparency. Each file therefore includes its background, and a variant can only be placed on the matching surface: `primary` and `monochrome` on white (`surface`), `reverse` on forest green (`brand`).
-- Content: the symbol only. There is no file that includes the name. Where the name is needed, the app sets "Ounira" in the interface typeface next to the unmodified symbol.
+- Content: the symbol only. There is no file that includes the name. Where the name is needed, the app sets the wordmark, "ounira" in lowercase Comfortaa Bold, next to the unmodified symbol (`Wordmark` and `LogoLockup` in `src/components/brand/logo.tsx`).
+- Over photographs the wordmark is used alone, in white, on a soft shade. The symbol cannot be placed on a picture until a version with a transparent background exists: with the current files it would sit in a white or green box.
 - Geometry: identical in all three. The symbol occupies x 190–832 and y 134–890 of the canvas, which leaves at least 13% clear space on every side. Using the whole canvas, uncropped, is what preserves that clear space.
 - Colors: forest green `#165A2B` (reverse background; the primary symbol measures `#185B2C`, within JPEG tolerance), charcoal `#1E2422`, white `#FEFEFE`.
 
@@ -89,6 +90,8 @@ Use a highly legible modern sans-serif such as Inter, Geist or Manrope, subject 
 
 The app currently uses Manrope (SIL Open Font License) in three weights: regular, medium and semibold. The choice is isolated in `src/theme/typography.ts` and the root layout.
 
+The wordmark is the one exception: the product name is set in Comfortaa Bold (SIL Open Font License), lowercase. That typeface is never used for interface text.
+
 Hierarchy:
 - Display/page title: confident, clear, not oversized.
 - Section title: medium or semibold.
@@ -116,6 +119,14 @@ Avoid excessive font weights and all-caps labels.
 - Motion should clarify state changes, navigation and feedback.
 - Avoid decorative animation loops.
 - Respect reduced-motion preferences.
+
+As built for the welcome and sign-in screens:
+- Things arrive from below: a panel slides up into place, then its content fades in while rising a short distance, one block shortly after the other. Durations and curves come from `src/theme/motion.ts`; the shared pieces are in `src/lib/motion/entrance.ts`.
+- A photograph fades in while easing back from very slightly enlarged.
+- On the welcome screens the text follows the swipe: it rises into place as its slide arrives and leaves upwards.
+- With reduced motion on, everything fades in together and nothing moves.
+- These screens are laid out to fit the screen exactly: the photograph takes the height the content leaves free. Scrolling only switches on when it is the one way to reach a field (keyboard up, very large text, or a very short screen).
+- Panel edges: the green welcome panel fades into its photograph; the form panel on the sign-in screens keeps a defined rounded edge, because a form reads better on a clear surface and a pale fade washes out the picture.
 
 ## 7. Component principles
 

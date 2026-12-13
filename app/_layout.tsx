@@ -1,5 +1,6 @@
 import '@/lib/i18n';
 
+import { Comfortaa_700Bold } from '@expo-google-fonts/comfortaa/700Bold';
 import {
   Manrope_400Regular,
   Manrope_500Medium,
@@ -37,6 +38,7 @@ function RootNavigator() {
     Manrope_400Regular,
     Manrope_500Medium,
     Manrope_600SemiBold,
+    Comfortaa_700Bold,
   });
 
   // If the fonts fail to load the app still opens, falling back to the system font.

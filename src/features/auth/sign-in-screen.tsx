@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, InlineMessage, PasswordField, TextField } from '@/components/ui';
 import { toAppErrorCode } from '@/lib/errors';
+import { useCompactHeight } from '@/lib/layout/use-compact-height';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
 import { validateEmail, validateRequired } from '@/lib/validation/rules';
 import { spacing } from '@/theme';
@@ -16,6 +17,7 @@ import { signIn } from './auth-repository';
 export function SignInScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const compact = useCompactHeight();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -34,8 +36,13 @@ export function SignInScreen() {
   }
 
   return (
-    <AuthFrame photo="signIn" title={t('auth.signIn.title')} subtitle={t('auth.signIn.subtitle')}>
-      <View style={styles.form}>
+    <AuthFrame
+      photo="signIn"
+      title={t('auth.signIn.title')}
+      // On a short phone the explanation gives way so the form fits, errors included.
+      subtitle={compact ? undefined : t('auth.signIn.subtitle')}
+    >
+      <View style={[styles.form, compact && styles.formCompact]}>
         {signInMutation.isError ? (
           <InlineMessage tone="error">
             {t(`errors.${toAppErrorCode(signInMutation.error)}`)}
@@ -91,6 +98,9 @@ export function SignInScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.lg,
+  },
+  formCompact: {
+    gap: spacing.md,
   },
   forgot: {
     alignItems: 'flex-end',

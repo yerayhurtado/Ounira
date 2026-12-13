@@ -1,7 +1,6 @@
-import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
-import { AppText } from '@/components/ui';
-import { colors, radii, spacing, type ColorToken } from '@/theme';
+import { colors, fontFamily, type ColorToken } from '@/theme';
 
 /**
  * The official Ounira symbol, shown from the supplied files exactly as delivered.
@@ -33,6 +32,8 @@ const nameColor: Record<LogoVariant, ColorToken> = {
 
 /** The product name. A proper noun, never translated. */
 const productName = 'Ounira';
+/** How the name is written in the wordmark. */
+const wordmark = 'ounira';
 
 export type LogoSymbolProps = {
   variant: LogoVariant;
@@ -57,9 +58,39 @@ export function LogoSymbol({ variant, size, decorative = false }: LogoSymbolProp
 }
 
 /**
- * The symbol with the product name beside it. `compact` sets the name smaller, for
- * small placements such as a badge.
+ * The product name as a wordmark: lowercase, in its own rounded typeface (Comfortaa
+ * Bold). It is the only place that typeface is used.
+ *
+ * `onPhoto` adds a soft shadow so the name stays readable over a picture. A wordmark
+ * is a logo, not body text, so it grows only a little with the device's text size.
  */
+export function Wordmark({
+  color,
+  size,
+  onPhoto = false,
+}: {
+  color: ColorToken;
+  /** Font size, in points. */
+  size: number;
+  onPhoto?: boolean;
+}) {
+  return (
+    <Text
+      accessibilityRole="text"
+      accessibilityLabel={productName}
+      maxFontSizeMultiplier={1.2}
+      style={[
+        styles.wordmark,
+        { color: colors[color], fontSize: size, lineHeight: Math.round(size * 1.3) },
+        onPhoto && styles.wordmarkOnPhoto,
+      ]}
+    >
+      {wordmark}
+    </Text>
+  );
+}
+
+/** The symbol with the wordmark beside it. `compact` sets the name smaller. */
 export function LogoLockup({
   variant,
   size,
@@ -78,38 +109,22 @@ export function LogoLockup({
     >
       <LogoSymbol variant={variant} size={size} decorative />
       {/* No gap is added: the clear space built into the file separates symbol and name. */}
-      <AppText
-        variant={compact ? 'heading' : 'title'}
-        color={nameColor[variant]}
-        accessibilityRole="text"
-      >
-        {productName}
-      </AppText>
-    </View>
-  );
-}
-
-/**
- * The logo for placing over a photograph. The supplied file has a white background
- * and no transparency, so it sits on a white badge instead of on the picture.
- */
-export function LogoBadge() {
-  return (
-    <View style={styles.badge}>
-      <LogoLockup variant="primary" size={40} compact />
+      <Wordmark color={nameColor[variant]} size={compact ? 18 : 24} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.full,
-    paddingRight: spacing.lg,
-    overflow: 'hidden',
-  },
   lockup: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  wordmark: {
+    fontFamily: fontFamily.wordmark,
+  },
+  wordmarkOnPhoto: {
+    textShadowColor: colors.scrim,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
   },
 });

@@ -30,6 +30,17 @@ describe('coverRect', () => {
     expect(bottom.top + bottom.height).toBe(200);
   });
 
+  it('can aim the focal point somewhere other than the middle of the frame', () => {
+    const rect = coverRect(
+      { width: 400, height: 200 },
+      square,
+      { x: 0.5, y: 0.5 },
+      { x: 200, y: 60 },
+    );
+
+    expect(rect.top + rect.height * 0.5).toBe(60);
+  });
+
   it('keeps the proportions of a picture that is not square', () => {
     const rect = coverRect({ width: 300, height: 300 }, 4 / 3, { x: 0.5, y: 0.5 });
 
