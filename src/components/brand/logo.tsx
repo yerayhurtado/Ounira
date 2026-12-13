@@ -1,7 +1,7 @@
 import { Image, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import type { ColorToken } from '@/theme';
+import { colors, radii, spacing, type ColorToken } from '@/theme';
 
 /**
  * The official Ounira symbol, shown from the supplied files exactly as delivered.
@@ -89,7 +89,25 @@ export function LogoLockup({
   );
 }
 
+/**
+ * The logo for placing over a photograph. The supplied file has a white background
+ * and no transparency, so it sits on a white badge instead of on the picture.
+ */
+export function LogoBadge() {
+  return (
+    <View style={styles.badge}>
+      <LogoLockup variant="primary" size={40} compact />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  badge: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.full,
+    paddingRight: spacing.lg,
+    overflow: 'hidden',
+  },
   lockup: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -10,17 +10,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LogoLockup } from '@/components/brand/logo';
+import { LogoBadge } from '@/components/brand/logo';
 import { AppText } from '@/components/ui';
-import { colors, maxContentWidth, radii, spacing } from '@/theme';
+import { colors, maxContentWidth, spacing } from '@/theme';
 
-/** One photograph per screen. Sources and licenses: assets/photos/README.md. */
+/** One photograph per screen. Sources and licenses: assets/images/README.md. */
 export type AuthPhoto = 'signIn' | 'signUp' | 'recovery';
 
 const photos: Record<AuthPhoto, ImageSourcePropType> = {
-  signIn: require('../../../assets/photos/auth/sign-in.jpg'),
-  signUp: require('../../../assets/photos/auth/sign-up.jpg'),
-  recovery: require('../../../assets/photos/auth/recovery.jpg'),
+  signIn: require('../../../assets/images/auth/sign-in.jpg'),
+  signUp: require('../../../assets/images/auth/sign-up.jpg'),
+  recovery: require('../../../assets/images/auth/recovery.jpg'),
 };
 
 /** How far the form panel rises over the photograph. */
@@ -79,7 +79,7 @@ export function AuthFrame({
           <View
             style={[styles.brand, { top: insets.top + spacing.md, left: insets.left + spacing.lg }]}
           >
-            <LogoLockup variant="primary" size={40} compact />
+            <LogoBadge />
           </View>
         </View>
         <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
@@ -118,11 +118,6 @@ const styles = StyleSheet.create({
   },
   brand: {
     position: 'absolute',
-    // The official logo file has a white background, so it sits on a white badge.
-    backgroundColor: colors.surface,
-    borderRadius: radii.full,
-    paddingRight: spacing.lg,
-    overflow: 'hidden',
   },
   panel: {
     flexGrow: 1,

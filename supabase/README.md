@@ -42,6 +42,15 @@ Without `--remote`, `db push` targets the local stack.
    `templates/recovery.html` as the message body. The app asks for the 6-digit code
    (`{{ .Token }}`), so with the default template, which only contains a link,
    password reset cannot be completed.
+
+   Projects on the Free Plan created after 3 June 2026 can only edit email templates
+   once a custom SMTP server is configured (**Authentication → Emails → SMTP
+   Settings**). That does not require a paid Supabase plan: any email service with
+   SMTP works, several of them with a free tier. It is needed before launch anyway,
+   because the built-in sender only delivers to members of the Supabase organization
+   and allows a couple of emails per hour. Until it is set up, password reset works
+   on the local stack only.
+
 2. **Authentication → Sign In / Providers → Email.** Minimum password length 8, to
    match the app. Email OTP length 6.
 3. During development only: turn off **Confirm email**. The app does not have an

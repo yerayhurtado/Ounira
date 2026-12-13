@@ -217,11 +217,15 @@ Do not force photography into every screen.
 Organize image assets consistently:
 
 - `assets/images/onboarding/`
+- `assets/images/auth/`
 - `assets/images/demo/`
 - `assets/images/empty-states/`
 - `assets/images/avatars/`
 
 Keep official brand assets separate from general photography.
+
+Every photograph in `assets/images/` is listed in `assets/images/README.md` with its
+source, photographer and license. Add the entry before committing a new file.
 
 ### User-uploaded photos and privacy
 
