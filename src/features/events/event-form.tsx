@@ -1,5 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState, type ComponentProps, type ComponentRef, type Ref } from 'react';
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Platform,
@@ -14,32 +21,24 @@ import {
 import { Screen } from '@/components/layout/screen';
 import { AppText, Button, InlineMessage } from '@/components/ui';
 import type { FamilyMember } from '@/features/families/types';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 import { toAppErrorCode } from '@/lib/errors';
 import { fieldIssueMessage } from '@/lib/validation/field-issue-message';
-import {
-  colors,
-  fontFamily,
-  gradients,
-  minTouchTarget,
-  radii,
-  shadows,
-  spacing,
-  useDisplayScale,
-} from '@/theme';
+import { colors, fontFamily, gradients, radii, shadows, spacing, useDisplayScale } from '@/theme';
 
 import { localDay, toLocalDate, type CalendarDay } from './calendar-dates';
 import { DayPickerSheet } from './day-picker-sheet';
 import {
   eventFormIssues,
   formDuration,
-  includeEveryone,
+  isCarerKind,
   isEventFormValid,
   isPeriodChanged,
   moveStart,
   setAllDay,
   toEventDraft,
-  toggleParticipant,
-  toggleResponsible,
+  toggleCarer,
+  toggleFor,
   type ClockTime,
   type EventFormState,
   type FormDuration,
@@ -50,7 +49,10 @@ import type { EventDraft } from './types';
 
 export type EventFormProps = {
   initial: EventFormState;
-  /** The family's current members: the people an event can include. */
+  /**
+   * The family's current members. Its children and elders are who an event can be
+   * for; its adults are who can be in charge of it.
+   */
   members: FamilyMember[];
   /** The signed-in person, listed first and marked as "you". */
   userId: string;
@@ -73,8 +75,8 @@ type TitleInput = ComponentRef<typeof TextInput>;
 
 /**
  * The whole screen for creating or editing an event. It reads from top to bottom as
- * the event itself: what it is, when, who, and the details. The one action that
- * completes it stays at the bottom edge.
+ * the event itself: what it is, when, whose it is, who is in charge, and the details.
+ * The one action that completes it stays at the bottom edge.
  */
 export function EventForm({
   initial,
@@ -104,7 +106,13 @@ export function EventForm({
       Number(b.userId === userId) - Number(a.userId === userId) ||
       a.displayName.localeCompare(b.displayName),
   );
-  const everyoneIncluded = members.every((member) => form.participantIds.includes(member.userId));
+  const lookedAfter = people.filter((member) => !isCarerKind(member.kind));
+  const adults = people.filter((member) => isCarerKind(member.kind));
+  const nobodyInCharge = !adults.some((member) => form.carerIds.includes(member.userId));
+  const shownName = (member: FamilyMember) =>
+    member.userId === userId
+      ? t('family.memberYou', { name: member.displayName })
+      : member.displayName;
 
   const dayText = (day: CalendarDay) => formatDayCompact(day, i18n.language, currentYear);
   const timeText = (time: ClockTime) =>
@@ -118,7 +126,7 @@ export function EventForm({
   function handleSubmit() {
     setSubmitted(true);
     if (isEventFormValid(issues)) {
-      onSubmit(toEventDraft(form, new Set(members.map((member) => member.userId))));
+      onSubmit(toEventDraft(form, members));
     } else if (issues.title !== null) {
       // The button is always in reach, so the field that stops it may be off screen.
       titleInput.current?.focus();
@@ -218,111 +226,50 @@ export function EventForm({
           ) : null}
         </View>
 
-        <View style={styles.block}>
-          <View style={styles.blockHeader}>
-            <View style={styles.blockTitle}>
-              <View style={styles.blockName}>
-                <Ionicons name="people" size={22} color={colors.brand} />
-                <AppText variant="heading" accessibilityRole="header">
-                  {t('events.form.people')}
-                </AppText>
-              </View>
-              <AppText variant="caption" color="textSecondary">
-                {t('events.form.peopleHelper')}
-              </AppText>
-            </View>
-            {!everyoneIncluded && members.length > 1 ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  setForm(
-                    includeEveryone(
-                      form,
-                      people.map((member) => member.userId),
-                    ),
-                  )
-                }
-                hitSlop={spacing.sm}
-                style={({ pressed }) => [styles.includeAll, pressed && styles.pressedSubtle]}
-              >
-                <AppText variant="label" color="brand">
-                  {t('events.form.includeAll')}
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-          <View>
-            {people.map((member) => {
-              const included = form.participantIds.includes(member.userId);
-              const responsible = form.responsibleIds.includes(member.userId);
-              const name =
-                member.userId === userId
-                  ? t('family.memberYou', { name: member.displayName })
-                  : member.displayName;
-              return (
-                <View key={member.userId} style={styles.person}>
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={t('events.form.includes', { name })}
-                    aria-checked={included}
-                    onPress={() => setForm(toggleParticipant(form, member.userId))}
-                    style={({ pressed }) => [styles.include, pressed && styles.pressedSubtle]}
-                  >
-                    <View style={[styles.avatar, included && styles.avatarOn]}>
-                      <AppText
-                        variant="bodyStrong"
-                        color={included ? 'textOnBrand' : 'textSecondary'}
-                      >
-                        {member.displayName.trim().charAt(0).toLocaleUpperCase()}
-                      </AppText>
-                      {included ? (
-                        <View style={styles.badge}>
-                          <Ionicons name="checkmark" size={12} color={colors.brand} />
-                        </View>
-                      ) : null}
-                    </View>
-                    <AppText
-                      variant="bodyStrong"
-                      color={included ? 'text' : 'textSecondary'}
-                      numberOfLines={2}
-                      style={styles.personName}
-                    >
-                      {name}
-                    </AppText>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={t('events.form.responsibleFor', { name })}
-                    aria-checked={responsible}
-                    onPress={() => setForm(toggleResponsible(form, member.userId))}
-                    style={styles.responsibleTouch}
-                  >
-                    {({ pressed }) => (
-                      <View
-                        style={[
-                          styles.responsible,
-                          pressed && styles.pressedSubtle,
-                          responsible && styles.responsibleOn,
-                        ]}
-                      >
-                        {responsible ? (
-                          <Ionicons name="checkmark" size={16} color={colors.brand} />
-                        ) : null}
-                        <AppText
-                          variant="caption"
-                          color={responsible ? 'brand' : 'textSecondary'}
-                          style={styles.responsibleText}
-                        >
-                          {t('events.form.responsible')}
-                        </AppText>
-                      </View>
-                    )}
-                  </Pressable>
-                </View>
-              );
-            })}
-          </View>
-        </View>
+        {/* Two separate choices: whose the event is, and which adults are in charge of it. */}
+        {lookedAfter.length > 0 ? (
+          <PeopleChoice
+            icon="person"
+            title={t('events.form.for')}
+            helper={t('events.form.forHelper')}
+          >
+            {lookedAfter.map((member, index) => (
+              <PersonChoice
+                key={member.userId}
+                member={member}
+                name={shownName(member)}
+                caption={t(`kinds.${member.kind}.label`)}
+                label={t('events.form.forPerson', { name: shownName(member) })}
+                selected={form.forIds.includes(member.userId)}
+                first={index === 0}
+                last={index === lookedAfter.length - 1}
+                onPress={() => setForm(toggleFor(form, member.userId))}
+              />
+            ))}
+          </PeopleChoice>
+        ) : null}
+
+        {adults.length > 0 ? (
+          <PeopleChoice
+            icon="people"
+            title={t('events.form.carers')}
+            helper={t('events.form.carersHelper')}
+            note={nobodyInCharge ? t('events.form.noCarer') : undefined}
+          >
+            {adults.map((member, index) => (
+              <PersonChoice
+                key={member.userId}
+                member={member}
+                name={shownName(member)}
+                label={t('events.form.responsibleFor', { name: shownName(member) })}
+                selected={form.carerIds.includes(member.userId)}
+                first={index === 0}
+                last={index === adults.length - 1}
+                onPress={() => setForm(toggleCarer(form, member.userId))}
+              />
+            ))}
+          </PeopleChoice>
+        ) : null}
 
         <View style={styles.card}>
           <DetailField
@@ -454,6 +401,103 @@ function TitleField({
         </AppText>
       ) : null}
     </View>
+  );
+}
+
+/** One question about people, and under it the people who can be the answer. */
+function PeopleChoice({
+  icon,
+  title,
+  helper,
+  note,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  helper: string;
+  /** What the choice as it stands will mean, when that is worth saying. */
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.block}>
+      <View style={styles.blockTitle}>
+        <View style={styles.blockName}>
+          <Ionicons name={icon} size={22} color={colors.brand} />
+          <AppText variant="heading" accessibilityRole="header" style={styles.blockHeading}>
+            {title}
+          </AppText>
+        </View>
+        <AppText variant="caption" color="textSecondary">
+          {helper}
+        </AppText>
+      </View>
+      <View style={styles.card}>{children}</View>
+      {note !== undefined ? (
+        <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
+          {note}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
+/** A person who can be chosen: their mark, their name, and whether they are. */
+function PersonChoice({
+  member,
+  name,
+  caption,
+  label,
+  selected,
+  first,
+  last,
+  onPress,
+}: {
+  member: FamilyMember;
+  /** The name as shown, which marks the signed-in person as themselves. */
+  name: string;
+  caption?: string;
+  /** What choosing this person means, for a screen reader. */
+  label: string;
+  selected: boolean;
+  first: boolean;
+  last: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      aria-checked={selected}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.person,
+        !first && styles.personDivider,
+        first && styles.personFirst,
+        last && styles.personLast,
+        pressed && styles.pressedSubtle,
+      ]}
+    >
+      <View style={[styles.avatar, selected && styles.avatarOn]}>
+        <AppText variant="bodyStrong" color={selected ? 'textOnBrand' : 'textSecondary'}>
+          {member.displayName.trim().charAt(0).toLocaleUpperCase()}
+        </AppText>
+        <AvatarPhoto path={member.avatarPath} />
+      </View>
+      <View style={styles.personText}>
+        <AppText variant="bodyStrong" numberOfLines={2}>
+          {name}
+        </AppText>
+        {caption !== undefined ? (
+          <AppText variant="caption" color="textSecondary">
+            {caption}
+          </AppText>
+        ) : null}
+      </View>
+      <View style={[styles.mark, selected && styles.markOn]}>
+        {selected ? <Ionicons name="checkmark" size={16} color={colors.textOnBrand} /> : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -601,6 +645,7 @@ function DetailField({
   );
 }
 
+const cardRadius = 24;
 const valueHeight = 40;
 const dot = 10;
 
@@ -619,13 +664,7 @@ const styles = StyleSheet.create({
   block: {
     gap: spacing.md,
   },
-  blockHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
   blockTitle: {
-    flex: 1,
     gap: spacing.xxs,
   },
   blockName: {
@@ -633,10 +672,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  includeAll: {
-    paddingVertical: spacing.xxs,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radii.md,
+  blockHeading: {
+    flex: 1,
   },
   pressedSubtle: {
     backgroundColor: colors.surfaceBrandSubtle,
@@ -674,7 +711,7 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    borderRadius: 24,
+    borderRadius: cardRadius,
     backgroundColor: colors.surface,
     boxShadow: shadows.card,
   },
@@ -771,18 +808,26 @@ const styles = StyleSheet.create({
   person: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  include: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.md,
-    minHeight: 60,
+    minHeight: 64,
     paddingVertical: spacing.sm,
-    paddingRight: spacing.sm,
-    borderRadius: radii.lg,
+    paddingHorizontal: spacing.lg,
+  },
+  personDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  // The first and the last follow the card's corners, so that a press fills it cleanly.
+  personFirst: {
+    borderTopLeftRadius: cardRadius,
+    borderTopRightRadius: cardRadius,
+  },
+  personLast: {
+    borderBottomLeftRadius: cardRadius,
+    borderBottomRightRadius: cardRadius,
   },
   avatar: {
+    overflow: 'hidden',
     width: 44,
     height: 44,
     alignItems: 'center',
@@ -794,43 +839,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand,
     backgroundImage: gradients.brand,
   },
-  badge: {
-    position: 'absolute',
-    right: -3,
-    bottom: -3,
-    width: 20,
-    height: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: colors.background,
-    backgroundColor: colors.surfaceBrandSubtle,
-  },
-  personName: {
+  personText: {
     flex: 1,
+    gap: spacing.xxs,
   },
-  responsibleTouch: {
-    minHeight: minTouchTarget,
-    justifyContent: 'center',
-    paddingLeft: spacing.sm,
-  },
-  responsible: {
-    flexDirection: 'row',
+  mark: {
+    width: 26,
+    height: 26,
     alignItems: 'center',
-    gap: spacing.xs,
-    height: 38,
-    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
     borderRadius: radii.full,
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
   },
-  responsibleOn: {
+  markOn: {
     borderColor: colors.brand,
-    backgroundColor: colors.surfaceBrandSubtle,
-  },
-  responsibleText: {
-    fontFamily: fontFamily.medium,
+    backgroundColor: colors.brand,
   },
 
   detail: {

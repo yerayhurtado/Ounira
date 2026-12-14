@@ -11,6 +11,9 @@ jest.mock(
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
 
+// Nobody here has a photo, and fetching one needs the signed-in session.
+jest.mock('@/features/profile/avatar-photo', () => ({ AvatarPhoto: () => null }));
+
 beforeAll(() => i18n.changeLanguage('en'));
 
 const members: FamilyMember[] = [
@@ -30,19 +33,34 @@ const members: FamilyMember[] = [
     joinedAt: '2027-01-01T00:00:00Z',
     avatarPath: null,
   },
+  {
+    userId: 'leo',
+    displayName: 'Leo',
+    role: 'member',
+    kind: 'child',
+    joinedAt: '2027-01-01T00:00:00Z',
+    avatarPath: null,
+  },
+  {
+    userId: 'rosa',
+    displayName: 'Rosa',
+    role: 'member',
+    kind: 'elder',
+    joinedAt: '2027-01-01T00:00:00Z',
+    avatarPath: null,
+  },
 ];
 
-const initial = newEventForm(
-  { year: 2027, month: 3, day: 10 },
-  new Date(2027, 2, 9, 15, 20),
-  'ana',
-);
+const initial = newEventForm({ year: 2027, month: 3, day: 10 }, new Date(2027, 2, 9, 15, 20), {
+  userId: 'ana',
+  kind: 'adult',
+});
 
-async function show(onSubmit = jest.fn()) {
+async function show(onSubmit = jest.fn(), people = members) {
   await render(
     <EventForm
       initial={initial}
-      members={members}
+      members={people}
       userId="ana"
       submitLabel="Create event"
       pending={false}
@@ -63,7 +81,7 @@ describe('EventForm', () => {
     expect(screen.getByText('This field is required.')).toBeOnTheScreen();
   });
 
-  it('sends the event with its creator included and responsible by default', async () => {
+  it('sends the event with the adult who creates it in charge by default', async () => {
     const onSubmit = await show();
 
     await fireEvent.changeText(screen.getByLabelText('Title'), '  Dentist ');
@@ -81,19 +99,76 @@ describe('EventForm', () => {
     );
   });
 
-  it('includes a person when they are put in charge', async () => {
+  it('asks whose the event is among the children and elders only', async () => {
+    await show();
+
+    const choices = screen.getAllByRole('checkbox', { name: /^For / });
+    expect(choices.map((choice) => choice.props.accessibilityLabel)).toEqual([
+      'For Leo',
+      'For Rosa',
+    ]);
+    expect(screen.getByText('Child')).toBeOnTheScreen();
+    expect(screen.getByText('Older person')).toBeOnTheScreen();
+  });
+
+  it('asks who is in charge among the adults only, the signed-in person first', async () => {
+    await show();
+
+    const choices = screen.getAllByRole('checkbox', { name: /is in charge$/ });
+    expect(choices.map((choice) => choice.props.accessibilityLabel)).toEqual([
+      'Ana (you) is in charge',
+      'Ben is in charge',
+    ]);
+    expect(choices[0]).toBeChecked();
+    expect(choices[1]).not.toBeChecked();
+  });
+
+  it('sends the person the event is for as taking part, and the adults chosen as responsible', async () => {
     const onSubmit = await show();
 
     await fireEvent.changeText(screen.getByLabelText('Title'), 'Dentist');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'For Leo' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Ben is in charge' }));
 
-    expect(screen.getByRole('checkbox', { name: 'Include Ben' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'For Leo' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'For Rosa' })).not.toBeChecked();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
 
     expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ participantIds: ['ana', 'ben'], responsibleIds: ['ana', 'ben'] }),
+      expect.objectContaining({
+        participantIds: ['leo', 'ana', 'ben'],
+        responsibleIds: ['ana', 'ben'],
+      }),
     );
+  });
+
+  it('says what happens when no adult is in charge', async () => {
+    const onSubmit = await show();
+    const note = 'If you choose nobody, the event waits for an adult to take charge of it.';
+
+    expect(screen.queryByText(note)).not.toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Dentist');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Ana (you) is in charge' }));
+
+    expect(screen.getByText(note)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ participantIds: [], responsibleIds: [] }),
+    );
+  });
+
+  it('does not ask whose the event is in a family of adults', async () => {
+    await show(
+      jest.fn(),
+      members.filter((member) => member.kind === 'adult'),
+    );
+
+    expect(screen.queryByText('Who is this event for?')).not.toBeOnTheScreen();
+    expect(screen.getByText('Who is in charge?')).toBeOnTheScreen();
   });
 
   it('asks for days only when the event takes the whole day', async () => {
@@ -114,13 +189,6 @@ describe('EventForm', () => {
         endsAt: '2027-03-11T00:00:00.000Z',
       }),
     );
-  });
-
-  it('lists the signed-in person first, marked as themselves', async () => {
-    await show();
-
-    const included = screen.getAllByRole('checkbox', { name: /^Include/ });
-    expect(included[0]).toHaveProp('accessibilityLabel', 'Include Ana (you)');
   });
 
   it('shows why the last attempt failed', async () => {

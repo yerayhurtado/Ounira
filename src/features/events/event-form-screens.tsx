@@ -9,6 +9,7 @@ import {
   useActiveFamily,
   useRequiredActiveFamily,
 } from '@/features/families/active-family-provider';
+import type { FamilyMember } from '@/features/families/types';
 import { useFamilyMembers } from '@/features/families/use-families';
 
 import { eventSpan, localDay, parseDayKey } from './calendar-dates';
@@ -41,11 +42,10 @@ export function NewEventScreen({ day }: { day?: string }) {
   const create = useCreateEvent(family.id);
   const [initial] = useState(() => {
     const now = new Date();
-    return newEventForm(
-      (day !== undefined ? parseDayKey(day) : null) ?? localDay(now),
-      now,
+    return newEventForm((day !== undefined ? parseDayKey(day) : null) ?? localDay(now), now, {
       userId,
-    );
+      kind: family.kind,
+    });
   });
 
   if (canEditEvents(family) && members.isSuccess) {
@@ -117,42 +117,15 @@ export function EditEventScreen({ eventId }: { eventId: string }) {
 
 function EditEvent({ event }: { event: FamilyEvent }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const feedback = useFeedback();
   const { userId } = useSignedInUser();
   const { families } = useActiveFamily();
   const members = useFamilyMembers(event.familyId);
-  const update = useUpdateEvent(event.familyId, event.id);
-  // The form starts from the event as it was when the screen opened. A refresh in the
-  // background must not overwrite what the person is typing.
-  const [initial] = useState(() => formFromEvent(event));
 
   const membership = families.find((family) => family.id === event.familyId);
   const mayEdit = canChangeEvent(event, membership, userId);
 
   if (mayEdit && members.isSuccess) {
-    return (
-      <EventForm
-        initial={initial}
-        members={members.data}
-        userId={userId}
-        submitLabel={t('events.form.save')}
-        submitIcon="checkmark"
-        pending={update.isPending}
-        error={update.error}
-        warnWhenPeriodChanges={event.participants.some(
-          (participant) => participant.status !== 'pending',
-        )}
-        onSubmit={(draft) =>
-          update.mutate(draft, {
-            onSuccess: () => {
-              leave(router);
-              feedback.notify(t('events.done.updated'));
-            },
-          })
-        }
-      />
-    );
+    return <EditEventForm event={event} members={members.data} userId={userId} />;
   }
 
   return (
@@ -169,5 +142,47 @@ function EditEvent({ event }: { event: FamilyEvent }) {
         <EventFormSkeleton />
       )}
     </Screen>
+  );
+}
+
+/** The form itself, once the family's people are known: who an event is for depends on them. */
+function EditEventForm({
+  event,
+  members,
+  userId,
+}: {
+  event: FamilyEvent;
+  members: FamilyMember[];
+  userId: string;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const feedback = useFeedback();
+  const update = useUpdateEvent(event.familyId, event.id);
+  // The form starts from the event as it was when the screen opened. A refresh in the
+  // background must not overwrite what the person is typing.
+  const [initial] = useState(() => formFromEvent(event, members));
+
+  return (
+    <EventForm
+      initial={initial}
+      members={members}
+      userId={userId}
+      submitLabel={t('events.form.save')}
+      submitIcon="checkmark"
+      pending={update.isPending}
+      error={update.error}
+      warnWhenPeriodChanges={event.participants.some(
+        (participant) => participant.status !== 'pending',
+      )}
+      onSubmit={(draft) =>
+        update.mutate(draft, {
+          onSuccess: () => {
+            leave(router);
+            feedback.notify(t('events.done.updated'));
+          },
+        })
+      }
+    />
   );
 }

@@ -456,11 +456,13 @@
       "endTime": "Hora de fin: {{value}}",
       "location": "Lugar",
       "notes": "Notas",
-      "people": "¿De quién es este evento?",
-      "peopleHelper": "Un menor o una persona mayor solo ve los eventos en los que está. Marca también quién se encarga.",
-      "includes": "Incluir a {{name}}",
-      "responsible": "Responsable",
+      "for": "¿De quién es este evento?",
+      "forHelper": "Elige al menor o a la persona mayor para quien es. Lo verá en su móvil y se le recordará.",
+      "forPerson": "Es de {{name}}",
+      "carers": "¿Quién se encarga?",
+      "carersHelper": "Elige entre las personas adultas de la familia. Se les preguntará si pueden ir.",
       "responsibleFor": "{{name}} se encarga",
+      "noCarer": "Si no eliges a nadie, el evento quedará a la espera de que una persona adulta se encargue.",
       "create": "Crear evento",
       "save": "Guardar cambios",
       "endBeforeStart": "El final debe ser posterior al inicio.",
@@ -474,7 +476,6 @@
       "viewerNotice": "Con tu rol puedes ver el calendario, pero no crear ni cambiar eventos.",
       "titlePlaceholder": "Por ejemplo: cita con el médico",
       "optional": "Opcional",
-      "includeAll": "Incluir a todos",
       "duration": {
         "minutes": "{{minutes}} min",
         "hours": "{{hours}} h",
@@ -487,7 +488,9 @@
       "created": "Evento creado",
       "updated": "Cambios guardados",
       "deleted": "Evento eliminado",
-      "answered": "Respuesta guardada"
+      "answered": "Respuesta guardada",
+      "othersAsked": "Hemos preguntado al resto quién puede encargarse.",
+      "inCharge": "Quedas a cargo de este evento."
     },
     "takeCharge": {
       "action": "Me encargo",
@@ -572,6 +575,8 @@
     },
     "types": {
       "event_added": "{{actor}} te ha añadido a «{{title}}»",
+      "event_assigned": "{{actor}} te ha puesto a cargo de «{{title}}». Confirma si puedes ir.",
+      "event_needs_carer": "Nadie se encarga de «{{title}}». ¿Puedes tú?",
       "event_changed": "«{{title}}» ha cambiado",
       "event_cancelled": "«{{title}}» se ha cancelado",
       "event_response_going": "{{actor}} irá a «{{title}}»",
@@ -604,7 +609,7 @@
       "intro": "Ounira solo te avisa de lo que te afecta. Apaga lo que prefieras no recibir.",
       "events": {
         "label": "Eventos en los que estás",
-        "hint": "Te añaden a un evento, o uno de los tuyos cambia o se cancela."
+        "hint": "Te añaden a un evento o te ponen a cargo de uno, uno de los tuyos cambia o se cancela, o uno de la familia espera a que alguien se encargue."
       },
       "responses": {
         "label": "Respuestas a tus eventos",

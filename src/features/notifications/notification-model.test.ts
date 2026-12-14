@@ -155,6 +155,8 @@ describe('categories and age', () => {
       'events',
       'events',
       'events',
+      'events',
+      'events',
       'responses',
       'responses',
       'location',
@@ -194,5 +196,28 @@ describe('a reminder', () => {
     expect(categoryOf('event_reminder')).toBe('events');
     expect(destinationOf(reminder)).toEqual({ screen: 'event', eventId: 'e1' });
     expect(describeNotification(i18n.t, reminder, 'en').title).toContain('Reminder');
+  });
+});
+
+describe('being asked to look after an event', () => {
+  it('tells an adult who gave them the event, asks for an answer, and leads to it', () => {
+    const assigned = notification('event_assigned', event);
+
+    expect(categoryOf('event_assigned')).toBe('events');
+    expect(destinationOf(assigned)).toEqual({ screen: 'event', eventId: 'e1' });
+    expect(describeNotification(i18n.t, assigned, 'en').title).toBe(
+      'Alice put you in charge of “School pickup”. Confirm whether you can go.',
+    );
+  });
+
+  it('asks the adults about an event nobody is in charge of, and leads to it', () => {
+    const open = notification('event_needs_carer', event);
+
+    expect(categoryOf('event_needs_carer')).toBe('events');
+    expect(destinationOf(open)).toEqual({ screen: 'event', eventId: 'e1' });
+    expect(describeNotification(i18n.t, open, 'en')).toEqual({
+      title: 'Nobody is in charge of “School pickup”. Can you take it?',
+      detail: expect.stringContaining('Mar'),
+    });
   });
 });

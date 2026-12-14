@@ -29,6 +29,7 @@ import {
   type EventParticipant,
   type FamilyEvent,
 } from './types';
+import { useAnswerFeedback } from './use-answer-feedback';
 import { useDeleteEvent, useEvent, useRespondToEvent } from './use-events';
 import { EventDetailSkeleton, PeopleSkeleton } from './event-skeletons';
 import { AvatarPhoto } from '@/features/profile/avatar-photo';
@@ -71,6 +72,7 @@ function EventDetail({ event }: { event: FamilyEvent }) {
   const respond = useRespondToEvent(event.familyId, event.id);
   const remove = useDeleteEvent(event.familyId, event.id);
   const feedback = useFeedback();
+  const confirmAnswer = useAnswerFeedback(event);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   // The role that counts is the one held in the event's own family, which may not be
@@ -142,7 +144,18 @@ function EventDetail({ event }: { event: FamilyEvent }) {
                   disabled={respond.isPending}
                   onPress={() =>
                     respond.mutate(answer, {
-                      onSuccess: () => feedback.notify(t('events.done.answered')),
+                      // Answering is what the person came for. Back to where they
+                      // were, which may be the list of news with the next one waiting,
+                      // or to Home when the event was opened from outside the app. The
+                      // confirmation plays over that screen.
+                      onSuccess: () => {
+                        if (router.canGoBack()) {
+                          router.back();
+                        } else {
+                          router.replace('/');
+                        }
+                        confirmAnswer(answer);
+                      },
                     })
                   }
                 />

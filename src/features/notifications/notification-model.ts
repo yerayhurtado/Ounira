@@ -8,6 +8,8 @@ import {
 /** Everything Ounira tells a person about. The database writes these and nothing else. */
 export const notificationTypes = [
   'event_added',
+  'event_assigned',
+  'event_needs_carer',
   'event_changed',
   'event_cancelled',
   'event_reminder',
@@ -91,6 +93,8 @@ export function isNotificationType(value: string): value is NotificationType {
 export function categoryOf(type: NotificationType): NotificationCategory {
   switch (type) {
     case 'event_added':
+    case 'event_assigned':
+    case 'event_needs_carer':
     case 'event_changed':
     case 'event_cancelled':
     case 'event_reminder':
@@ -146,6 +150,9 @@ export type Destination =
 export function destinationOf({ type, facts }: AppNotification): Destination {
   switch (type) {
     case 'event_added':
+    // The event is where the person answers, or takes it.
+    case 'event_assigned':
+    case 'event_needs_carer':
     case 'event_changed':
     case 'event_reminder':
     case 'event_response':

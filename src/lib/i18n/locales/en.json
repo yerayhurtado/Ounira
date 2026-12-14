@@ -456,11 +456,13 @@
       "endTime": "End time: {{value}}",
       "location": "Place",
       "notes": "Notes",
-      "people": "Who is this event for?",
-      "peopleHelper": "A child or an elder only sees the events they are in. Also mark who is in charge.",
-      "includes": "Include {{name}}",
-      "responsible": "Responsible",
+      "for": "Who is this event for?",
+      "forHelper": "Choose the child or older person it is for. They will see it on their phone and be reminded of it.",
+      "forPerson": "For {{name}}",
+      "carers": "Who is in charge?",
+      "carersHelper": "Choose among the adults of the family. They will be asked whether they can come.",
       "responsibleFor": "{{name}} is in charge",
+      "noCarer": "If you choose nobody, the event waits for an adult to take charge of it.",
       "create": "Create event",
       "save": "Save changes",
       "endBeforeStart": "The end must be after the start.",
@@ -474,7 +476,6 @@
       "viewerNotice": "With your role you can see the calendar, but not create or change events.",
       "titlePlaceholder": "For example: doctor’s appointment",
       "optional": "Optional",
-      "includeAll": "Include everyone",
       "duration": {
         "minutes": "{{minutes}} min",
         "hours": "{{hours}} h",
@@ -487,7 +488,9 @@
       "created": "Event created",
       "updated": "Changes saved",
       "deleted": "Event deleted",
-      "answered": "Answer saved"
+      "answered": "Answer saved",
+      "othersAsked": "We asked the others who can take it.",
+      "inCharge": "You are now in charge of this event."
     },
     "takeCharge": {
       "action": "I'll take it",
@@ -572,6 +575,8 @@
     },
     "types": {
       "event_added": "{{actor}} added you to “{{title}}”",
+      "event_assigned": "{{actor}} put you in charge of “{{title}}”. Confirm whether you can go.",
+      "event_needs_carer": "Nobody is in charge of “{{title}}”. Can you take it?",
       "event_changed": "“{{title}}” has changed",
       "event_cancelled": "“{{title}}” was cancelled",
       "event_response_going": "{{actor}} is going to “{{title}}”",
@@ -604,7 +609,7 @@
       "intro": "Ounira tells you only about what concerns you. Turn off what you would rather not hear about.",
       "events": {
         "label": "Events you are part of",
-        "hint": "You are added to an event, or one of yours moves or is cancelled."
+        "hint": "You are added to an event or put in charge of one, one of yours changes or is cancelled, or one in the family is waiting for someone to take it."
       },
       "responses": {
         "label": "Answers to your events",

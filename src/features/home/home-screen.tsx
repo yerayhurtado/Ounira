@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
-import { AppText, ErrorState, InlineMessage, useFeedback } from '@/components/ui';
+import { AppText, ErrorState, InlineMessage } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import {
   addDays,
@@ -20,6 +20,7 @@ import { agendaTimeText } from '@/features/events/event-row';
 import { canEditEvents } from '@/features/events/permissions';
 import { TakeChargeButton } from '@/features/events/take-charge-button';
 import { attendanceAnswers, type FamilyEvent } from '@/features/events/types';
+import { useAnswerFeedback } from '@/features/events/use-answer-feedback';
 import {
   useEventsWindow,
   useNextEvent,
@@ -419,7 +420,7 @@ function AnswerCard({
 }) {
   const { t } = useTranslation();
   const respond = useRespondToEvent(event.familyId, event.id);
-  const feedback = useFeedback();
+  const confirmAnswer = useAnswerFeedback(event);
 
   return (
     <View style={styles.answerCard}>
@@ -430,11 +431,7 @@ function AnswerCard({
             key={answer}
             accessibilityRole="button"
             disabled={respond.isPending}
-            onPress={() =>
-              respond.mutate(answer, {
-                onSuccess: () => feedback.notify(t('events.done.answered')),
-              })
-            }
+            onPress={() => respond.mutate(answer, { onSuccess: () => confirmAnswer(answer) })}
             style={({ pressed }) => [
               styles.answer,
               answer === 'going' && styles.answerMain,

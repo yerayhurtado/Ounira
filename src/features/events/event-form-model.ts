@@ -1,3 +1,4 @@
+import type { FamilyMember, MemberKind } from '@/features/families/types';
 import {
   eventDescriptionMaxLength,
   eventLocationMaxLength,
@@ -15,7 +16,7 @@ import {
   toLocalDate,
   type CalendarDay,
 } from './calendar-dates';
-import type { EventDraft, FamilyEvent } from './types';
+import type { EventDraft, EventParticipant, FamilyEvent } from './types';
 
 /**
  * What the event form holds while it is being filled in, and the rules that turn it
@@ -33,9 +34,17 @@ export type EventFormState = {
   endTime: ClockTime;
   locationLabel: string;
   description: string;
-  participantIds: string[];
-  responsibleIds: string[];
+  /** Whose event it is: the children and elders of the family it is made for. */
+  forIds: string[];
+  /** The adults who are in charge of it. */
+  carerIds: string[];
 };
+
+/** What the form needs to know of a person: who they are, and whether the family looks after them. */
+type Person = Pick<FamilyMember, 'userId' | 'kind'>;
+
+/** An adult looks after an event; a child or an elder is who it is for. */
+export const isCarerKind = (kind: MemberKind): boolean => kind === 'adult';
 
 const msPerDay = 86_400_000;
 const msPerHour = 3_600_000;
@@ -51,11 +60,12 @@ const instantOf = (day: CalendarDay, time: ClockTime) => toLocalDate(day, time.h
 
 /**
  * A new event on the given day. It starts at the next full hour when that is still
- * the same day, otherwise in the morning, and lasts an hour. The person creating it
- * is included and responsible, which they can undo: an event should not be born
- * without anyone in charge.
+ * the same day, otherwise in the morning, and lasts an hour. An adult who creates it
+ * starts in charge of it, which they can undo: an event should not be born without
+ * anyone in charge. An elder who writes one writes it for themselves, and chooses the
+ * adult who looks after it, or leaves it for one of them to take.
  */
-export function newEventForm(day: CalendarDay, now: Date, creatorId: string): EventFormState {
+export function newEventForm(day: CalendarDay, now: Date, creator: Person): EventFormState {
   const nextHour = now.getHours() + 1;
   const startTime: ClockTime = { hours: nextHour <= 22 ? nextHour : 9, minutes: 0 };
   const end = new Date(instantOf(day, startTime).getTime() + msPerHour);
@@ -68,20 +78,31 @@ export function newEventForm(day: CalendarDay, now: Date, creatorId: string): Ev
     endTime: clockOf(end),
     locationLabel: '',
     description: '',
-    participantIds: [creatorId],
-    responsibleIds: [creatorId],
+    forIds: isCarerKind(creator.kind) ? [] : [creator.userId],
+    carerIds: isCarerKind(creator.kind) ? [creator.userId] : [],
   };
 }
 
-export function formFromEvent(event: FamilyEvent): EventFormState {
+/**
+ * The event as the form shows it. Whose it is are the children and elders in it; who
+ * is in charge are the adults responsible for it. The form shows nothing else, and
+ * what it shows is what gets saved.
+ */
+export function formFromEvent(event: FamilyEvent, members: readonly Person[]): EventFormState {
+  const kinds = new Map(members.map((member) => [member.userId, member.kind]));
+  const idsOf = (wanted: (participant: EventParticipant, kind: MemberKind) => boolean) =>
+    event.participants
+      .filter((participant) => {
+        const kind = kinds.get(participant.userId);
+        return kind !== undefined && wanted(participant, kind);
+      })
+      .map((participant) => participant.userId);
   const people = {
     title: event.title,
     locationLabel: event.locationLabel ?? '',
     description: event.description ?? '',
-    participantIds: event.participants.map((participant) => participant.userId),
-    responsibleIds: event.participants
-      .filter((participant) => participant.isResponsible)
-      .map((participant) => participant.userId),
+    forIds: idsOf((_, kind) => !isCarerKind(kind)),
+    carerIds: idsOf((participant, kind) => participant.isResponsible && isCarerKind(kind)),
   };
   if (event.allDay) {
     const { first, last } = eventSpan(event);
@@ -168,36 +189,17 @@ export function formDuration(form: EventFormState): FormDuration | null {
   return { kind: 'time', hours: Math.floor(minutes / 60), minutes: minutes % 60 };
 }
 
-/** Includes every member, keeping the order people were added in. */
-export function includeEveryone(form: EventFormState, memberIds: string[]): EventFormState {
-  const missing = memberIds.filter((id) => !form.participantIds.includes(id));
-  return { ...form, participantIds: [...form.participantIds, ...missing] };
+const toggled = (ids: string[], userId: string) =>
+  ids.includes(userId) ? ids.filter((id) => id !== userId) : [...ids, userId];
+
+/** Makes the event one person's, or stops it being theirs. */
+export function toggleFor(form: EventFormState, userId: string): EventFormState {
+  return { ...form, forIds: toggled(form.forIds, userId) };
 }
 
-/** Leaving an event also gives up being responsible for it. */
-export function toggleParticipant(form: EventFormState, userId: string): EventFormState {
-  if (form.participantIds.includes(userId)) {
-    return {
-      ...form,
-      participantIds: form.participantIds.filter((id) => id !== userId),
-      responsibleIds: form.responsibleIds.filter((id) => id !== userId),
-    };
-  }
-  return { ...form, participantIds: [...form.participantIds, userId] };
-}
-
-/** Whoever is responsible takes part, so making someone responsible includes them. */
-export function toggleResponsible(form: EventFormState, userId: string): EventFormState {
-  if (form.responsibleIds.includes(userId)) {
-    return { ...form, responsibleIds: form.responsibleIds.filter((id) => id !== userId) };
-  }
-  return {
-    ...form,
-    responsibleIds: [...form.responsibleIds, userId],
-    participantIds: form.participantIds.includes(userId)
-      ? form.participantIds
-      : [...form.participantIds, userId],
-  };
+/** Puts an adult in charge of the event, or takes them off it. */
+export function toggleCarer(form: EventFormState, userId: string): EventFormState {
+  return { ...form, carerIds: toggled(form.carerIds, userId) };
 }
 
 export type EventFormIssues = {
@@ -238,15 +240,27 @@ export function isPeriodChanged(original: EventFormState, form: EventFormState):
   );
 }
 
-/** Only people who are still members can be sent: someone may have left since the form opened. */
-export function toEventDraft(form: EventFormState, memberIds: ReadonlySet<string>): EventDraft {
+/**
+ * The event as it is sent: everyone chosen takes part, and the adults chosen are
+ * responsible for it. Only what the form can show is sent: someone may have left the
+ * family, or stopped being an adult or become one, since the form opened.
+ */
+export function toEventDraft(form: EventFormState, members: readonly Person[]): EventDraft {
+  const kinds = new Map(members.map((member) => [member.userId, member.kind]));
+  const chosen = (ids: string[], carers: boolean) =>
+    ids.filter((id) => {
+      const kind = kinds.get(id);
+      return kind !== undefined && isCarerKind(kind) === carers;
+    });
+  const forIds = chosen(form.forIds, false);
+  const carerIds = chosen(form.carerIds, true);
   return {
     title: form.title.trim(),
     description: form.description.trim(),
     locationLabel: form.locationLabel.trim(),
     allDay: form.allDay,
     ...formInstants(form),
-    participantIds: form.participantIds.filter((id) => memberIds.has(id)),
-    responsibleIds: form.responsibleIds.filter((id) => memberIds.has(id)),
+    participantIds: [...forIds, ...carerIds],
+    responsibleIds: carerIds,
   };
 }

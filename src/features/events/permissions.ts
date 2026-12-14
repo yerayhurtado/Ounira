@@ -1,6 +1,6 @@
 import type { FamilyRole, MemberKind } from '@/features/families/types';
 
-import type { FamilyEvent } from './types';
+import type { AttendanceAnswer, FamilyEvent } from './types';
 
 /** What a person is in a family: what they may change, and whether the family looks after them. */
 export type Membership = { role: FamilyRole; kind: MemberKind };
@@ -35,6 +35,40 @@ export function canChangeEvent(
   userId: string,
 ): boolean {
   return canEditEvents(membership) && (isCarer(membership) || event.createdBy === userId);
+}
+
+/**
+ * Whether a person saying they are not going leaves the event with nobody in charge:
+ * they were in charge of it, and alone in that. The database then asks the other adults.
+ */
+export function givesEventBack(event: FamilyEvent, userId: string): boolean {
+  const inCharge = event.participants.filter((participant) => participant.isResponsible);
+  return inCharge.length === 1 && inCharge[0]?.userId === userId;
+}
+
+/**
+ * What an answer does besides being recorded, as the database decides it. Saying no
+ * gives back an event the person was alone in charge of. An adult who says they are
+ * going, or may, and was not in charge, takes it: an adult who goes looks after it.
+ */
+export type AnswerEffect = 'givesBack' | 'takesCharge' | null;
+
+export function answerEffect(
+  event: FamilyEvent,
+  answer: AttendanceAnswer,
+  membership: Membership | undefined,
+  userId: string,
+): AnswerEffect {
+  const mine = event.participants.find((participant) => participant.userId === userId);
+  if (mine === undefined) {
+    return null;
+  }
+  if (answer === 'not_going') {
+    return givesEventBack(event, userId) ? 'givesBack' : null;
+  }
+  return !mine.isResponsible && isCarer(membership) && canEditEvents(membership)
+    ? 'takesCharge'
+    : null;
 }
 
 /** Whether to offer "I'll take it": the event has nobody in charge, and an adult is looking. */

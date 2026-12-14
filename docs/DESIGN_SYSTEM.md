@@ -241,8 +241,12 @@ Taking charge (`TakeChargeButton`):
 Saying "done" (`FeedbackProvider` in `src/components/ui`):
 - Two strengths, matched to the size of what happened. Neither asks for a tap, and neither keeps the person on the screen they were on.
 - Something the person made, such as a new event: the form closes at once, and over the place they came back to a check settles in the middle of the screen, one ring leaves it, and a line says what was created and when. It leaves by itself after a moment; a tap sends it away sooner.
-- Everything else that worked (changes saved, event deleted, answer saved): one short line at the top with a small check, gone in a couple of seconds.
-- With reduced motion on, both simply fade in and out.
+- Everything else that worked (changes saved, event deleted, answer saved): a notice at the top with a small check, gone in a couple of seconds.
+  - What it says fits on one line, which makes it a pill. When there is something more to tell, such as what happens next, that goes on a quieter second line and the same shape becomes a small card, at most 400 wide. A message is never one long sentence: split it into the two.
+  - It stays 2.4 seconds, and longer the more its second line says (45 ms per character, at most 6 seconds).
+  - It arrives from the top edge, rising slightly in size as it lands. A tap sends it away; so does pushing it up, back where it came from. While a finger is on it, it stays.
+  - Only the latest one shows; they do not stack.
+- With reduced motion on, both simply fade in and out, and the notice does not follow the finger.
 - After creating an event the calendar shows that event's day, so it is on screen without looking for it.
 
 Leaving a screen:
@@ -261,14 +265,16 @@ Calendar and events (`src/features/events`):
 - Under the month, the chosen day ("Today" when it is today) and how many events it has. Each event is a white card with a colored left edge: green when someone looks after it, amber when it waits for someone. On the left a round initial of the person in charge, in the middle what it is, who is responsible and where, and on the right the start time in a green pill with the end time under it. An event with nobody responsible shows a warning mark in place of the initial, says so in words and offers "I'll take it"; one with several shows a group mark and their names. A person the event includes also sees, on a line of its own, that they are in charge or what they answered, highlighted while they have not answered. An all-day event has a pale pill that says so.
 - The round initial and the pill are never the only carrier of meaning: the names and the times are always written out, and the card reads as one sentence to a screen reader.
 - All-day events come first, then the rest by start time. An event that crosses midnight appears on each of its days, reading "From 22:00" and "Until 02:00".
-- The event screen shows the event, the person's own answer as three buttons (going, maybe, not going), and every participant with their answer as an icon plus words, never color alone. Editing and deleting are offered to the roles that may do them; deleting asks first.
-- The event form is shared by creating and editing, and reads top to bottom as the event itself: what, when, who, details.
+- The event screen shows the event, the person's own answer as three buttons (going, maybe, not going), and every participant with their answer as an icon plus words, never color alone. Answering closes the event and returns the person to where they were (the list of news, Home, the calendar), or to Home when the event was opened from outside the app; the confirmation plays over that screen, and no button asks them to continue. An adult who was alone in charge and answers "not going" is told there that the other adults have been asked who can take it. An answer is changed by opening the event again: the three buttons stay, with the current answer marked. An adult who had said no and now says they are going, or may, is told they are in charge of the event. Editing and deleting are offered to the roles that may do them; deleting asks first.
+- The event form is shared by creating and editing, and reads top to bottom as the event itself: what, when, whose it is, who is in charge, details.
   - The name has a field of its own at the top, white and rounded, with an outline that turns green while it is being written. It wraps instead of scrolling sideways. A new event starts with the cursor there.
   - When: one card. "All day" on top; under it the start and the end joined by a line, with how long the event lasts written between them ("1 h", "3 days"). The length is there to be checked at a glance: a slip between morning and afternoon shows up as "13 h". Day and time are round values that open their pickers. An end before the start turns the end values red and the length into the reason.
-  - Who: the family's people as round initials. Tapping a person includes them (the initial fills in and gains a check); a "Responsible" pill beside each, outlined in green with a check when on, puts them in charge, and includes them if they were not. "Include everyone" does it in one tap.
+  - Who, as two separate choices, each a white card of people with a round mark on the right that fills in green with a check when chosen. They are never mixed in one list.
+    - "Who is this event for?" lists only the children and elders of the family, each with their kind written under the name. It is left out in a family that has neither.
+    - "Who is in charge?" lists only the adults, the signed-in person first. Every adult chosen is responsible for the event and is asked whether they can go. With nobody chosen, a line under the card says the event will wait for an adult to take it.
   - Place and notes share one quiet card. Their names stay visible above the text; they are never placeholders.
   - The button that creates or saves stays at the bottom edge while the form scrolls. If the name is missing, pressing it takes the cursor back to the name.
-  - A new event starts at the next full hour, lasts an hour, and includes its creator as responsible; all of it can be changed. Moving the start moves the end with it.
+  - A new event starts at the next full hour, lasts an hour, and has the adult who creates it in charge; all of it can be changed. An elder who writes one starts as the person it is for, with no adult chosen. Moving the start moves the end with it.
 - Days are chosen on the same month view as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen with two taps, an hour and the minutes in steps of five, with every option visible. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
 - Editing an event that people have answered warns, before saving, that moving its day or time asks everyone again.
 - Week starts on the day the person's region uses. Dates and times are written by the platform in the app's language; an all-day event is the same date for everyone, whatever their timezone.

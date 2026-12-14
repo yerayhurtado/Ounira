@@ -456,11 +456,13 @@
       "endTime": "Hora de fi: {{value}}",
       "location": "Lloc",
       "notes": "Notes",
-      "people": "De qui és aquest esdeveniment?",
-      "peopleHelper": "Un menor o una persona gran només veu els esdeveniments en què és. Marca també qui se n'encarrega.",
-      "includes": "Inclou {{name}}",
-      "responsible": "Responsable",
+      "for": "De qui és aquest esdeveniment?",
+      "forHelper": "Tria el menor o la persona gran per a qui és. El veurà al seu mòbil i se li recordarà.",
+      "forPerson": "És de {{name}}",
+      "carers": "Qui se n'encarrega?",
+      "carersHelper": "Tria entre les persones adultes de la família. Se'ls preguntarà si hi poden anar.",
       "responsibleFor": "{{name}} se n'encarrega",
+      "noCarer": "Si no tries ningú, l'esdeveniment quedarà a l'espera que una persona adulta se n'encarregui.",
       "create": "Crea l'esdeveniment",
       "save": "Desa els canvis",
       "endBeforeStart": "El final ha de ser posterior a l'inici.",
@@ -474,7 +476,6 @@
       "viewerNotice": "Amb el teu rol pots veure el calendari, però no crear ni canviar esdeveniments.",
       "titlePlaceholder": "Per exemple: visita al metge",
       "optional": "Opcional",
-      "includeAll": "Inclou tothom",
       "duration": {
         "minutes": "{{minutes}} min",
         "hours": "{{hours}} h",
@@ -487,7 +488,9 @@
       "created": "Esdeveniment creat",
       "updated": "Canvis desats",
       "deleted": "Esdeveniment eliminat",
-      "answered": "Resposta desada"
+      "answered": "Resposta desada",
+      "othersAsked": "Hem preguntat a la resta qui se'n pot encarregar.",
+      "inCharge": "Quedes a càrrec d'aquest esdeveniment."
     },
     "takeCharge": {
       "action": "Me n'encarrego",
@@ -572,6 +575,8 @@
     },
     "types": {
       "event_added": "{{actor}} t'ha afegit a «{{title}}»",
+      "event_assigned": "{{actor}} t'ha posat a càrrec de «{{title}}». Confirma si hi pots anar.",
+      "event_needs_carer": "Ningú s'encarrega de «{{title}}». Pots tu?",
       "event_changed": "«{{title}}» ha canviat",
       "event_cancelled": "«{{title}}» s'ha cancel·lat",
       "event_response_going": "{{actor}} anirà a «{{title}}»",
@@ -604,7 +609,7 @@
       "intro": "Ounira només t'avisa del que t'afecta. Apaga el que prefereixis no rebre.",
       "events": {
         "label": "Esdeveniments on ets",
-        "hint": "T'afegeixen a un esdeveniment, o un dels teus canvia o es cancel·la."
+        "hint": "T'afegeixen a un esdeveniment o te'n posen a càrrec, un dels teus canvia o es cancel·la, o un de la família espera que algú se n'encarregui."
       },
       "responses": {
         "label": "Respostes als teus esdeveniments",

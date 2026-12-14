@@ -1,4 +1,11 @@
-import { canChangeEvent, canEditEvents, canTakeCharge, isCarer } from './permissions';
+import {
+  answerEffect,
+  canChangeEvent,
+  canEditEvents,
+  canTakeCharge,
+  givesEventBack,
+  isCarer,
+} from './permissions';
 import type { FamilyEvent } from './types';
 
 const event = (participants: FamilyEvent['participants']): FamilyEvent => ({
@@ -63,5 +70,54 @@ describe('who is offered the event controls', () => {
 
     expect(canTakeCharge(open, { role: 'viewer', kind: 'adult' })).toBe(false);
     expect(canTakeCharge(open, undefined)).toBe(false);
+  });
+});
+
+describe('saying no to an event one is in charge of', () => {
+  it('gives the event back when the person was alone in charge of it', () => {
+    const mine = event([
+      { userId: 'ben', status: 'pending', isResponsible: true },
+      { userId: 'leo', status: 'going', isResponsible: false },
+    ]);
+
+    expect(givesEventBack(mine, 'ben')).toBe(true);
+    expect(givesEventBack(mine, 'leo')).toBe(false);
+  });
+
+  it('does not when someone else is in charge too, or the person is not', () => {
+    const shared = event([
+      { userId: 'ben', status: 'pending', isResponsible: true },
+      { userId: 'ana', status: 'going', isResponsible: true },
+    ]);
+    const open = event([{ userId: 'ben', status: 'pending', isResponsible: false }]);
+
+    expect(givesEventBack(shared, 'ben')).toBe(false);
+    expect(givesEventBack(open, 'ben')).toBe(false);
+  });
+});
+
+describe('what an answer does besides being recorded', () => {
+  const adult = { role: 'member', kind: 'adult' } as const;
+  const declined = event([
+    { userId: 'ben', status: 'not_going', isResponsible: false },
+    { userId: 'leo', status: 'going', isResponsible: false },
+  ]);
+  const mine = event([{ userId: 'ben', status: 'pending', isResponsible: true }]);
+
+  it('puts an adult who was not in charge in charge when they say they are going, or may', () => {
+    expect(answerEffect(declined, 'going', adult, 'ben')).toBe('takesCharge');
+    expect(answerEffect(declined, 'maybe', adult, 'ben')).toBe('takesCharge');
+    expect(answerEffect(declined, 'not_going', adult, 'ben')).toBeNull();
+  });
+
+  it('gives the event back when the only adult in charge says no', () => {
+    expect(answerEffect(mine, 'not_going', adult, 'ben')).toBe('givesBack');
+    expect(answerEffect(mine, 'going', adult, 'ben')).toBeNull();
+  });
+
+  it('does nothing more for a read-only adult, a child or an elder, or someone not in the event', () => {
+    expect(answerEffect(declined, 'going', { role: 'viewer', kind: 'adult' }, 'ben')).toBeNull();
+    expect(answerEffect(declined, 'going', { role: 'member', kind: 'elder' }, 'leo')).toBeNull();
+    expect(answerEffect(declined, 'going', adult, 'ana')).toBeNull();
   });
 });

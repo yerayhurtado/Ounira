@@ -44,6 +44,10 @@ export function describeNotification(
   switch (type) {
     case 'event_added':
       return { title: t('notifications.types.event_added', { actor, title }), detail: when };
+    case 'event_assigned':
+      return { title: t('notifications.types.event_assigned', { actor, title }), detail: when };
+    case 'event_needs_carer':
+      return { title: t('notifications.types.event_needs_carer', { title }), detail: when };
     case 'event_changed':
       return {
         title: t('notifications.types.event_changed', { title }),
