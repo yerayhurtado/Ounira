@@ -23,6 +23,55 @@ export type Database = {
   };
   public: {
     Tables: {
+      daily_check_ins: {
+        Row: {
+          answered_at: string | null;
+          day: string | null;
+          family_id: string;
+          mood: string | null;
+          reminded_on: string | null;
+          started_at: string;
+          timezone: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          day?: string | null;
+          family_id: string;
+          mood?: string | null;
+          reminded_on?: string | null;
+          started_at?: string;
+          timezone?: string;
+          user_id: string;
+        };
+        Update: {
+          answered_at?: string | null;
+          day?: string | null;
+          family_id?: string;
+          mood?: string | null;
+          reminded_on?: string | null;
+          started_at?: string;
+          timezone?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'daily_check_ins_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'daily_check_ins_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_participants: {
         Row: {
           attendance_status: string;
@@ -385,6 +434,7 @@ export type Database = {
           responses: boolean;
           updated_at: string;
           user_id: string;
+          wellbeing: boolean;
         };
         ComputedFields: never;
         Insert: {
@@ -395,6 +445,7 @@ export type Database = {
           responses?: boolean;
           updated_at?: string;
           user_id: string;
+          wellbeing?: boolean;
         };
         Update: {
           events?: boolean;
@@ -404,6 +455,7 @@ export type Database = {
           responses?: boolean;
           updated_at?: string;
           user_id?: string;
+          wellbeing?: boolean;
         };
         Relationships: [
           {
@@ -534,6 +586,7 @@ export type Database = {
           status: string;
         }[];
       };
+      answer_daily_check_in: { Args: { p_mood: string; p_timezone: string }; Returns: number };
       create_event: {
         Args: {
           p_all_day: boolean;
@@ -587,7 +640,12 @@ export type Database = {
         Args: { p_family_id: string; p_kind: string; p_user_id: string };
         Returns: undefined;
       };
+      start_daily_check_in: {
+        Args: { p_family_id: string; p_timezone: string };
+        Returns: undefined;
+      };
       start_location_share: { Args: { p_family_id: string }; Returns: undefined };
+      stop_daily_check_in: { Args: { p_family_id: string }; Returns: undefined };
       take_event_charge: { Args: { p_event_id: string }; Returns: undefined };
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       update_event: {

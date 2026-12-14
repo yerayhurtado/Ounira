@@ -187,6 +187,34 @@ an elder there), `pause_location_share` (an elder) and `publish_location` (the p
 own position, onto their running shares). Triggers on `family_members` delete the row
 when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, section 7.
 
+### `daily_check_ins`
+- `family_id uuid not null references families(id) on delete cascade`
+- `user_id uuid not null references profiles(id) on delete cascade`
+- `started_at timestamptz not null default now()`
+- `timezone text not null default 'UTC'`: the clock the person lives by, as their phone
+  last gave it; a name the database does not know is stored as `UTC`
+- `mood text null`: `good`, `okay` or `bad`
+- `day date null`: the person's own calendar day the answer is for
+- `answered_at timestamptz null`
+- `reminded_on date null`: the last day the person was reminded
+- `primary key (family_id, user_id)`
+
+How an elder says they are today, for the adults of one family. One row per elder and
+family, holding today's answer and nothing else: each answer overwrites the one before,
+and `mood`, `day` and `answered_at` are emptied when the person's day ends. There is no
+history. A row exists once the person has turned the check-in on from their own phone.
+
+Clients can only read, and only the person the row is about and the adults of that
+family. Rows are written by `start_daily_check_in` (the person, if they are an elder
+there), `stop_daily_check_in` (deletes the row) and `answer_daily_check_in` (the
+caller's answer, onto every family they turned it on for). Triggers on `family_members`
+delete the row when the person leaves the family or stops being an elder. A trigger
+writes `check_in_bad` for the adults of the family when the answer becomes `bad`, once
+a day. `private.tend_daily_check_ins()` runs every ten minutes (`pg_cron`, job
+`ounira-daily-check-ins`): it empties the answers of days that are over, and writes
+`check_in_reminder`, once, for whoever has not answered between ten and noon by their
+own clock. See `docs/SECURITY.md`, section 8.
+
 ### `notifications`
 - `id uuid primary key default gen_random_uuid()`
 - `user_id uuid not null references profiles(id) on delete cascade`
@@ -194,7 +222,7 @@ when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, s
 - `type text not null`: one of `event_added`, `event_assigned`, `event_needs_carer`,
   `event_changed`, `event_cancelled`, `event_reminder`, `event_response`,
   `event_charge_taken`, `location_started`, `location_paused`, `location_resumed`,
-  `member_joined`, `role_changed`, `kind_changed`
+  `check_in_bad`, `check_in_reminder`, `member_joined`, `role_changed`, `kind_changed`
 - `data jsonb not null default '{}'`: the few facts needed to say it (event id, title and
   start, who did it, the answer, the person's name, the new role or kind)
 - `read_at timestamptz null`
@@ -251,8 +279,10 @@ nothing goes twice; it is not reachable from the API.
 
 ### `notification_preferences`
 - `user_id uuid primary key references profiles(id) on delete cascade`
-- `events`, `responses`, `location`, `family boolean not null default true`: the four kinds
-  of news; one that is off is not written at all
+- `events`, `responses`, `location`, `wellbeing`, `family boolean not null default true`: the
+  kinds of news; one that is off is not written at all. `wellbeing` is an adult being
+  told that an elder is not well, and an elder being reminded to say how they are; it
+  never reaches a child
 - `push boolean not null default true`: whether news also reaches the person's phones
 - `updated_at timestamptz not null default now()`
 

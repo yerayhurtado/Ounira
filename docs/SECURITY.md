@@ -230,7 +230,42 @@ an elder's consent also have legal requirements (in Spain, parental consent for 
 under 14; an elder is an adult and must agree themselves) that need review before
 launch.
 
-## 8. Data minimization and retention
+## 8. How the elders are today
+
+Decided on 2026-12-14. An elder can tell the adults of a family how they are, once a
+day, with one of three answers: good, so-so, bad. How a person feels is data about
+their health, so it is held to the same rules as their location, and to less of it.
+
+- It is off until the elder turns it on, on their own phone, after reading who will see
+  the answer, that the adults are told when it is "bad", and that only today's answer is
+  kept. They can turn it off from their account; what they last said is erased with it.
+- Nobody answers for someone else, whatever their role: `answer_daily_check_in` writes
+  the caller's own rows and nothing else, and clients cannot write the table.
+- Only the adults of that family read the answer, and the person themselves. Not another
+  elder, not a child, not another family the person also belongs to unless they turned
+  it on there too.
+- Only today's answer exists: one row per person and family, each answer overwrites the
+  last, and the row is emptied when the person's own day ends (their timezone, as their
+  phone gave it; checked every ten minutes). There is no history, and no table to build
+  one from. The app applies the same rule to what it shows, so a late clean-up never
+  shows yesterday's answer as today's.
+- The adults are told when the answer is "bad", once a day, and only then. Not
+  answering tells nobody anything. The sentence on the phone's lock screen names nobody
+  and no answer ("Someone you look after is not feeling well.").
+- The elder is reminded once, between ten and noon by their own clock, on a day they
+  have not answered. They can turn that reminder off.
+- It ends when the person leaves the family or stops being one of its elders.
+- It is not an emergency service and the app does not present it as one: someone who
+  says they are not well is told their family can see it, and to call them or the
+  emergency services if they need help now.
+
+Rules are covered by `supabase/tests/database/13_daily_check_ins.test.sql`.
+
+Before release: the answer is health data under the GDPR (a special category), so the
+consent text, the privacy notice and the legal basis need review together with the
+location ones.
+
+## 9. Data minimization and retention
 
 - Collect only data needed for product functionality.
 - Avoid storing sensitive medical details.
@@ -279,7 +314,7 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - The app asks for the notification permission only when the person taps "Allow
   notifications". Without it, news shows on the bell inside the app.
 
-## 9. Client and operational security
+## 10. Client and operational security
 
 - Keep secrets out of source control and client bundles.
 - Use separate development and production environments.
@@ -289,7 +324,7 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - Keep dependencies updated through a deliberate review process.
 - Review Supabase logs and access policies before release.
 
-## 10. Threat scenarios to test
+## 11. Threat scenarios to test
 
 - User guesses or obtains another family's ID.
 - Removed member attempts to read old family data.
@@ -305,11 +340,14 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - A child attempts to create, change or delete an event; an elder, one somebody else wrote.
 - A child or an elder attempts to answer that they are not coming.
 - A share is paused, or the person becomes an adult or leaves, but coordinates remain readable.
+- An elder, a child or an adult of another family attempts to read how an elder is today.
+- Anyone attempts to answer how someone else is, or to turn the check-in on for them.
+- An answer is still readable the day after, or after the person turned the check-in off.
 - User changes active family while a mutation is in progress.
 - Client manipulates role or ownership fields.
 - Account is deleted while the user owns a family.
 
-## 11. Release gate
+## 12. Release gate
 
 Do not release until:
 - RLS is enabled and tested for every exposed table.
