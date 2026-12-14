@@ -18,6 +18,8 @@ export const notificationTypes = [
   'location_started',
   'location_paused',
   'location_resumed',
+  'check_in_bad',
+  'check_in_reminder',
   'member_joined',
   'role_changed',
   'kind_changed',
@@ -25,22 +27,29 @@ export const notificationTypes = [
 
 export type NotificationType = (typeof notificationTypes)[number];
 
-/** The four kinds of news a person can turn on and off. */
-export const notificationCategories = ['events', 'responses', 'location', 'family'] as const;
+/** The kinds of news a person can turn on and off. */
+export const notificationCategories = [
+  'events',
+  'responses',
+  'location',
+  'wellbeing',
+  'family',
+] as const;
 
 export type NotificationCategory = (typeof notificationCategories)[number];
 
 /**
  * The kinds of news that can reach someone, by what they are in the family. Location
  * news goes to the adults who look after others; answers go to whoever writes events,
- * which a child does not.
+ * which a child does not. How the elders are is between them and the adults: an adult
+ * hears when one is not well, an elder is reminded to say.
  */
 export function categoriesFor(kind: MemberKind): NotificationCategory[] {
   switch (kind) {
     case 'adult':
       return [...notificationCategories];
     case 'elder':
-      return ['events', 'responses', 'family'];
+      return ['events', 'responses', 'wellbeing', 'family'];
     case 'child':
       return ['events', 'family'];
   }
@@ -55,6 +64,7 @@ export const defaultPreferences: NotificationPreferences = {
   events: true,
   responses: true,
   location: true,
+  wellbeing: true,
   family: true,
   push: true,
 };
@@ -106,6 +116,9 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'location_paused':
     case 'location_resumed':
       return 'location';
+    case 'check_in_bad':
+    case 'check_in_reminder':
+      return 'wellbeing';
     case 'member_joined':
     case 'role_changed':
     case 'kind_changed':
@@ -143,6 +156,7 @@ export function readFacts(raw: unknown): NotificationFacts {
 export type Destination =
   | { screen: 'event'; eventId: string }
   | { screen: 'location' }
+  | { screen: 'home' }
   | { screen: 'member'; userId: string }
   | { screen: 'family' }
   | null;
@@ -165,6 +179,10 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
     case 'location_paused':
     case 'location_resumed':
       return { screen: 'location' };
+    // Home is where an adult reads how each elder is, and where an elder says it.
+    case 'check_in_bad':
+    case 'check_in_reminder':
+      return { screen: 'home' };
     case 'member_joined':
       return facts.userId !== undefined ? { screen: 'member', userId: facts.userId } : null;
     case 'role_changed':

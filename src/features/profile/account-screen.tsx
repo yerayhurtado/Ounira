@@ -9,6 +9,8 @@ import { Screen } from '@/components/layout/screen';
 import { AppText, ConfirmDialog, ErrorState } from '@/components/ui';
 import { signOut } from '@/features/auth/auth-repository';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { CheckInSettingRow } from '@/features/check-in/check-in-setting-row';
+import { useFamilyCheckIns } from '@/features/check-in/use-check-in';
 import { useActiveFamily } from '@/features/families/active-family-provider';
 import { toAppErrorCode } from '@/lib/errors';
 import { languageNames } from '@/lib/i18n';
@@ -50,12 +52,16 @@ export function AccountScreen() {
 function Account({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { email } = useSignedInUser();
+  const { email, userId } = useSignedInUser();
   const { activeFamily } = useActiveFamily();
   const [sheet, setSheet] = useState<'language' | 'about' | null>(null);
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const signOutMutation = useMutation({ mutationFn: signOut });
   const soon = t('create.soon');
+  // An elder who tells this family how they are each day can stop from here.
+  const elder = activeFamily?.kind === 'elder';
+  const checkIns = useFamilyCheckIns(activeFamily?.id ?? '', elder);
+  const tellsFamily = elder && (checkIns.data?.some((item) => item.userId === userId) ?? false);
 
   return (
     <View style={styles.sections}>
@@ -103,6 +109,9 @@ function Account({ profile }: { profile: Profile }) {
             hint={t('account.rows.familyHint')}
             onPress={() => router.navigate('/family')}
           />
+          {tellsFamily ? (
+            <CheckInSettingRow familyId={activeFamily.id} familyName={activeFamily.name} />
+          ) : null}
         </MenuGroup>
       ) : null}
 

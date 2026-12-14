@@ -149,7 +149,7 @@ describe('destinationOf', () => {
 });
 
 describe('categories and age', () => {
-  it('puts every kind of news in one of the four the person can turn off', () => {
+  it('puts every kind of news in one of those the person can turn off', () => {
     expect(notificationTypes.map(categoryOf)).toEqual([
       'events',
       'events',
@@ -162,6 +162,8 @@ describe('categories and age', () => {
       'location',
       'location',
       'location',
+      'wellbeing',
+      'wellbeing',
       'family',
       'family',
       'family',
@@ -183,8 +185,14 @@ describe('categories and age', () => {
 
 describe('categoriesFor', () => {
   it('offers each person the kinds of news that can reach them', () => {
-    expect(categoriesFor('adult')).toEqual(['events', 'responses', 'location', 'family']);
-    expect(categoriesFor('elder')).toEqual(['events', 'responses', 'family']);
+    expect(categoriesFor('adult')).toEqual([
+      'events',
+      'responses',
+      'location',
+      'wellbeing',
+      'family',
+    ]);
+    expect(categoriesFor('elder')).toEqual(['events', 'responses', 'wellbeing', 'family']);
     expect(categoriesFor('child')).toEqual(['events', 'family']);
   });
 });
@@ -219,5 +227,32 @@ describe('being asked to look after an event', () => {
       title: 'Nobody is in charge of “School pickup”. Can you take it?',
       detail: expect.stringContaining('Mar'),
     });
+  });
+});
+
+describe('how an elder is today', () => {
+  it('tells an adult who is not well, and leads to Home, where it is shown', () => {
+    const unwell = notification('check_in_bad', { user_id: 'u1', name: 'Rosa' });
+
+    expect(categoryOf('check_in_bad')).toBe('wellbeing');
+    expect(destinationOf(unwell)).toEqual({ screen: 'home' });
+    expect(describeNotification(i18n.t, unwell, 'en')).toEqual({
+      title: 'Rosa says they are not feeling well today',
+      detail: null,
+    });
+  });
+
+  it('reminds an elder to say how they are, and leads to where they say it', () => {
+    const reminder = notification('check_in_reminder', {});
+
+    expect(categoryOf('check_in_reminder')).toBe('wellbeing');
+    expect(destinationOf(reminder)).toEqual({ screen: 'home' });
+    expect(describeNotification(i18n.t, reminder, 'en').title).toBe(
+      'How are you today? Tell your family with one tap.',
+    );
+  });
+
+  it('is not something a child hears about', () => {
+    expect(categoriesFor('child')).not.toContain('wellbeing');
   });
 });

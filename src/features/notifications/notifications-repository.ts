@@ -72,7 +72,7 @@ export async function markRead(userId: string, ids?: string[]): Promise<void> {
 export async function getPreferences(userId: string): Promise<NotificationPreferences> {
   const { data, error } = await supabase
     .from('notification_preferences')
-    .select('events, responses, location, family, push')
+    .select('events, responses, location, wellbeing, family, push')
     .eq('user_id', userId)
     .maybeSingle();
   if (error) {

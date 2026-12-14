@@ -59,6 +59,20 @@ optional, time-limited share between any members.
 
 Status: built. Verified in the browser against the local database with an owner, an elder and a child, and by database tests. Not verified: anything on a real phone, and in particular background location, which needs a development build (it does not exist in Expo Go or on the web, where the position is only sent while the app is open). The map inside the app (added 2026-12-13) has not been seen on a phone either: the web build shows a stand-in where the map goes. On Android, builds other than Expo Go need a Google Maps API key before the map draws. The project is ready to be built for a phone with EAS (`eas.json`, steps in the README), and the generated iOS and Android projects were checked (background mode, permissions, translated permission texts), but no build has been made or installed yet. Known limit: closing the app by swiping it away stops the reading until it is opened again. Not built: alerts when someone stops sending, arrival and departure notices, and anything a child should see differently from an adult.
 
+## Phase 3b — How the elders are today
+
+Added on 2026-12-14, ahead of tasks.
+
+- An elder turns on a daily question, "How are you today?", and answers with one tap:
+  good, so-so, not well. Once answered it leaves their Home until the next day.
+- The adults of the family see today's answer on Home and are told when it is "not
+  well". Not answering tells nobody.
+- Today's answer only, erased when the person's day ends. A reminder in the morning.
+
+**Exit criteria:** an elder can say how they are in one tap, only the adults of their family can see it, and nothing of it is left the next day.
+
+Status: built. Verified in the browser against the local database with two adults and two elders, and by database tests. Not verified: anything on a real phone, including the push notice and the morning reminder as they arrive. Not built: a way to call the person from the notice (profiles hold no phone number), telling the adults when an elder has not answered (decided against for now: false alarms), and any history.
+
 ## Phase 4 — Tasks
 
 Postponed on 2026-12-13. The Tasks tab was replaced by Location, and tasks are no longer offered in the add menu.

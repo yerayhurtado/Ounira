@@ -396,6 +396,39 @@
       "unavailable": "El mapa se ve en la app del móvil."
     }
   },
+  "checkIn": {
+    "question": "¿Cómo estás hoy?",
+    "moods": {
+      "good": "Bien",
+      "okay": "Regular",
+      "bad": "Mal"
+    },
+    "own": {
+      "offBody": "Dilo cada día con un toque. Lo ven solo las personas adultas de {{family}}, y les avisamos si dices que estás mal. Solo se guarda la respuesta de hoy. Puedes dejarlo cuando quieras desde tu cuenta.",
+      "turnOn": "Empezar",
+      "started": "Ya está activado",
+      "whoSees": "Lo verán las personas adultas de {{family}}.",
+      "saved": "Respuesta guardada",
+      "savedDetail": "Te lo preguntaremos de nuevo mañana.",
+      "thanks": "Gracias por decirlo",
+      "adultsTold": "Tu familia ya puede verlo. Si necesitas ayuda ahora, llámales o llama a emergencias."
+    },
+    "setting": {
+      "label": "Cómo estás hoy",
+      "hint": "Se lo dices cada día a {{family}}. Toca para dejar de hacerlo.",
+      "stopTitle": "¿Dejar de decir cómo estás?",
+      "stopMessage": "Las personas adultas de {{family}} dejarán de ver tu respuesta y no te lo recordaremos. Puedes volver a empezar cuando quieras.",
+      "stopConfirm": "Dejar de hacerlo",
+      "stopped": "Ya no te lo preguntaremos."
+    },
+    "family": {
+      "title": "¿Cómo están hoy?",
+      "said": "{{mood}} · {{time}}",
+      "waiting": "Sin responder hoy",
+      "off": "No lo tiene activado",
+      "row": "{{name}}: {{status}}"
+    }
+  },
   "events": {
     "title": "Evento",
     "newTitle": "Nuevo evento",
@@ -586,6 +619,8 @@
       "location_started": "{{name}} ya comparte su ubicación",
       "location_paused": "{{name}} ha puesto su ubicación en pausa",
       "location_resumed": "{{name}} vuelve a compartir su ubicación",
+      "check_in_bad": "{{name}} dice que hoy no se encuentra bien",
+      "check_in_reminder": "¿Cómo estás hoy? Díselo a tu familia con un toque.",
       "member_joined": "{{name}} se ha unido a la familia",
       "role_changed": "{{actor}} ha cambiado tu rol a {{role}}",
       "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}",
@@ -618,6 +653,12 @@
       "location": {
         "label": "Ubicación",
         "hint": "Alguien de quien cuidas empieza a compartir su ubicación, la pone en pausa o la retoma."
+      },
+      "wellbeing": {
+        "label": "Cómo están las personas mayores",
+        "hint": "Una persona mayor de quien cuidas dice que no se encuentra bien.",
+        "labelElder": "Cómo estás hoy",
+        "hintElder": "Un recordatorio por la mañana si aún no lo has dicho."
       },
       "family": {
         "label": "Familia",

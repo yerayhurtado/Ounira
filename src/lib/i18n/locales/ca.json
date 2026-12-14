@@ -396,6 +396,39 @@
       "unavailable": "El mapa es veu a l'app del mòbil."
     }
   },
+  "checkIn": {
+    "question": "Com estàs avui?",
+    "moods": {
+      "good": "Bé",
+      "okay": "Regular",
+      "bad": "Malament"
+    },
+    "own": {
+      "offBody": "Digues-ho cada dia amb un toc. Només ho veuen les persones adultes de {{family}}, i les avisem si dius que estàs malament. Només es guarda la resposta d'avui. Ho pots deixar quan vulguis des del teu compte.",
+      "turnOn": "Començar",
+      "started": "Ja està activat",
+      "whoSees": "Ho veuran les persones adultes de {{family}}.",
+      "saved": "Resposta desada",
+      "savedDetail": "T'ho tornarem a preguntar demà.",
+      "thanks": "Gràcies per dir-ho",
+      "adultsTold": "La teva família ja ho pot veure. Si necessites ajuda ara, truca'ls o truca a emergències."
+    },
+    "setting": {
+      "label": "Com estàs avui",
+      "hint": "Ho dius cada dia a {{family}}. Toca per deixar de fer-ho.",
+      "stopTitle": "Vols deixar de dir com estàs?",
+      "stopMessage": "Les persones adultes de {{family}} deixaran de veure la teva resposta i no t'ho recordarem. Pots tornar a començar quan vulguis.",
+      "stopConfirm": "Deixar de fer-ho",
+      "stopped": "Ja no t'ho preguntarem."
+    },
+    "family": {
+      "title": "Com estan avui?",
+      "said": "{{mood}} · {{time}}",
+      "waiting": "Sense respondre avui",
+      "off": "No ho té activat",
+      "row": "{{name}}: {{status}}"
+    }
+  },
   "events": {
     "title": "Esdeveniment",
     "newTitle": "Nou esdeveniment",
@@ -586,6 +619,8 @@
       "location_started": "{{name}} ja comparteix la seva ubicació",
       "location_paused": "{{name}} ha posat la seva ubicació en pausa",
       "location_resumed": "{{name}} torna a compartir la seva ubicació",
+      "check_in_bad": "{{name}} diu que avui no es troba bé",
+      "check_in_reminder": "Com estàs avui? Digues-ho a la teva família amb un toc.",
       "member_joined": "{{name}} s'ha unit a la família",
       "role_changed": "{{actor}} ha canviat el teu rol a {{role}}",
       "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}",
@@ -618,6 +653,12 @@
       "location": {
         "label": "Ubicació",
         "hint": "Algú de qui tens cura comença a compartir la seva ubicació, la posa en pausa o la reprèn."
+      },
+      "wellbeing": {
+        "label": "Com estan les persones grans",
+        "hint": "Una persona gran de qui tens cura diu que no es troba bé.",
+        "labelElder": "Com estàs avui",
+        "hintElder": "Un recordatori al matí si encara no ho has dit."
       },
       "family": {
         "label": "Família",

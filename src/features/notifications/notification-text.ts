@@ -70,8 +70,11 @@ export function describeNotification(
     case 'location_started':
     case 'location_paused':
     case 'location_resumed':
+    case 'check_in_bad':
     case 'member_joined':
       return { title: t(`notifications.types.${type}`, { name }), detail: null };
+    case 'check_in_reminder':
+      return { title: t('notifications.types.check_in_reminder'), detail: null };
     case 'role_changed':
       return {
         title: t('notifications.types.role_changed', {

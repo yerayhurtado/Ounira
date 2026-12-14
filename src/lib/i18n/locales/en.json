@@ -396,6 +396,39 @@
       "unavailable": "The map is shown in the phone app."
     }
   },
+  "checkIn": {
+    "question": "How are you today?",
+    "moods": {
+      "good": "Good",
+      "okay": "So-so",
+      "bad": "Not well"
+    },
+    "own": {
+      "offBody": "Say it each day with one tap. Only the adults in {{family}} see it, and we let them know if you say you are not well. Only today's answer is kept. You can stop whenever you like from your account.",
+      "turnOn": "Start",
+      "started": "It is on now",
+      "whoSees": "The adults in {{family}} will see it.",
+      "saved": "Answer saved",
+      "savedDetail": "We will ask you again tomorrow.",
+      "thanks": "Thank you for saying so",
+      "adultsTold": "Your family can see it now. If you need help now, call them or call emergency services."
+    },
+    "setting": {
+      "label": "How you are today",
+      "hint": "You tell {{family}} each day. Tap to stop.",
+      "stopTitle": "Stop saying how you are?",
+      "stopMessage": "The adults in {{family}} will no longer see your answer and we will not remind you. You can start again whenever you like.",
+      "stopConfirm": "Stop",
+      "stopped": "We will not ask you any more."
+    },
+    "family": {
+      "title": "How are they today?",
+      "said": "{{mood}} · {{time}}",
+      "waiting": "No answer yet today",
+      "off": "Not turned on",
+      "row": "{{name}}: {{status}}"
+    }
+  },
   "events": {
     "title": "Event",
     "newTitle": "New event",
@@ -586,6 +619,8 @@
       "location_started": "{{name}} is now sharing their location",
       "location_paused": "{{name}} paused their location",
       "location_resumed": "{{name}} is sharing their location again",
+      "check_in_bad": "{{name}} says they are not feeling well today",
+      "check_in_reminder": "How are you today? Tell your family with one tap.",
       "member_joined": "{{name}} joined the family",
       "role_changed": "{{actor}} changed your role to {{role}}",
       "kind_changed": "{{actor}} changed your profile to {{kind}}",
@@ -618,6 +653,12 @@
       "location": {
         "label": "Location",
         "hint": "Someone you look after starts sharing their location, pauses it or takes it up again."
+      },
+      "wellbeing": {
+        "label": "How the older people are",
+        "hint": "An older person you look after says they are not feeling well.",
+        "labelElder": "How you are today",
+        "hintElder": "A reminder in the morning if you have not said yet."
       },
       "family": {
         "label": "Family",

@@ -7,6 +7,10 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/screen';
 import { AppText, ErrorState, InlineMessage } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { eldersToday } from '@/features/check-in/check-in-model';
+import { FamilyCheckIns } from '@/features/check-in/family-check-ins';
+import { OwnCheckInCard } from '@/features/check-in/own-check-in-card';
+import { useFamilyCheckIns } from '@/features/check-in/use-check-in';
 import {
   addDays,
   eventSpan,
@@ -55,8 +59,8 @@ import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
 /**
  * Home is the family's day at a glance: what is on today, what waits for this person,
- * what has nobody in charge, and what is coming. Everything on it is real data from the
- * shared calendar.
+ * what has nobody in charge, and what is coming. An elder is also asked how they are
+ * today, and the adults see what each elder said. Everything on it is real data.
  */
 export function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -83,6 +87,31 @@ export function HomeScreen() {
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
   const mayEdit = canEditEvents(family);
 
+  // How the elders are today is between them and the adults: a child is not part of it.
+  const checkIns = useFamilyCheckIns(family.id, family.kind !== 'child');
+  const elders =
+    carer && members.data !== undefined && checkIns.data !== undefined
+      ? eldersToday(members.data, checkIns.data, now)
+      : [];
+  const checkInError =
+    checkIns.isError && checkIns.data === undefined ? (
+      <InlineMessage tone="error">{t(`errors.${toAppErrorCode(checkIns.error)}`)}</InlineMessage>
+    ) : null;
+  const hasElders = members.data?.some((member) => member.kind === 'elder') ?? false;
+  const wellbeing =
+    carer && hasElders && (elders.length > 0 || checkInError !== null) ? (
+      <Section title={t('checkIn.family.title')}>
+        {checkInError ?? (
+          <FamilyCheckIns
+            elders={elders}
+            onOpen={(memberId) =>
+              router.push({ pathname: '/member/[userId]', params: { userId: memberId } })
+            }
+          />
+        )}
+      </Section>
+    ) : null;
+
   const openEvent = (event: FamilyEvent) =>
     router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } });
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(today) } });
@@ -99,6 +128,18 @@ export function HomeScreen() {
             </AppText>
           ) : null}
         </View>
+
+        {family.kind === 'elder'
+          ? (checkInError ??
+            (checkIns.data !== undefined ? (
+              <OwnCheckInCard
+                familyId={family.id}
+                familyName={family.name}
+                checkIn={checkIns.data.find((checkIn) => checkIn.userId === userId)}
+                now={now}
+              />
+            ) : null))
+          : null}
 
         {events.isPending ? (
           <HomeSkeleton />
@@ -118,6 +159,7 @@ export function HomeScreen() {
             mayEdit={mayEdit}
             carer={carer}
             userId={userId}
+            wellbeing={wellbeing}
             onOpen={openEvent}
             onAdd={addEvent}
             onSeeCalendar={() => router.navigate('/calendar')}
@@ -145,6 +187,7 @@ function Board({
   mayEdit,
   carer,
   userId,
+  wellbeing,
   onOpen,
   onAdd,
   onSeeCalendar,
@@ -159,6 +202,8 @@ function Board({
   /** An adult: shown what the whole family has pending, not only their own day. */
   carer: boolean;
   userId: string;
+  /** For an adult: how the elders of the family said they are today. */
+  wellbeing: ReactNode;
   onOpen: (event: FamilyEvent) => void;
   onAdd: () => void;
   onSeeCalendar: () => void;
@@ -208,6 +253,8 @@ function Board({
       ) : null}
 
       <Animated.View style={[styles.sections, entrance.rise(2, 16)]}>
+        {wellbeing}
+
         {board.toAnswer.length > 0 ? (
           <Section title={t('home.toAnswerTitle')}>
             {board.toAnswer.map((event) => (

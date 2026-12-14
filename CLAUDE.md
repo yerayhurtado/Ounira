@@ -39,6 +39,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Location is for the people a family looks after. Each member of a family is an adult, a child or an elder (decided 2026-12-13). A child's or an elder's own phone shares where they are, continuously and in the background, with the adults of that family and with nobody else. It is turned on from that person's phone, an elder can pause it, and only the latest position is kept. Adults do not share their location. Do not retain location history.
 - An elder sees the whole app in larger print (text, buttons, fields).
 - What a person sees and does follows their kind (decided 2026-12-14). An event belongs to the people chosen for it: it says whose it is, chosen among the family's children and elders, and separately which adults are in charge of it. An adult put in charge by someone else is told and asked to confirm whether they can go; an event left with nobody in charge, also because whoever had it says they cannot go, asks the family's adults who can take it; an adult who says they are going is in charge (decided 2026-12-14). An adult sees the family's whole calendar; a child or an elder sees only the events they are in. A child or an elder is not asked whether they are coming: the event is made for them, shows on their phone, and they are reminded of it. A child creates and changes nothing. An elder may write events, and change only those. A child cannot leave a family on their own; an adult takes them out.
+- An elder can tell the adults of a family how they are today: good, so-so or bad, with one tap (decided 2026-12-14). The elder turns it on from their own phone, after reading who will see it, and can turn it off. Once answered, the question leaves their Home until the next day. Only the adults of that family see the answer; they are told when it is "bad", and only then. Only today's answer is kept: it is erased when the person's day ends, and there is no history. It is how someone says they feel, not a medical record and not an emergency service, and the app says so.
 - Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
 - Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
 - Keep the product useful when location permission is denied or unavailable.
@@ -55,6 +56,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Event participants and attendance confirmation.
 - Tasks, assignment and completion.
 - Member kinds (adult, child, elder) and location of the children and elders a family looks after, visible to its adults.
+- The elders' daily check-in ("How are you today?"), visible to the adults of the family.
 - In-app notification foundation and notification preferences.
 - Language and basic account settings.
 
@@ -70,7 +72,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Full chat or social network.
 - Video calls.
 - Location history, and continuous location of anyone who is not a child or an elder of the family.
-- Medical records or clinical decision support.
+- Medical records or clinical decision support. The elders' daily check-in is neither: three answers, today's only. Do not add symptoms, notes, a history or trends to it without a product decision.
 - AI assistants.
 - Payments and subscription billing implementation.
 - Public family profiles or discoverability.

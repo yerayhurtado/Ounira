@@ -73,8 +73,17 @@ export function NotificationPreferencesScreen() {
             <Choice
               key={category}
               first={index === 0}
-              label={t(`notifications.preferences.${category}.label`)}
-              hint={t(`notifications.preferences.${category}.hint`)}
+              // The same kind of news is a different thing to an elder and to an adult.
+              label={t(
+                category === 'wellbeing' && kind === 'elder'
+                  ? 'notifications.preferences.wellbeing.labelElder'
+                  : `notifications.preferences.${category}.label`,
+              )}
+              hint={t(
+                category === 'wellbeing' && kind === 'elder'
+                  ? 'notifications.preferences.wellbeing.hintElder'
+                  : `notifications.preferences.${category}.hint`,
+              )}
               value={chosen[category]}
               onChange={change(category)}
             />
