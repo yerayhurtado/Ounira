@@ -191,9 +191,10 @@ when the person leaves the family or becomes an adult. See `docs/SECURITY.md`, s
 - `id uuid primary key default gen_random_uuid()`
 - `user_id uuid not null references profiles(id) on delete cascade`
 - `family_id uuid null references families(id) on delete cascade`
-- `type text not null`: one of `event_added`, `event_changed`, `event_cancelled`,
-  `event_reminder`, `event_response`, `event_charge_taken`, `location_started`, `location_paused`,
-  `location_resumed`, `member_joined`, `role_changed`, `kind_changed`
+- `type text not null`: one of `event_added`, `event_assigned`, `event_needs_carer`,
+  `event_changed`, `event_cancelled`, `event_reminder`, `event_response`,
+  `event_charge_taken`, `location_started`, `location_paused`, `location_resumed`,
+  `member_joined`, `role_changed`, `kind_changed`
 - `data jsonb not null default '{}'`: the few facts needed to say it (event id, title and
   start, who did it, the answer, the person's name, the new role or kind)
 - `read_at timestamptz null`
@@ -212,6 +213,33 @@ are deleted when a new one is written for them.
 What reaches a person also follows their kind in that family: no answers reach a child,
 and no news of where people are reaches a child or an elder. A change to a person's own
 role or kind always reaches them.
+
+Asking an adult to look after an event (decided 2026-12-14,
+`supabase/tests/database/11_event_charge_requests.test.sql`):
+- An adult put in charge of an event by somebody else gets `event_assigned` in place of
+  `event_added`, and their answer stays `pending` until they give it. The answer reaches
+  the person who wrote the event as `event_response`.
+- An event with nobody in charge writes `event_needs_carer` for every adult of the family
+  whose role may take it (`owner`, `admin`, `member`), except the person who made the
+  change. It is a deferred constraint trigger, looked at when the change ends: when an
+  event is written, and when whoever was in charge stops being so, is taken out, or leaves
+  the family. An event that is over asks for nobody, and one that already waited is not
+  asked about again each time it is edited.
+- When someone becomes responsible for the event, the `event_needs_carer` rows nobody has
+  read yet are deleted: the question is answered.
+- Whoever is in charge and answers `not_going` stops being in charge
+  (`event_participants_settle_charge`,
+  `supabase/tests/database/12_decline_releases_charge.test.sql`); their answer stays on
+  the event. If that leaves the event with nobody, the rule above asks the other adults,
+  the person who wrote the event among them. `maybe` from someone in charge changes nothing. Someone
+  given the event again by another person after saying no goes back to `pending` and is
+  asked again.
+- An adult in an event who answers `going` or `maybe` and is not in charge of it is put
+  in charge by that answer (`20261214120000_answer_takes_charge_back.sql`): someone who
+  said no and can go after all only has to say so, and no adult shows as going to an
+  event nobody looks after. It holds for the roles that may take an event; a `viewer`
+  answers for themselves and nothing else. The person who wrote the event gets
+  `event_charge_taken`.
 
 Reminders: `private.send_event_reminders()` runs every ten minutes (`pg_cron`, job
 `ounira-event-reminders`) and writes `event_reminder` for everyone in an event who has

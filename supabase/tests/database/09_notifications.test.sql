@@ -54,15 +54,16 @@ select is(
   'the notification carries what is needed to say it: the event and who did it'
 );
 
--- Bob answers.
+-- Bob answers. He says no: an adult who says they are going takes the event, which is
+-- other news (see 12_decline_releases_charge).
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000b", "role": "authenticated"}';
-select public.respond_to_event(current_setting('test.pickup')::uuid, 'going');
+select public.respond_to_event(current_setting('test.pickup')::uuid, 'not_going');
 reset role;
 select is(
   (select data ->> 'status' from public.notifications
    where user_id = '00000000-0000-0000-0000-00000000000a' and type = 'event_response'),
-  'going',
+  'not_going',
   'the person who wrote an event is told when someone answers'
 );
 
