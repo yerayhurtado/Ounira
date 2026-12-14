@@ -32,7 +32,7 @@ app/
     _layout.tsx
     index.tsx
     calendar.tsx
-    tasks.tsx
+    location.tsx
     family.tsx
     map.tsx
 src/
@@ -43,7 +43,7 @@ src/
     auth/
     families/
     calendar/
-    tasks/
+    medication/
     location/
     notifications/
     profile/
@@ -87,8 +87,8 @@ Location, notifications and permissions should be isolated behind small adapters
 
 - Public routes: sign-in, sign-up and password recovery as required.
 - Authenticated onboarding: profile setup and family creation/joining.
-- Main tabs: Home, Calendar, Tasks, Family, Map.
-  - As built: the bar shows Home, Calendar, Location and Family around a middle button that opens the add menu. Home (a panel of today, what waits for the person and the coming days, worked out in `src/features/home/dashboard.ts`), Calendar, Location and Family are real. Location (`src/features/location`) shows an adult where the family's children and elders are, and shows a child or an elder their own sharing; the phone's location service is reached only through `src/lib/location/device-location.ts`, and what the app does with a position delivered while it is closed is declared in the entry file `index.js`, before the router (its camera and photo library only through `src/lib/media/photo.ts`, and its notifications only through `src/lib/notifications/device-push.ts`), and the background task is declared in `src/features/location/background-task.ts`, imported once by the root layout. Events open on their own screens above the tabs (`event/new`, `event/[eventId]`, `event/[eventId]/edit`). The calendar feature lives in `src/features/events`: calendar arithmetic and the form's rules are plain functions with their own tests (`calendar-dates.ts`, `event-form-model.ts`), separate from the screens. The map (`family-map.tsx`, `react-native-maps`) is the phone's own: Apple Maps on iOS, Google Maps on Android. It is one component with a web stand-in (`family-map.web.tsx`), because the web build has no map; the Location tab shows it as a preview and `/location-map` shows it full screen. Directions still open in the phone's maps app. An elder's profile draws everything larger through one app-wide scale (`src/theme/display-scale.ts`). The elders' daily check-in lives in `src/features/check-in`: which answer still counts as today's is a plain function with its own tests (`check-in-model.ts`), Home shows the elder's card and the adults' list, and the account screen holds the line that turns it off. See `docs/DESIGN_SYSTEM.md`, section 8.
+- Main tabs: Home, Calendar, Location, Family. Medication is a section of Home with its own screens, not a tab.
+  - As built: the bar shows Home, Calendar, Location and Family around a middle button that opens the add menu. Home (a panel of today, what waits for the person and the coming days, worked out in `src/features/home/dashboard.ts`), Calendar, Location and Family are real. Location (`src/features/location`) shows an adult where the family's children and elders are, and shows a child or an elder their own sharing; the phone's location service is reached only through `src/lib/location/device-location.ts`, and what the app does with a position delivered while it is closed is declared in the entry file `index.js`, before the router (its camera and photo library only through `src/lib/media/photo.ts`, and its notifications only through `src/lib/notifications/device-push.ts`), and the background task is declared in `src/features/location/background-task.ts`, imported once by the root layout. Events open on their own screens above the tabs (`event/new`, `event/[eventId]`, `event/[eventId]/edit`). The calendar feature lives in `src/features/events`: calendar arithmetic and the form's rules are plain functions with their own tests (`calendar-dates.ts`, `event-form-model.ts`), separate from the screens. The map (`family-map.tsx`, `react-native-maps`) is the phone's own: Apple Maps on iOS, Google Maps on Android. It is one component with a web stand-in (`family-map.web.tsx`), because the web build has no map; the Location tab shows it as a preview and `/location-map` shows it full screen. Directions still open in the phone's maps app. An elder's profile draws everything larger through one app-wide scale (`src/theme/display-scale.ts`). The elders' daily check-in lives in `src/features/check-in`: which answer still counts as today's is a plain function with its own tests (`check-in-model.ts`), Home shows the elder's card and the adults' list, and the account screen holds the line that turns it off. Medication lives in `src/features/medication` and opens on its own screens above the tabs (`medication`, `medication/new`, `medication/[medicationId]`): how an intake reads at a given moment, what is worth saying about a person and what makes a medicine valid are plain functions with their own tests (`medication-model.ts`); the reminders themselves are sent by the database on a schedule, not by the app. See `docs/DESIGN_SYSTEM.md`, section 8.
 - Family context must be explicit and consistently available.
 - Protected routes must wait for session resolution before rendering private content.
 - Handle deep links for invitations securely.
@@ -151,7 +151,7 @@ Build vertical slices:
 1. App shell, theme, i18n and auth.
 2. Family creation, invitations and membership.
 3. Calendar and attendance.
-4. Tasks and assignments.
+4. Medication.
 5. Consent-based location.
 6. Notifications and polish.
 

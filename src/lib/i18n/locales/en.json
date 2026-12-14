@@ -183,7 +183,14 @@
     "removeConfirmTitle": "Remove {{name}}?",
     "removeConfirmBody": "They will no longer see what is shared in {{family}}. They can come back with a new invitation.",
     "notFound": "This person is no longer part of the family.",
-    "kind": "Profile"
+    "kind": "Profile",
+    "care": {
+      "checkIn": "How are they today?",
+      "noMedicines": "No medicines written down.",
+      "location": "Location",
+      "events": "Coming events",
+      "noEvents": "Nothing in the next {{days}} days."
+    }
   },
   "invitations": {
     "title": "Invitations",
@@ -309,6 +316,8 @@
     "eventHint": "An appointment, a pickup, a visit.",
     "invite": "Invite someone",
     "inviteHint": "Share a code so they can join your family.",
+    "medication": "Medicine",
+    "medicationHint": "What they take, how much and at what times.",
     "soon": "Coming soon"
   },
   "calendar": {
@@ -429,6 +438,139 @@
       "row": "{{name}}: {{status}}"
     }
   },
+  "medication": {
+    "title": "Medication",
+    "newTitle": "New medicine",
+    "editTitle": "Edit medicine",
+    "add": "Add medicine",
+    "edit": "Edit {{name}}",
+    "today": "Today",
+    "medicines": "Medicines",
+    "nothingToday": "Nothing is due today.",
+    "everyDay": "Every day",
+    "until": "Until {{date}}",
+    "ended": "Ended on {{date}}",
+    "out": "Run out",
+    "ranOut": "It has run out",
+    "buy": {
+      "own": {
+        "title": "You need to buy",
+        "body": "We will remind you each morning until you tell us you have it.",
+        "have": "I have it now",
+        "haveOf": "I have {{name}} now"
+      },
+      "family": {
+        "title": "To buy",
+        "body": "These have run out. Whoever buys them can mark it here.",
+        "for": "For {{name}}",
+        "have": "There is some again",
+        "haveOf": "There is {{name}} again"
+      }
+    },
+    "disclaimer": "Ounira reminds you of what the family writes down. It does not replace the advice of a health professional.",
+    "state": {
+      "upcoming": "To come",
+      "due": "Due now",
+      "late": "Not confirmed",
+      "taken": "Taken",
+      "skipped": "Not taken"
+    },
+    "intake": {
+      "at": "At {{time}}",
+      "noted": "Noted",
+      "familyCanSee": "Your family can see it now.",
+      "own": {
+        "title": "It is time for your medication",
+        "taken": "I have taken it",
+        "skipped": "I have not taken it",
+        "ranOut": "I have run out",
+        "ranOutOf": "I have run out of {{name}}"
+      },
+      "family": {
+        "title": "{{name}}'s medication",
+        "taken": "It has been taken",
+        "skipped": "It has not been taken",
+        "ranOut": "It has run out",
+        "ranOutOf": "{{name}} has run out"
+      }
+    },
+    "summary": {
+      "family": {
+        "skipped": "Did not take the {{time}} one",
+        "late": "The {{time}} one is not confirmed",
+        "outOfStock": "Run out: {{name}}",
+        "due": "Due now, at {{time}}",
+        "next": "Next at {{time}}",
+        "done": "All taken today",
+        "none": "Nothing else today"
+      },
+      "own": {
+        "skipped": "You did not take the {{time}} one",
+        "late": "The {{time}} one is waiting",
+        "outOfStock": "Run out: {{name}}",
+        "due": "Due now, at {{time}}",
+        "next": "Next at {{time}}",
+        "done": "All taken today",
+        "none": "Nothing else today"
+      }
+    },
+    "family": {
+      "title": "Today's medication",
+      "seeAll": "See all",
+      "row": "{{name}}: {{status}}",
+      "emptyTitle": "No medicines yet",
+      "emptyBody": "Write down what each person you look after takes, how much and at what times. Ounira will remind them and tell you when a dose is missed.",
+      "emptyBodyReadOnly": "When someone in the family writes a medicine down, you will see it here.",
+      "nobodyTitle": "Nobody to write medicines for",
+      "nobodyBody": "Medicines are written down for the children and older people of the family. Mark someone as one in Family."
+    },
+    "own": {
+      "title": "Your medication",
+      "medicines": "Your medicines",
+      "emptyTitle": "You have no medicines written down",
+      "emptyBody": "The adults in {{family}} write them down here.",
+      "childNote": "The adults in {{family}} look after giving you your medication."
+    },
+    "form": {
+      "who": "Who takes it?",
+      "whoRequired": "Choose who takes it.",
+      "name": "Medicine",
+      "nameHelper": "The name the family knows it by.",
+      "nameRequired": "Write the name of the medicine.",
+      "dose": "How much",
+      "doseHelper": "For example: 1 pill, 5 ml, 2 drops.",
+      "doseRequired": "Write how much is taken each time.",
+      "times": "At what times",
+      "timesHelper": "We will give notice at each of these times.",
+      "timesRequired": "Add at least one time.",
+      "addTime": "Add a time",
+      "changeTime": "Change the time: {{time}}",
+      "removeTime": "Remove the time: {{time}}",
+      "pickTime": "Time of the dose",
+      "days": "Which days",
+      "daysRequired": "Choose at least one day.",
+      "until": "Until when",
+      "until_always": "No end date",
+      "until_always_hint": "We keep reminding until someone removes it.",
+      "until_day": "Until a day",
+      "until_day_hint": "That day is the last. After it we stop reminding and, two days later, take it off the list.",
+      "changeEnd": "Change the last day: {{date}}",
+      "pickEnd": "Last day",
+      "endPast": "Choose today or a later day.",
+      "note": "An older person is told on their own phone. For a child, we tell the adults, who are the ones giving it.",
+      "incomplete": "Check what is missing before saving.",
+      "create": "Save medicine",
+      "created": "Medicine saved",
+      "createdDetail": "We will give notice at the time of each dose.",
+      "saved": "Changes saved",
+      "delete": "Delete medicine",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMessage": "We will stop giving notice of this medicine. This cannot be undone.",
+      "deleted": "Medicine deleted",
+      "notAllowed": "Medicines are written down by the adults of the family.",
+      "gone": "This medicine no longer exists."
+    }
+  },
   "events": {
     "title": "Event",
     "newTitle": "New event",
@@ -504,6 +646,7 @@
       "pickTime": "Choose the time",
       "hour": "Hour",
       "minutes": "Minutes",
+      "exactMinute": "Exact minute",
       "done": "Done",
       "tooLong": "An event can last one year at most.",
       "viewerNotice": "With your role you can see the calendar, but not create or change events.",
@@ -621,6 +764,19 @@
       "location_resumed": "{{name}} is sharing their location again",
       "check_in_bad": "{{name}} says they are not feeling well today",
       "check_in_reminder": "How are you today? Tell your family with one tap.",
+      "intake_due": "It is time for your medication",
+      "intake_due_one": "It is time to take “{{title}}”",
+      "intake_due_child": "It is time for {{name}}'s medication",
+      "intake_due_child_one": "It is time to give {{name}} “{{title}}”",
+      "intake_skipped": "{{name}} says they have not taken their medication",
+      "intake_skipped_by": "{{actor}} says {{name}} has not taken their medication",
+      "intake_unconfirmed": "Not confirmed: {{name}}'s medication",
+      "medication_ran_out": "{{name}} has run out of “{{title}}”",
+      "medication_buy": "You have medicines to buy",
+      "medication_buy_one": "Remember to buy “{{title}}”",
+      "medication_buy_child": "Medicines need buying for {{name}}",
+      "medication_buy_child_one": "“{{title}}” needs buying for {{name}}",
+      "medication_restocked": "{{name}} has “{{title}}” again",
       "member_joined": "{{name}} joined the family",
       "role_changed": "{{actor}} changed your role to {{role}}",
       "kind_changed": "{{actor}} changed your profile to {{kind}}",
@@ -659,6 +815,12 @@
         "hint": "An older person you look after says they are not feeling well.",
         "labelElder": "How you are today",
         "hintElder": "A reminder in the morning if you have not said yet."
+      },
+      "medication": {
+        "label": "Medication",
+        "hint": "It is time for a child's medication, someone has not taken theirs or has not confirmed it, or a medicine has run out.",
+        "labelElder": "Your medication",
+        "hintElder": "A notice when it is time to take it."
       },
       "family": {
         "label": "Family",

@@ -6,12 +6,14 @@ import { StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ConfirmDialog, ErrorState, InlineMessage } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { AvatarPhoto } from '@/features/profile/avatar-photo';
 import { toAppErrorCode } from '@/lib/errors';
 import { formatDate } from '@/lib/i18n/format';
-import { spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
 
 import { useRequiredActiveFamily } from './active-family-provider';
 import { KindChoice } from './kind-choice';
+import { MemberCare } from './member-care';
 import { assignableKinds, assignableRoles, canRemoveMember } from './permissions';
 import { RoleChoice } from './role-choice';
 import type { Family, FamilyMember } from './types';
@@ -23,7 +25,10 @@ import {
 } from './use-families';
 import { MemberSkeleton } from './family-skeletons';
 
-/** One person in the active family: their role, and the changes the viewer may make. */
+/**
+ * One person in the active family. An adult is shown how the person is doing today
+ * (see `MemberCare`); then their role, and the changes the viewer may make.
+ */
 export function MemberScreen({ memberId }: { memberId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -96,12 +101,30 @@ function MemberDetails({
 
   return (
     <View style={styles.sections}>
-      <View style={styles.section}>
-        <AppText variant="display">{member.displayName}</AppText>
-        <AppText color="textSecondary">
-          {t('member.joined', { date: formatDate(member.joinedAt, i18n.language) })}
-        </AppText>
+      <View style={styles.head}>
+        <View style={styles.avatar} importantForAccessibility="no" accessibilityElementsHidden>
+          <AppText variant="title" color="brand">
+            {member.displayName.trim().charAt(0).toLocaleUpperCase()}
+          </AppText>
+          <AvatarPhoto path={member.avatarPath} />
+        </View>
+        <View style={styles.headText}>
+          <AppText variant="display">{member.displayName}</AppText>
+          <AppText variant="bodyStrong" color="brand">
+            {t(`kinds.${member.kind}.label`)}
+          </AppText>
+          <AppText color="textSecondary">
+            {t('member.joined', { date: formatDate(member.joinedAt, i18n.language) })}
+          </AppText>
+        </View>
       </View>
+
+      {/* How the person is doing is the adults' to see; the database says the same. */}
+      {family.kind === 'adult' && member.userId !== userId ? (
+        <View style={styles.care}>
+          <MemberCare family={family} member={member} />
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <AppText variant="title">{t('member.role')}</AppText>
@@ -198,6 +221,27 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.md,
+  },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+  },
+  headText: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: colors.surfaceBrandSubtle,
+    overflow: 'hidden',
+  },
+  care: {
+    gap: spacing.xl,
   },
   choices: {
     gap: spacing.sm,

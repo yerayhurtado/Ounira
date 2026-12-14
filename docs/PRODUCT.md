@@ -46,7 +46,7 @@ Do not assume that one person is always the household administrator or that fami
 Primary navigation:
 - **Home:** today's priorities and upcoming activity.
 - **Calendar:** shared events and attendance.
-- **Tasks:** responsibilities and completion.
+- **Medication:** the medicines of the children and elders a family looks after, reminded and confirmed.
 - **Family:** members, invitations and family settings.
 - **Map:** consent-based location sharing.
 
@@ -106,20 +106,26 @@ Acceptance criteria:
 - Responsibility is visible without opening multiple screens.
 - Time is displayed in the user's locale and correct timezone.
 
-### 6.4 Tasks — P0
-Tasks support:
-- Title and optional description.
-- Due date/time (optional).
-- Priority.
-- Status.
-- Creator.
-- One or more assignees.
-- Completion metadata.
+### 6.4 Medication — P0
+Decided on 2026-12-14; it replaces tasks.
+
+Medication supports:
+- A medicine for a child or an elder of the family: name, how much each time, the times of day, the days of the week, and until which day it is taken or no end date.
+- One moment for everything a person takes at the same time, announced once and shown together.
+- A reminder at that time: to the elder on their own phone; for a child, to the adults, who give it.
+- One answer, "taken" or "not taken": the elder's own, or an adult's for a child.
+- "It has run out", said by an elder of their own medicine or by an adult.
+- A notice to the adults when a dose was not taken, when nobody confirmed it within the hour, and when a medicine has run out.
+- On a person's profile, an adult sees what was taken today, what is still to come and what the person takes.
+- A reminder to buy what has run out, once a day until someone says there is some again: to the elder for their own medicines, to the adults for a child's. The adults always see what an elder has run out of.
+- "I have it now", said by the elder who bought it or by an adult; the adults are told.
 
 Acceptance criteria:
-- Family members can see tasks they are allowed to access.
-- Assignment and completion state are explicit.
-- A completed task remains distinguishable from an active task.
+- Only the adults of the family write medicines; only they and the person who takes them can read them.
+- Two medicines due at the same time never produce two reminders or two questions.
+- What an adult needs to act on (not taken, not confirmed, run out) is visible on Home without opening anything.
+- The app says plainly that it reminds and does not advise.
+- Empty, due, taken, not taken and run-out states are designed.
 - Empty, overdue and completed states are designed.
 
 ### 6.5 Location sharing — P0, carefully scoped
@@ -162,7 +168,7 @@ The home screen should answer:
 Suggested sections:
 - Greeting and active family.
 - Today's events.
-- Tasks assigned to me.
+- Medication due today for the people I look after, or for me.
 - Pending attendance confirmations.
 - Upcoming events.
 - Small, relevant family activity summary.
@@ -199,7 +205,7 @@ Unless separately approved:
 - Successful family creation and invitation acceptance.
 - Weekly active families.
 - Events created and attendance confirmations.
-- Tasks assigned and completed.
+- Medicines written down and doses confirmed.
 - Time to complete common actions.
 - Notification opt-out and complaint rates.
 - Location-sharing opt-in and revocation rates.

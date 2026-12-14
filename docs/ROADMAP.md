@@ -73,17 +73,26 @@ Added on 2026-12-14, ahead of tasks.
 
 Status: built. Verified in the browser against the local database with two adults and two elders, and by database tests. Not verified: anything on a real phone, including the push notice and the morning reminder as they arrive. Not built: a way to call the person from the notice (profiles hold no phone number), telling the adults when an elder has not answered (decided against for now: false alarms), and any history.
 
-## Phase 4 — Tasks
+## Phase 4 — Medication
 
-Postponed on 2026-12-13. The Tasks tab was replaced by Location, and tasks are no longer offered in the add menu.
+Decided on 2026-12-14: medication takes the place of tasks, which were postponed on
+2026-12-13 and are no longer planned.
 
-- Create and edit tasks.
-- Assign one or more members.
-- Due dates and priority.
-- Completion and status changes.
-- My tasks and family tasks views.
+- The adults write down the medicines of a child or an elder: what, how much, at what
+  times, on which days, and until which day or with no end.
+- Everything due at the same time is one moment: one reminder, one card, one answer.
+- An elder is told on their own phone and answers; for a child the adults are told and
+  one of them answers.
+- The adults are told of a dose not taken, of one nobody confirmed within the hour, and
+  of a medicine that has run out.
+- What has run out is to be bought: a card on Home and a reminder each morning, to the
+  elder for their own and to the adults for a child's, until the elder or an adult says
+  there is some again.
+- Home shows each person's medication at a glance; `/medication` holds the rest.
 
-**Exit criteria:** responsibilities are visible, assignable and reliably synchronized.
+**Exit criteria:** a family can rely on each dose being announced once, at its time, to the right phone, and on hearing when one is missed.
+
+Status: built. Verified in the browser against the local database and by database tests. Not verified: anything on a real phone, and in particular the reminder arriving at its time, which depends on push (see Phase 5). The reminder is sent by the server every minute, so it needs a connection; it is not yet also scheduled on the phone itself. Not built: an adult answering for an elder they are with, a history of what was taken (kept two days by decision), pauses or end dates for a treatment, and amounts left in the box.
 
 ## Phase 5 — Notifications and refinement
 
@@ -115,7 +124,7 @@ Freemium is the intended model, but exact entitlements and pricing are undecided
 Potential later work, requiring product approval:
 - Subscription and entitlement system.
 - Premium family features.
-- Recurring events/tasks.
+- Recurring events.
 - Richer activity history.
 - Additional languages.
 - Integrations.

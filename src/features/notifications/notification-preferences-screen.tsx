@@ -73,15 +73,15 @@ export function NotificationPreferencesScreen() {
             <Choice
               key={category}
               first={index === 0}
-              // The same kind of news is a different thing to an elder and to an adult.
+              // What an adult hears about others, an elder hears about themselves.
               label={t(
-                category === 'wellbeing' && kind === 'elder'
-                  ? 'notifications.preferences.wellbeing.labelElder'
+                kind === 'elder' && (category === 'wellbeing' || category === 'medication')
+                  ? `notifications.preferences.${category}.labelElder`
                   : `notifications.preferences.${category}.label`,
               )}
               hint={t(
-                category === 'wellbeing' && kind === 'elder'
-                  ? 'notifications.preferences.wellbeing.hintElder'
+                kind === 'elder' && (category === 'wellbeing' || category === 'medication')
+                  ? `notifications.preferences.${category}.hintElder`
                   : `notifications.preferences.${category}.hint`,
               )}
               value={chosen[category]}

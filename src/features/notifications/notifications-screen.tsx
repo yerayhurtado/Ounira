@@ -24,6 +24,7 @@ const icons: Record<NotificationCategory, keyof typeof Ionicons.glyphMap> = {
   responses: 'checkmark-circle-outline',
   location: 'location-outline',
   wellbeing: 'heart-outline',
+  medication: 'medkit-outline',
   family: 'people-outline',
 };
 
@@ -87,6 +88,9 @@ export function NotificationsScreen() {
         return;
       case 'home':
         router.navigate('/');
+        return;
+      case 'medication':
+        router.push('/medication');
         return;
       case 'family':
         router.navigate('/family');

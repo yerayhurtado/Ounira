@@ -73,6 +73,53 @@ export function describeNotification(
     case 'check_in_bad':
     case 'member_joined':
       return { title: t(`notifications.types.${type}`, { name }), detail: null };
+    case 'intake_due':
+      return {
+        title:
+          facts.count === 1 && facts.title !== undefined
+            ? t('notifications.types.intake_due_one', { title })
+            : t('notifications.types.intake_due'),
+        detail: when,
+      };
+    case 'intake_due_child':
+      return {
+        title:
+          facts.count === 1 && facts.title !== undefined
+            ? t('notifications.types.intake_due_child_one', { name, title })
+            : t('notifications.types.intake_due_child', { name }),
+        detail: when,
+      };
+    case 'intake_skipped':
+      return {
+        title:
+          facts.actorName !== undefined
+            ? t('notifications.types.intake_skipped_by', { actor, name })
+            : t('notifications.types.intake_skipped', { name }),
+        detail: when,
+      };
+    case 'intake_unconfirmed':
+      return { title: t('notifications.types.intake_unconfirmed', { name }), detail: when };
+    case 'medication_ran_out':
+    case 'medication_restocked':
+      return { title: t(`notifications.types.${type}`, { name, title }), detail: null };
+    case 'medication_buy': {
+      const one = facts.count === 1 && facts.title !== undefined;
+      // Named for the adults, who are reminded of a child's; an elder is told of their own.
+      if (facts.name !== undefined) {
+        return {
+          title: one
+            ? t('notifications.types.medication_buy_child_one', { name, title })
+            : t('notifications.types.medication_buy_child', { name }),
+          detail: null,
+        };
+      }
+      return {
+        title: one
+          ? t('notifications.types.medication_buy_one', { title })
+          : t('notifications.types.medication_buy'),
+        detail: null,
+      };
+    }
     case 'check_in_reminder':
       return { title: t('notifications.types.check_in_reminder'), detail: null };
     case 'role_changed':

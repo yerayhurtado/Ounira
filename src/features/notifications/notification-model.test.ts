@@ -164,6 +164,13 @@ describe('categories and age', () => {
       'location',
       'wellbeing',
       'wellbeing',
+      'medication',
+      'medication',
+      'medication',
+      'medication',
+      'medication',
+      'medication',
+      'medication',
       'family',
       'family',
       'family',
@@ -190,9 +197,16 @@ describe('categoriesFor', () => {
       'responses',
       'location',
       'wellbeing',
+      'medication',
       'family',
     ]);
-    expect(categoriesFor('elder')).toEqual(['events', 'responses', 'wellbeing', 'family']);
+    expect(categoriesFor('elder')).toEqual([
+      'events',
+      'responses',
+      'wellbeing',
+      'medication',
+      'family',
+    ]);
     expect(categoriesFor('child')).toEqual(['events', 'family']);
   });
 });
@@ -254,5 +268,102 @@ describe('how an elder is today', () => {
 
   it('is not something a child hears about', () => {
     expect(categoriesFor('child')).not.toContain('wellbeing');
+  });
+});
+
+describe('medication', () => {
+  const due = { intake_id: 'i1', starts_at: '2027-03-11T09:00:00.000Z' };
+
+  it('tells an elder it is time, naming the medicine when there is only one', () => {
+    const one = notification('intake_due', { ...due, count: 1, title: 'Sintrom' });
+    const several = notification('intake_due', { ...due, count: 3 });
+
+    expect(categoryOf('intake_due')).toBe('medication');
+    expect(destinationOf(one)).toEqual({ screen: 'home' });
+    expect(describeNotification(i18n.t, one, 'en').title).toBe('It is time to take “Sintrom”');
+    expect(describeNotification(i18n.t, several, 'en').title).toBe(
+      'It is time for your medication',
+    );
+  });
+
+  it("tells the adults it is time for a child's, and leads to the medicines", () => {
+    const child = notification('intake_due_child', {
+      ...due,
+      count: 1,
+      title: 'Syrup',
+      user_id: 'u1',
+      name: 'Leo',
+    });
+
+    expect(destinationOf(child)).toEqual({ screen: 'medication' });
+    expect(describeNotification(i18n.t, child, 'en').title).toBe('It is time to give Leo “Syrup”');
+  });
+
+  it('tells the adults when a dose was not taken, and who said so for a child', () => {
+    const elder = notification('intake_skipped', { ...due, user_id: 'u1', name: 'Rosa' });
+    const child = notification('intake_skipped', {
+      ...due,
+      user_id: 'u2',
+      name: 'Leo',
+      actor_name: 'Bob',
+    });
+
+    expect(describeNotification(i18n.t, elder, 'en').title).toBe(
+      'Rosa says they have not taken their medication',
+    );
+    expect(describeNotification(i18n.t, child, 'en').title).toBe(
+      'Bob says Leo has not taken their medication',
+    );
+  });
+
+  it('tells the adults of a dose nobody confirmed, and of a medicine that ran out', () => {
+    const silent = notification('intake_unconfirmed', { ...due, user_id: 'u1', name: 'Rosa' });
+    const out = notification('medication_ran_out', {
+      medication_id: 'm1',
+      title: 'Sintrom',
+      user_id: 'u1',
+      name: 'Rosa',
+    });
+
+    expect(describeNotification(i18n.t, silent, 'en').title).toBe(
+      "Not confirmed: Rosa's medication",
+    );
+    expect(describeNotification(i18n.t, out, 'en').title).toBe('Rosa has run out of “Sintrom”');
+    expect(destinationOf(out)).toEqual({ screen: 'medication' });
+  });
+
+  it('reminds an elder to buy what they have run out of, and leads to Home', () => {
+    const one = notification('medication_buy', { about: 'u1', count: 1, title: 'Sintrom' });
+    const several = notification('medication_buy', { about: 'u1', count: 2 });
+
+    expect(categoryOf('medication_buy')).toBe('medication');
+    expect(destinationOf(one)).toEqual({ screen: 'home' });
+    expect(describeNotification(i18n.t, one, 'en').title).toBe('Remember to buy “Sintrom”');
+    expect(describeNotification(i18n.t, several, 'en').title).toBe('You have medicines to buy');
+  });
+
+  it("reminds the adults to buy a child's, and tells them when someone has it again", () => {
+    const child = notification('medication_buy', {
+      about: 'u2',
+      count: 1,
+      title: 'Syrup',
+      user_id: 'u2',
+      name: 'Leo',
+    });
+    const again = notification('medication_restocked', {
+      medication_id: 'm1',
+      title: 'Sintrom',
+      user_id: 'u1',
+      name: 'Rosa',
+    });
+
+    expect(destinationOf(child)).toEqual({ screen: 'medication' });
+    expect(describeNotification(i18n.t, child, 'en').title).toBe('“Syrup” needs buying for Leo');
+    expect(describeNotification(i18n.t, again, 'en').title).toBe('Rosa has “Sintrom” again');
+    expect(destinationOf(again)).toEqual({ screen: 'medication' });
+  });
+
+  it('is not something a child hears about', () => {
+    expect(categoriesFor('child')).not.toContain('medication');
   });
 });

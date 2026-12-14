@@ -32,6 +32,18 @@ import {
   useRespondToEvent,
 } from '@/features/events/use-events';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
+import { FamilyMedication } from '@/features/medication/family-medication';
+import { IntakeCard } from '@/features/medication/intake-card';
+import {
+  answeredBy,
+  awaitsAnswer,
+  canWriteMedication,
+  familyToBuy,
+  medicationBoard,
+} from '@/features/medication/medication-model';
+import { OwnMedicationHome } from '@/features/medication/own-medication-home';
+import { ToBuyCard } from '@/features/medication/to-buy-card';
+import { useIntakes, useMedications } from '@/features/medication/use-medication';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
 import { canManageInvitations } from '@/features/families/permissions';
 import type { FamilyMember } from '@/features/families/types';
@@ -112,6 +124,55 @@ export function HomeScreen() {
       </Section>
     ) : null;
 
+  // The medicines the family keeps for its children and elders. An adult sees how
+  // today goes for each, and is asked about a child's dose when its time comes.
+  const medications = useMedications(family.id);
+  const intakes = useIntakes(family.id);
+  const openMedication = () => router.push('/medication');
+  const people =
+    carer &&
+    members.data !== undefined &&
+    medications.data !== undefined &&
+    intakes.data !== undefined
+      ? medicationBoard(members.data, medications.data, intakes.data, now)
+      : [];
+  const medication =
+    people.length > 0 ? (
+      <Section
+        title={t('medication.family.title')}
+        action={{ label: t('medication.family.seeAll'), onPress: openMedication }}
+      >
+        {canWriteMedication(family)
+          ? people
+              .filter((person) => answeredBy(person.member.kind) === 'adults')
+              .flatMap((person) =>
+                person.today
+                  .filter((intake) => awaitsAnswer(intake, now))
+                  .map((intake) => (
+                    <IntakeCard
+                      key={intake.id}
+                      intake={intake}
+                      audience="family"
+                      personName={person.member.displayName}
+                      medications={person.medications}
+                    />
+                  )),
+              )
+          : null}
+        <ToBuyCard
+          items={familyToBuy(people, now)}
+          audience="family"
+          mayRestock={canWriteMedication(family)}
+        />
+        <FamilyMedication
+          people={people}
+          onOpen={(memberId) =>
+            router.push({ pathname: '/member/[userId]', params: { userId: memberId } })
+          }
+        />
+      </Section>
+    ) : null;
+
   const openEvent = (event: FamilyEvent) =>
     router.push({ pathname: '/event/[eventId]', params: { eventId: event.id } });
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(today) } });
@@ -128,6 +189,18 @@ export function HomeScreen() {
             </AppText>
           ) : null}
         </View>
+
+        {/* A dose that is due comes before everything else on the page. */}
+        {!carer && medications.data !== undefined && intakes.data !== undefined ? (
+          <OwnMedicationHome
+            userId={userId}
+            kind={family.kind}
+            medications={medications.data}
+            intakes={intakes.data}
+            now={now}
+            onOpen={openMedication}
+          />
+        ) : null}
 
         {family.kind === 'elder'
           ? (checkInError ??
@@ -159,7 +232,12 @@ export function HomeScreen() {
             mayEdit={mayEdit}
             carer={carer}
             userId={userId}
-            wellbeing={wellbeing}
+            wellbeing={
+              <>
+                {wellbeing}
+                {medication}
+              </>
+            }
             onOpen={openEvent}
             onAdd={addEvent}
             onSeeCalendar={() => router.navigate('/calendar')}
@@ -202,7 +280,7 @@ function Board({
   /** An adult: shown what the whole family has pending, not only their own day. */
   carer: boolean;
   userId: string;
-  /** For an adult: how the elders of the family said they are today. */
+  /** For an adult: how the elders said they are today, and the family's medication. */
   wellbeing: ReactNode;
   onOpen: (event: FamilyEvent) => void;
   onAdd: () => void;

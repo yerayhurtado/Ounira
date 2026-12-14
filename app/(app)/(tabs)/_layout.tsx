@@ -8,6 +8,7 @@ import type { ColorValue } from 'react-native';
 import { AppTabBar } from '@/components/navigation/app-tab-bar';
 import { canEditEvents } from '@/features/events/permissions';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
+import { canWriteMedication } from '@/features/medication/medication-model';
 import { canManageInvitations } from '@/features/families/permissions';
 import { CreateSheet } from '@/features/navigation/create-sheet';
 import { colors } from '@/theme';
@@ -46,6 +47,12 @@ export default function TabsLayout() {
         router.push('/event/new');
       }
     : undefined;
+  const addMedication = canWriteMedication(family)
+    ? () => {
+        setCreating(false);
+        router.push('/medication/new');
+      }
+    : undefined;
   const invite = canManageInvitations(family.role)
     ? () => {
         setCreating(false);
@@ -61,7 +68,9 @@ export default function TabsLayout() {
             {...props}
             createLabel={t('tabs.add')}
             onCreate={
-              addEvent !== undefined || invite !== undefined ? () => setCreating(true) : undefined
+              addEvent !== undefined || addMedication !== undefined || invite !== undefined
+                ? () => setCreating(true)
+                : undefined
             }
           />
         )}
@@ -87,6 +96,7 @@ export default function TabsLayout() {
       <CreateSheet
         visible={creating}
         onEvent={addEvent}
+        onMedication={addMedication}
         onInvite={invite}
         onClose={() => setCreating(false)}
       />

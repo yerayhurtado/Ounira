@@ -86,6 +86,12 @@ export default function AppLayout() {
           <Stack.Screen name="event/new" options={{ title: t('events.newTitle') }} />
           <Stack.Screen name="event/[eventId]/index" options={{ title: t('events.title') }} />
           <Stack.Screen name="event/[eventId]/edit" options={{ title: t('events.editTitle') }} />
+          <Stack.Screen name="medication/index" options={{ title: t('medication.title') }} />
+          <Stack.Screen name="medication/new" options={{ title: t('medication.newTitle') }} />
+          <Stack.Screen
+            name="medication/[medicationId]"
+            options={{ title: t('medication.editTitle') }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!hasFamily} redirectTo={{ name: '(tabs)' }}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />

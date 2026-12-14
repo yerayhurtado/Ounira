@@ -183,6 +183,11 @@ Location (`src/features/location`):
 - If the phone is not really sending (permission missing, or only while the app is open), the green card carries a warm notice with the one button that fixes it. The app never implies it is working when it is not.
 - With nobody to locate, an adult sees what the tab is for and, if they can assign kinds, a button to the Family tab.
 
+The person's profile (member screen, `MemberCare`):
+- Opened from a person's row on Home ("How are they today?", "Today's medication") and from Family. It starts with the photo, the name, the kind in green and since when they are in the family.
+- An adult then sees, one card each: for an elder, how they said they are today (the face, the word, the time; or that they have not answered, or not turned it on); for a child or an elder, the medication (today's doses with how each went and which medicines it is, then the medicines, with "Add medicine" for an adult who writes them), preceded by the card of a child's dose that is due and by "To buy" when something has run out; where they are (how fresh the position is and the way to the map, or why there is none); and for anyone, the events they are in during the coming seven days. Role, kind and "Remove from the family" come after.
+- A child or an elder looking at someone else sees none of those cards: the database would not give them the data.
+
 Member kinds (`KindChoice`, member screen):
 - Under a person's role, the member screen has "Profile": adult, child, elder, each with a line saying what choosing it does, location included. Only the owner and admins can change it, and only for members and viewers.
 - In the roster a child or an elder is named as such before their role. Words used: "Persona adulta", "Menor", "Persona mayor".
@@ -261,6 +266,9 @@ Home (`src/features/home`):
 - The family strip closes the page: who is in it and the way to invite.
 - An elder's Home asks "How are you today?" right under the greeting (`src/features/check-in`). Until they turn it on, the card says who will see the answer and offers to start. Then it is three large choices side by side, each a drawn face over its word: good, so-so, not well. One tap answers, a notice confirms it, and the card leaves Home until the next day, so the page is quiet again. Stopping altogether is a line in the account screen, which asks first.
 - The faces are drawn by the app (`MoodFace`), not emoji: an emoji looks different on every phone and reads badly aloud. A face never stands alone; the word is always next to it, and the color (green, amber, red) only repeats what the word says.
+- Medication on Home (`src/features/medication`). An elder gets a card when a dose is due: what to take and how much, everything of that time together, and two buttons, "I have taken it" and "I have not taken it"; next to each medicine, a quiet "I have run out". One tap answers and the card leaves. A medicine that has run out gets its own card, "You need to buy": a cart, the name, and one button, "I have it now"; it stays until that is said. Under it, one line says what comes next and leads to their medicines. A child gets only that line: their medicine is the adults' to give. An adult's Home has "Today's medication": the same card for a child's dose that is due, in the child's name, a "To buy" card listing everything that has run out with whose it is ("For Carme") and "There is some again" for the adults who write medicines, and one line per person with the one thing worth knowing (not taken, not confirmed, run out, due now, next, all taken). Red is kept for "not taken"; amber for what is unconfirmed or has run out.
+- The medicines screen (`/medication`, reached from Home and from a notification; adding one is also in the add menu). An adult sees a card per person: today's doses as short lines (an icon, the time, and in words how it went), then the medicines with how much, when and which days; a pencil opens one. A child or an elder sees their own. Both end with one sentence saying that Ounira reminds and does not replace a health professional.
+- The medicine form asks only what the reminder needs: who takes it (the family's children and elders), the name, how much, the times (each a button that opens the time picker, with a way to remove it) the days as seven round toggles in the order of the person's week, and "Until when": two choices, "No end date" (the default) or "Until a day", which opens the calendar's day picker and then shows the day as a button to change it. A medicine with a last day says "Until 20 Dec" after its times and days, and "Ended on 20 Dec" once it has passed.
 - An adult's Home has a section "How are they today?" above what waits for them, when the family has elders: one line per elder with what they said and when, "No answer yet today", or "Not turned on". Whoever is not well comes first. Silence is shown as silence and never colored as a warning.
 
 Calendar and events (`src/features/events`):
@@ -278,7 +286,7 @@ Calendar and events (`src/features/events`):
   - Place and notes share one quiet card. Their names stay visible above the text; they are never placeholders.
   - The button that creates or saves stays at the bottom edge while the form scrolls. If the name is missing, pressing it takes the cursor back to the name.
   - A new event starts at the next full hour, lasts an hour, and has the adult who creates it in charge; all of it can be changed. An elder who writes one starts as the person it is for, with no adult chosen. Moving the start moves the end with it.
-- Days are chosen on the same month view as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen with two taps, an hour and the minutes in steps of five, with every option visible. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
+- Days are chosen on the same month view as the calendar, in a bottom sheet; one tap chooses and closes. Times are chosen in two steps on one sheet, "Hour" then "Minutes", one grid on screen at a time: choosing the hour moves on to the minutes. Minutes are offered in fives, and a row under them, "Exact minute", gives the five minutes of that step, so any time (2:21) is three taps. Both are built from plain buttons: no native picker and no extra library, the same on both platforms, and readable by a screen reader.
 - Editing an event that people have answered warns, before saving, that moving its day or time asks everyone again.
 - Week starts on the day the person's region uses. Dates and times are written by the platform in the app's language; an all-day event is the same date for everyone, whatever their timezone.
 - Not built yet: recurring events, filters, colors or categories, and any notification about events.
@@ -358,7 +366,7 @@ Prefer downloading approved images and storing them locally rather than relying 
 - Home: occasional contextual photography, used sparingly.
 - Family profiles: member avatars and user-uploaded profile pictures.
 - Empty states: subtle illustrations or carefully selected photography.
-- Calendar and tasks: prioritize clarity and information density over decorative imagery.
+- Calendar and medication: prioritize clarity and information density over decorative imagery.
 
 Do not force photography into every screen.
 

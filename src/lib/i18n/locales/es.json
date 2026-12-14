@@ -183,7 +183,14 @@
     "removeConfirmTitle": "¿Quitar a {{name}}?",
     "removeConfirmBody": "Dejará de ver lo que se comparte en {{family}}. Podrá volver con una nueva invitación.",
     "notFound": "Esta persona ya no forma parte de la familia.",
-    "kind": "Perfil"
+    "kind": "Perfil",
+    "care": {
+      "checkIn": "¿Cómo está hoy?",
+      "noMedicines": "No tiene medicinas apuntadas.",
+      "location": "Ubicación",
+      "events": "Próximos eventos",
+      "noEvents": "Nada en los próximos {{days}} días."
+    }
   },
   "invitations": {
     "title": "Invitaciones",
@@ -309,6 +316,8 @@
     "eventHint": "Una cita, una recogida, una visita.",
     "invite": "Invitar a alguien",
     "inviteHint": "Comparte un código para que se una a tu familia.",
+    "medication": "Medicina",
+    "medicationHint": "Qué toma, cuánto y a qué horas.",
     "soon": "Próximamente"
   },
   "calendar": {
@@ -429,6 +438,139 @@
       "row": "{{name}}: {{status}}"
     }
   },
+  "medication": {
+    "title": "Medicación",
+    "newTitle": "Nueva medicina",
+    "editTitle": "Editar medicina",
+    "add": "Añadir medicina",
+    "edit": "Editar {{name}}",
+    "today": "Hoy",
+    "medicines": "Medicinas",
+    "nothingToday": "Hoy no toca nada.",
+    "everyDay": "Todos los días",
+    "until": "Hasta el {{date}}",
+    "ended": "Terminó el {{date}}",
+    "out": "Sin existencias",
+    "ranOut": "Se ha acabado",
+    "buy": {
+      "own": {
+        "title": "Tienes que comprar",
+        "body": "Te lo recordaremos cada mañana hasta que nos digas que ya lo tienes.",
+        "have": "Ya la tengo",
+        "haveOf": "Ya tengo {{name}}"
+      },
+      "family": {
+        "title": "Hay que comprar",
+        "body": "Se han acabado. Quien las compre puede marcarlo aquí.",
+        "for": "Para {{name}}",
+        "have": "Ya hay",
+        "haveOf": "Ya hay {{name}}"
+      }
+    },
+    "disclaimer": "Ounira recuerda lo que la familia apunta. No sustituye las indicaciones de un profesional sanitario.",
+    "state": {
+      "upcoming": "Pendiente",
+      "due": "Toca ahora",
+      "late": "Sin confirmar",
+      "taken": "Tomada",
+      "skipped": "No tomada"
+    },
+    "intake": {
+      "at": "A las {{time}}",
+      "noted": "Anotado",
+      "familyCanSee": "Tu familia ya puede verlo.",
+      "own": {
+        "title": "Es hora de tu medicación",
+        "taken": "Ya la he tomado",
+        "skipped": "No la he tomado",
+        "ranOut": "Se me ha acabado",
+        "ranOutOf": "Se me ha acabado {{name}}"
+      },
+      "family": {
+        "title": "Medicación de {{name}}",
+        "taken": "Ya la ha tomado",
+        "skipped": "No la ha tomado",
+        "ranOut": "Se ha acabado",
+        "ranOutOf": "Se ha acabado {{name}}"
+      }
+    },
+    "summary": {
+      "family": {
+        "skipped": "No ha tomado la de las {{time}}",
+        "late": "Sin confirmar la de las {{time}}",
+        "outOfStock": "Sin existencias: {{name}}",
+        "due": "Le toca ahora, a las {{time}}",
+        "next": "Próxima a las {{time}}",
+        "done": "Todo tomado hoy",
+        "none": "Nada más por hoy"
+      },
+      "own": {
+        "skipped": "No has tomado la de las {{time}}",
+        "late": "Tienes pendiente la de las {{time}}",
+        "outOfStock": "Sin existencias: {{name}}",
+        "due": "Te toca ahora, a las {{time}}",
+        "next": "Próxima a las {{time}}",
+        "done": "Todo tomado hoy",
+        "none": "Nada más por hoy"
+      }
+    },
+    "family": {
+      "title": "Medicación de hoy",
+      "seeAll": "Ver todo",
+      "row": "{{name}}: {{status}}",
+      "emptyTitle": "Aún no hay medicinas",
+      "emptyBody": "Apunta qué toma cada persona de la que cuidáis, cuánto y a qué horas. Ounira se lo recordará y os avisará si falta una toma.",
+      "emptyBodyReadOnly": "Cuando alguien de la familia apunte una medicina, la verás aquí.",
+      "nobodyTitle": "No hay a quién apuntar medicinas",
+      "nobodyBody": "Las medicinas se apuntan para los menores y las personas mayores de la familia. Marca a alguien como tal en Familia."
+    },
+    "own": {
+      "title": "Tu medicación",
+      "medicines": "Tus medicinas",
+      "emptyTitle": "No tienes medicinas apuntadas",
+      "emptyBody": "Las personas adultas de {{family}} las apuntan aquí.",
+      "childNote": "Las personas adultas de {{family}} se encargan de darte tu medicación."
+    },
+    "form": {
+      "who": "¿Quién la toma?",
+      "whoRequired": "Elige quién la toma.",
+      "name": "Medicina",
+      "nameHelper": "El nombre que la familia reconoce.",
+      "nameRequired": "Escribe el nombre de la medicina.",
+      "dose": "Cuánto",
+      "doseHelper": "Por ejemplo: 1 pastilla, 5 ml, 2 gotas.",
+      "doseRequired": "Escribe cuánto se toma cada vez.",
+      "times": "A qué horas",
+      "timesHelper": "Avisaremos a cada una de estas horas.",
+      "timesRequired": "Añade al menos una hora.",
+      "addTime": "Añadir hora",
+      "changeTime": "Cambiar la hora: {{time}}",
+      "removeTime": "Quitar la hora: {{time}}",
+      "pickTime": "Hora de la toma",
+      "days": "Qué días",
+      "daysRequired": "Elige al menos un día.",
+      "until": "Hasta cuándo",
+      "until_always": "Indefinido",
+      "until_always_hint": "Seguiremos avisando hasta que alguien la quite.",
+      "until_day": "Hasta un día",
+      "until_day_hint": "Ese día es el último. Después dejamos de avisar y, a los dos días, la quitamos de la lista.",
+      "changeEnd": "Cambiar el último día: {{date}}",
+      "pickEnd": "Último día",
+      "endPast": "Elige un día de hoy en adelante.",
+      "note": "A una persona mayor le avisamos en su móvil. Si es menor, avisamos a las personas adultas, que son quienes se la dan.",
+      "incomplete": "Revisa lo que falta antes de guardar.",
+      "create": "Guardar medicina",
+      "created": "Medicina guardada",
+      "createdDetail": "Avisaremos a la hora de cada toma.",
+      "saved": "Cambios guardados",
+      "delete": "Eliminar medicina",
+      "deleteTitle": "¿Eliminar {{name}}?",
+      "deleteMessage": "Dejaremos de avisar de esta medicina. No se puede deshacer.",
+      "deleted": "Medicina eliminada",
+      "notAllowed": "Las medicinas las apuntan las personas adultas de la familia.",
+      "gone": "Esta medicina ya no existe."
+    }
+  },
   "events": {
     "title": "Evento",
     "newTitle": "Nuevo evento",
@@ -504,6 +646,7 @@
       "pickTime": "Elige la hora",
       "hour": "Hora",
       "minutes": "Minutos",
+      "exactMinute": "Minuto exacto",
       "done": "Listo",
       "tooLong": "Un evento puede durar un año como máximo.",
       "viewerNotice": "Con tu rol puedes ver el calendario, pero no crear ni cambiar eventos.",
@@ -621,6 +764,19 @@
       "location_resumed": "{{name}} vuelve a compartir su ubicación",
       "check_in_bad": "{{name}} dice que hoy no se encuentra bien",
       "check_in_reminder": "¿Cómo estás hoy? Díselo a tu familia con un toque.",
+      "intake_due": "Es hora de tu medicación",
+      "intake_due_one": "Es hora de tomar «{{title}}»",
+      "intake_due_child": "Es hora de la medicación de {{name}}",
+      "intake_due_child_one": "Es hora de dar «{{title}}» a {{name}}",
+      "intake_skipped": "{{name}} dice que no ha tomado su medicación",
+      "intake_skipped_by": "{{actor}} dice que {{name}} no ha tomado su medicación",
+      "intake_unconfirmed": "Sin confirmar: la medicación de {{name}}",
+      "medication_ran_out": "A {{name}} se le ha acabado «{{title}}»",
+      "medication_buy": "Tienes medicinas por comprar",
+      "medication_buy_one": "Recuerda comprar «{{title}}»",
+      "medication_buy_child": "Hay que comprar medicinas de {{name}}",
+      "medication_buy_child_one": "Hay que comprar «{{title}}» para {{name}}",
+      "medication_restocked": "{{name}} vuelve a tener «{{title}}»",
       "member_joined": "{{name}} se ha unido a la familia",
       "role_changed": "{{actor}} ha cambiado tu rol a {{role}}",
       "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}",
@@ -659,6 +815,12 @@
         "hint": "Una persona mayor de quien cuidas dice que no se encuentra bien.",
         "labelElder": "Cómo estás hoy",
         "hintElder": "Un recordatorio por la mañana si aún no lo has dicho."
+      },
+      "medication": {
+        "label": "Medicación",
+        "hint": "Es la hora de la medicación de un menor, alguien no la ha tomado o no lo ha confirmado, o se ha acabado una medicina.",
+        "labelElder": "Tu medicación",
+        "hintElder": "Un aviso a la hora de tomarla."
       },
       "family": {
         "label": "Familia",

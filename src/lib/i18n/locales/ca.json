@@ -183,7 +183,14 @@
     "removeConfirmTitle": "Vols treure {{name}}?",
     "removeConfirmBody": "Deixarà de veure el que es comparteix a {{family}}. Podrà tornar amb una nova invitació.",
     "notFound": "Aquesta persona ja no forma part de la família.",
-    "kind": "Perfil"
+    "kind": "Perfil",
+    "care": {
+      "checkIn": "Com està avui?",
+      "noMedicines": "No té medicines apuntades.",
+      "location": "Ubicació",
+      "events": "Propers esdeveniments",
+      "noEvents": "Res en els propers {{days}} dies."
+    }
   },
   "invitations": {
     "title": "Invitacions",
@@ -309,6 +316,8 @@
     "eventHint": "Una cita, una recollida, una visita.",
     "invite": "Convida algú",
     "inviteHint": "Comparteix un codi perquè s'uneixi a la teva família.",
+    "medication": "Medicina",
+    "medicationHint": "Què pren, quant i a quines hores.",
     "soon": "Aviat"
   },
   "calendar": {
@@ -429,6 +438,139 @@
       "row": "{{name}}: {{status}}"
     }
   },
+  "medication": {
+    "title": "Medicació",
+    "newTitle": "Nova medicina",
+    "editTitle": "Editar medicina",
+    "add": "Afegir medicina",
+    "edit": "Editar {{name}}",
+    "today": "Avui",
+    "medicines": "Medicines",
+    "nothingToday": "Avui no toca res.",
+    "everyDay": "Cada dia",
+    "until": "Fins al {{date}}",
+    "ended": "Va acabar el {{date}}",
+    "out": "Sense existències",
+    "ranOut": "S'ha acabat",
+    "buy": {
+      "own": {
+        "title": "Has de comprar",
+        "body": "T'ho recordarem cada matí fins que ens diguis que ja ho tens.",
+        "have": "Ja la tinc",
+        "haveOf": "Ja tinc {{name}}"
+      },
+      "family": {
+        "title": "Cal comprar",
+        "body": "S'han acabat. Qui les compri ho pot marcar aquí.",
+        "for": "Per a {{name}}",
+        "have": "Ja n'hi ha",
+        "haveOf": "Ja hi ha {{name}}"
+      }
+    },
+    "disclaimer": "Ounira recorda el que la família apunta. No substitueix les indicacions d'un professional sanitari.",
+    "state": {
+      "upcoming": "Pendent",
+      "due": "Toca ara",
+      "late": "Sense confirmar",
+      "taken": "Presa",
+      "skipped": "No presa"
+    },
+    "intake": {
+      "at": "A les {{time}}",
+      "noted": "Anotat",
+      "familyCanSee": "La teva família ja ho pot veure.",
+      "own": {
+        "title": "És l'hora de la teva medicació",
+        "taken": "Ja l'he pres",
+        "skipped": "No l'he pres",
+        "ranOut": "Se m'ha acabat",
+        "ranOutOf": "Se m'ha acabat {{name}}"
+      },
+      "family": {
+        "title": "Medicació de {{name}}",
+        "taken": "Ja l'ha pres",
+        "skipped": "No l'ha pres",
+        "ranOut": "S'ha acabat",
+        "ranOutOf": "S'ha acabat {{name}}"
+      }
+    },
+    "summary": {
+      "family": {
+        "skipped": "No ha pres la de les {{time}}",
+        "late": "Sense confirmar la de les {{time}}",
+        "outOfStock": "Sense existències: {{name}}",
+        "due": "Li toca ara, a les {{time}}",
+        "next": "Pròxima a les {{time}}",
+        "done": "Tot pres avui",
+        "none": "Res més per avui"
+      },
+      "own": {
+        "skipped": "No has pres la de les {{time}}",
+        "late": "Tens pendent la de les {{time}}",
+        "outOfStock": "Sense existències: {{name}}",
+        "due": "Et toca ara, a les {{time}}",
+        "next": "Pròxima a les {{time}}",
+        "done": "Tot pres avui",
+        "none": "Res més per avui"
+      }
+    },
+    "family": {
+      "title": "Medicació d'avui",
+      "seeAll": "Veure-ho tot",
+      "row": "{{name}}: {{status}}",
+      "emptyTitle": "Encara no hi ha medicines",
+      "emptyBody": "Apunta què pren cada persona de qui teniu cura, quant i a quines hores. Ounira l'hi recordarà i us avisarà si falta una presa.",
+      "emptyBodyReadOnly": "Quan algú de la família apunti una medicina, la veuràs aquí.",
+      "nobodyTitle": "No hi ha a qui apuntar medicines",
+      "nobodyBody": "Les medicines s'apunten per als menors i les persones grans de la família. Marca algú com a tal a Família."
+    },
+    "own": {
+      "title": "La teva medicació",
+      "medicines": "Les teves medicines",
+      "emptyTitle": "No tens medicines apuntades",
+      "emptyBody": "Les persones adultes de {{family}} les apunten aquí.",
+      "childNote": "Les persones adultes de {{family}} s'encarreguen de donar-te la medicació."
+    },
+    "form": {
+      "who": "Qui la pren?",
+      "whoRequired": "Tria qui la pren.",
+      "name": "Medicina",
+      "nameHelper": "El nom que la família reconeix.",
+      "nameRequired": "Escriu el nom de la medicina.",
+      "dose": "Quant",
+      "doseHelper": "Per exemple: 1 pastilla, 5 ml, 2 gotes.",
+      "doseRequired": "Escriu quant es pren cada vegada.",
+      "times": "A quines hores",
+      "timesHelper": "Avisarem a cadascuna d'aquestes hores.",
+      "timesRequired": "Afegeix almenys una hora.",
+      "addTime": "Afegir hora",
+      "changeTime": "Canviar l'hora: {{time}}",
+      "removeTime": "Treure l'hora: {{time}}",
+      "pickTime": "Hora de la presa",
+      "days": "Quins dies",
+      "daysRequired": "Tria almenys un dia.",
+      "until": "Fins quan",
+      "until_always": "Indefinit",
+      "until_always_hint": "Continuarem avisant fins que algú la tregui.",
+      "until_day": "Fins a un dia",
+      "until_day_hint": "Aquell dia és l'últim. Després deixem d'avisar i, al cap de dos dies, la traiem de la llista.",
+      "changeEnd": "Canviar l'últim dia: {{date}}",
+      "pickEnd": "Últim dia",
+      "endPast": "Tria un dia d'avui endavant.",
+      "note": "A una persona gran l'avisem al seu mòbil. Si és menor, avisem les persones adultes, que són qui la hi donen.",
+      "incomplete": "Revisa el que falta abans de desar.",
+      "create": "Desar medicina",
+      "created": "Medicina desada",
+      "createdDetail": "Avisarem a l'hora de cada presa.",
+      "saved": "Canvis desats",
+      "delete": "Eliminar medicina",
+      "deleteTitle": "Vols eliminar {{name}}?",
+      "deleteMessage": "Deixarem d'avisar d'aquesta medicina. No es pot desfer.",
+      "deleted": "Medicina eliminada",
+      "notAllowed": "Les medicines les apunten les persones adultes de la família.",
+      "gone": "Aquesta medicina ja no existeix."
+    }
+  },
   "events": {
     "title": "Esdeveniment",
     "newTitle": "Nou esdeveniment",
@@ -504,6 +646,7 @@
       "pickTime": "Tria l'hora",
       "hour": "Hora",
       "minutes": "Minuts",
+      "exactMinute": "Minut exacte",
       "done": "Fet",
       "tooLong": "Un esdeveniment pot durar un any com a màxim.",
       "viewerNotice": "Amb el teu rol pots veure el calendari, però no crear ni canviar esdeveniments.",
@@ -621,6 +764,19 @@
       "location_resumed": "{{name}} torna a compartir la seva ubicació",
       "check_in_bad": "{{name}} diu que avui no es troba bé",
       "check_in_reminder": "Com estàs avui? Digues-ho a la teva família amb un toc.",
+      "intake_due": "És l'hora de la teva medicació",
+      "intake_due_one": "És l'hora de prendre «{{title}}»",
+      "intake_due_child": "És l'hora de la medicació de {{name}}",
+      "intake_due_child_one": "És l'hora de donar «{{title}}» a {{name}}",
+      "intake_skipped": "{{name}} diu que no ha pres la seva medicació",
+      "intake_skipped_by": "{{actor}} diu que {{name}} no ha pres la seva medicació",
+      "intake_unconfirmed": "Sense confirmar: la medicació de {{name}}",
+      "medication_ran_out": "A {{name}} se li ha acabat «{{title}}»",
+      "medication_buy": "Tens medicines per comprar",
+      "medication_buy_one": "Recorda comprar «{{title}}»",
+      "medication_buy_child": "Cal comprar medicines de {{name}}",
+      "medication_buy_child_one": "Cal comprar «{{title}}» per a {{name}}",
+      "medication_restocked": "{{name}} torna a tenir «{{title}}»",
       "member_joined": "{{name}} s'ha unit a la família",
       "role_changed": "{{actor}} ha canviat el teu rol a {{role}}",
       "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}",
@@ -659,6 +815,12 @@
         "hint": "Una persona gran de qui tens cura diu que no es troba bé.",
         "labelElder": "Com estàs avui",
         "hintElder": "Un recordatori al matí si encara no ho has dit."
+      },
+      "medication": {
+        "label": "Medicació",
+        "hint": "És l'hora de la medicació d'un menor, algú no l'ha pres o no ho ha confirmat, o s'ha acabat una medicina.",
+        "labelElder": "La teva medicació",
+        "hintElder": "Un avís a l'hora de prendre-la."
       },
       "family": {
         "label": "Família",

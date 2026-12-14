@@ -8,6 +8,8 @@ export type CreateSheetProps = {
   visible: boolean;
   /** Leave undefined when the person's role cannot add events: the option is then not offered. */
   onEvent?: () => void;
+  /** Leave undefined when the person cannot write medicines: the option is then not offered. */
+  onMedication?: () => void;
   /** Leave undefined when the person's role cannot invite: the option is then not offered. */
   onInvite?: () => void;
   onClose: () => void;
@@ -17,7 +19,13 @@ export type CreateSheetProps = {
  * What the middle button of the tab bar opens: the things a person can add to the
  * family. Only what their role allows is offered.
  */
-export function CreateSheet({ visible, onEvent, onInvite, onClose }: CreateSheetProps) {
+export function CreateSheet({
+  visible,
+  onEvent,
+  onMedication,
+  onInvite,
+  onClose,
+}: CreateSheetProps) {
   const { t } = useTranslation();
 
   return (
@@ -34,6 +42,14 @@ export function CreateSheet({ visible, onEvent, onInvite, onClose }: CreateSheet
             label={t('create.event')}
             hint={t('create.eventHint')}
             onPress={onEvent}
+          />
+        ) : null}
+        {onMedication !== undefined ? (
+          <SheetOption
+            icon="medkit-outline"
+            label={t('create.medication')}
+            hint={t('create.medicationHint')}
+            onPress={onMedication}
           />
         ) : null}
         {onInvite !== undefined ? (

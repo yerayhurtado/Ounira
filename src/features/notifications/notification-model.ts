@@ -20,6 +20,13 @@ export const notificationTypes = [
   'location_resumed',
   'check_in_bad',
   'check_in_reminder',
+  'intake_due',
+  'intake_due_child',
+  'intake_skipped',
+  'intake_unconfirmed',
+  'medication_ran_out',
+  'medication_buy',
+  'medication_restocked',
   'member_joined',
   'role_changed',
   'kind_changed',
@@ -33,6 +40,7 @@ export const notificationCategories = [
   'responses',
   'location',
   'wellbeing',
+  'medication',
   'family',
 ] as const;
 
@@ -42,14 +50,15 @@ export type NotificationCategory = (typeof notificationCategories)[number];
  * The kinds of news that can reach someone, by what they are in the family. Location
  * news goes to the adults who look after others; answers go to whoever writes events,
  * which a child does not. How the elders are is between them and the adults: an adult
- * hears when one is not well, an elder is reminded to say.
+ * hears when one is not well, an elder is reminded to say. Medication reaches the
+ * adults and the elder who takes it; a child's is the adults' to give.
  */
 export function categoriesFor(kind: MemberKind): NotificationCategory[] {
   switch (kind) {
     case 'adult':
       return [...notificationCategories];
     case 'elder':
-      return ['events', 'responses', 'wellbeing', 'family'];
+      return ['events', 'responses', 'wellbeing', 'medication', 'family'];
     case 'child':
       return ['events', 'family'];
   }
@@ -65,6 +74,7 @@ export const defaultPreferences: NotificationPreferences = {
   responses: true,
   location: true,
   wellbeing: true,
+  medication: true,
   family: true,
   push: true,
 };
@@ -85,6 +95,8 @@ export type NotificationFacts = {
   name?: string;
   role?: FamilyRole;
   kind?: MemberKind;
+  /** How many medicines are due at once. */
+  count?: number;
 };
 
 export type AppNotification = {
@@ -119,6 +131,14 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'check_in_bad':
     case 'check_in_reminder':
       return 'wellbeing';
+    case 'intake_due':
+    case 'intake_due_child':
+    case 'intake_skipped':
+    case 'intake_unconfirmed':
+    case 'medication_ran_out':
+    case 'medication_buy':
+    case 'medication_restocked':
+      return 'medication';
     case 'member_joined':
     case 'role_changed':
     case 'kind_changed':
@@ -149,6 +169,7 @@ export function readFacts(raw: unknown): NotificationFacts {
     name: text(data.name),
     role: oneOf(familyRoles, data.role),
     kind: oneOf(memberKinds, data.kind),
+    count: typeof data.count === 'number' ? data.count : undefined,
   };
 }
 
@@ -157,6 +178,7 @@ export type Destination =
   | { screen: 'event'; eventId: string }
   | { screen: 'location' }
   | { screen: 'home' }
+  | { screen: 'medication' }
   | { screen: 'member'; userId: string }
   | { screen: 'family' }
   | null;
@@ -183,6 +205,19 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
     case 'check_in_bad':
     case 'check_in_reminder':
       return { screen: 'home' };
+    // An elder answers on Home, where the card waits. The adults go to the medicines.
+    case 'intake_due':
+      return { screen: 'home' };
+    case 'intake_due_child':
+    case 'intake_skipped':
+    case 'intake_unconfirmed':
+    case 'medication_ran_out':
+    case 'medication_restocked':
+      return { screen: 'medication' };
+    // An elder is reminded of their own, and says on Home that they have it again.
+    // The adults, reminded of a child's, go to the medicines.
+    case 'medication_buy':
+      return facts.userId !== undefined ? { screen: 'medication' } : { screen: 'home' };
     case 'member_joined':
       return facts.userId !== undefined ? { screen: 'member', userId: facts.userId } : null;
     case 'role_changed':
