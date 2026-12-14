@@ -146,3 +146,14 @@ export async function leaveFamily(familyId: string): Promise<void> {
     throw toDataAppError(error);
   }
 }
+
+/**
+ * Deletes the family and everything it holds, for everyone in it. Only its owner may,
+ * and only by writing its name: the database checks both.
+ */
+export async function deleteFamily(familyId: string, name: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_family', { p_family_id: familyId, p_name: name });
+  if (error) {
+    throw toDataAppError(error);
+  }
+}

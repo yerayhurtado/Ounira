@@ -7,6 +7,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/screen';
 import { AppText, ErrorState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { custodianOn } from '@/features/custody/custody-model';
+import { canSeeCustody } from '@/features/custody/custody-permissions';
+import { custodyTone } from '@/features/custody/custody-tones';
+import { useCustody } from '@/features/custody/use-custody';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
 import { FamilyTopBar } from '@/features/families/family-top-bar';
 import { useFamilyMembers } from '@/features/families/use-families';
@@ -73,6 +77,17 @@ export function CalendarScreen() {
   const events = useMonthEvents(family.id, month, weekStartsOn);
   const members = useFamilyMembers(family.id);
 
+  // Where custody is shared, the adults see who has the children each day.
+  const custody = useCustody(family.id, canSeeCustody(family));
+  const adults = (members.data ?? []).filter((member) => member.kind === 'adult');
+  const custodianOf = (day: CalendarDay) => {
+    const who = custody.data != null ? custodianOn(custody.data, day) : null;
+    const index = adults.findIndex((adult) => adult.userId === who);
+    const adult = adults[index];
+    return adult !== undefined ? { adult, colour: custodyTone(index) } : undefined;
+  };
+  const withCustody = custody.data != null && adults.length > 0;
+
   const byDay = groupEventsByDay(events.data ?? []);
   const names = new Map(members.data?.map((member) => [member.userId, member.displayName]));
   const dayEvents = byDay.get(dayKey(selected)) ?? [];
@@ -115,6 +130,7 @@ export function CalendarScreen() {
   }
 
   const selectedText = formatDayLong(selected, i18n.language);
+  const selectedWith = custodianOf(selected);
   const addEvent = () => router.push({ pathname: '/event/new', params: { day: dayKey(selected) } });
 
   return (
@@ -187,13 +203,41 @@ export function CalendarScreen() {
           selected={selected}
           today={today}
           marked={new Set(byDay.keys())}
+          tint={withCustody ? (day) => custodianOf(day)?.colour : undefined}
           dayLabel={(day) => {
             const date = formatDayLong(day, i18n.language);
             const count = byDay.get(dayKey(day))?.length ?? 0;
-            return count > 0 ? t('calendar.dayWithEvents', { date, count }) : date;
+            const said = count > 0 ? t('calendar.dayWithEvents', { date, count }) : date;
+            const who = custodianOf(day);
+            return who !== undefined
+              ? t('calendar.custody.dayLabel', { day: said, name: who.adult.displayName })
+              : said;
           }}
           onSelect={select}
         />
+      ) : null}
+
+      {/* What each colour under the days means, in words. */}
+      {view === 'month' && withCustody ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('calendar.custody.legend')}
+          accessibilityHint={t('custody.today.hint')}
+          onPress={() => router.push('/custody')}
+          style={({ pressed }) => [styles.legend, pressed && styles.togglePressed]}
+        >
+          <AppText variant="caption" color="textSecondary">
+            {t('calendar.custody.legend')}
+          </AppText>
+          <View style={styles.legendPeople}>
+            {adults.map((adult, index) => (
+              <View key={adult.userId} style={styles.legendPerson}>
+                <View style={[styles.legendMark, { backgroundColor: custodyTone(index) }]} />
+                <AppText variant="caption">{adult.displayName}</AppText>
+              </View>
+            ))}
+          </View>
+        </Pressable>
       ) : null}
 
       {view === 'month' ? (
@@ -207,6 +251,13 @@ export function CalendarScreen() {
               {isSameDay(selected, today) ? (
                 <AppText variant="caption" color="textSecondary">
                   {selectedText}
+                </AppText>
+              ) : null}
+              {withCustody ? (
+                <AppText variant="caption" color="textSecondary">
+                  {selectedWith !== undefined
+                    ? t('calendar.custody.with', { name: selectedWith.adult.displayName })
+                    : t('calendar.custody.withNobody')}
                 </AppText>
               ) : null}
             </View>
@@ -323,6 +374,29 @@ export function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
+  legend: {
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
+  },
+  legendPeople: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.lg,
+    rowGap: spacing.xs,
+  },
+  legendPerson: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  legendMark: {
+    width: 14,
+    height: 4,
+    borderRadius: radii.full,
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

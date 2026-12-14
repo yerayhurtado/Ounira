@@ -16,6 +16,7 @@ import { useRequiredActiveFamily } from './active-family-provider';
 import { FamilyTopBar } from './family-top-bar';
 import {
   assignableRoles,
+  canDeleteFamily,
   canLeaveFamily,
   canManageInvitations,
   canRemoveMember,
@@ -138,6 +139,13 @@ function FamilyDetails({ family }: { family: Family }) {
             {t(family.kind === 'child' ? 'family.childCannotLeave' : 'family.ownerCannotLeave')}
           </AppText>
         )}
+        {canDeleteFamily(family.role) ? (
+          <Button
+            label={t('family.delete.action')}
+            variant="destructiveQuiet"
+            onPress={() => router.push('/delete-family')}
+          />
+        ) : null}
       </View>
 
       <ConfirmDialog

@@ -80,6 +80,12 @@ Initial roles:
 - `member`
 - `viewer`
 
+Deleting a family (decided 2026-12-14):
+- The owner, and only the owner, can delete the family. Everything it holds goes with it for everyone and cannot be brought back: the calendar, the medicines and what was taken, where its children and elders are, how its elders said they were, the custody, the invitations and every membership. The people keep their accounts and any other family they are in.
+- The screen says what goes before asking, and asks for the family's name written out. Nothing is deleted by one tap.
+- The others are told, by name of the family and of who deleted it. A child, who cannot leave a family, is taken out of it this way like everyone else.
+- Not built: handing the family over to another owner, or a period in which it can be brought back.
+
 What a family looks after (decided 2026-12-14):
 - Creating a family asks «¿De quién cuidáis?»: children, older people, shared custody. Any of them, several or none. Whoever manages the family can change it later.
 - It assumes nothing about who is in the family. Children and elders are still the people marked as such; the answer says what the family is for, points out when nobody of that kind is in it yet, and shared custody turns custody on.
@@ -87,6 +93,7 @@ What a family looks after (decided 2026-12-14):
 Shared custody (decided 2026-12-14):
 - The adults write down which of them has the children on each day of a cycle of one, two or four weeks, which repeats by itself. One pattern per family, for all its children.
 - It is written by choosing how the family shares it, not by filling in a cycle: a week each (with the day they change), the same days every week, weekdays with one adult and weekends in turns, or another arrangement marked day by day. They all come to the same pattern underneath.
+- The adults' calendar shows it: under each day of the month, a short mark in the colour of the adult who has the children, with the names next to the colours below the month, and the chosen day says it in words. A child or an elder does not see it.
 - Any adult whose role writes can change it. The other adults are told, and the screen says who changed it last and when.
 - Home tells the adults who has the children today.
 - What there is to know about a child's medication goes to whoever has the children that day; on a day with nobody written down, to every adult.

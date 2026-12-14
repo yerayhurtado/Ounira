@@ -49,6 +49,8 @@ Decided on 2026-12-14.
 - Creating a family asks who it looks after: children, elders, shared custody. Several or none; whoever manages the family changes it later.
 - A family that shares custody writes down which adult has the children each day of a cycle of one, two or four weeks. Any adult who writes can change it; the others are told, and it shows who changed it last.
 - Home tells the adults who has the children today.
+- The adults' calendar marks each day with the colour of whoever has the children, and names the colours.
+- The owner of a family can delete it with everything it holds, by writing its name; the others are told.
 - A child's medication news goes to whoever has the children that day. A repeating event can be left to whoever has them that day.
 - Location does not change: every adult sees where a child is.
 

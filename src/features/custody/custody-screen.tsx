@@ -47,6 +47,7 @@ import {
   type CustodySchedule,
 } from './custody-model';
 import { canWriteCustody } from './custody-permissions';
+import { custodyTone } from './custody-tones';
 import { useCustody, useSaveCustody } from './use-custody';
 
 /** Which adult has the children each day, for a family that shares their custody. */
@@ -101,15 +102,7 @@ export function CustodyScreen() {
   );
 }
 
-/** A different look for each adult, so that a week reads at a glance. The letter says who. */
-const tones = [
-  { backgroundColor: colors.brand },
-  { backgroundColor: colors.info },
-  { backgroundColor: colors.warning },
-  { backgroundColor: colors.textSecondary },
-] as const;
-
-const toneOf = (index: number) => tones[index % tones.length] ?? tones[0];
+const toneOf = (index: number) => ({ backgroundColor: custodyTone(index) });
 
 const initialOf = (member: FamilyMember) => member.displayName.trim().charAt(0).toLocaleUpperCase();
 

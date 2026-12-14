@@ -31,7 +31,8 @@
     "service_unavailable": "Ounira is not responding right now. Try again in a moment.",
     "out_of_date": "The app and the service are on different versions. Update Ounira or try again later.",
     "invalid_custody": "The custody could not be saved. Someone may have left the family: open it again and try once more.",
-    "invalid_series": "The repeating event could not be saved. Check the days and the people, and try again."
+    "invalid_series": "The repeating event could not be saved. Check the days and the people, and try again.",
+    "family_name_mismatch": "The name does not match the family’s. Write it as it appears above."
   },
   "validation": {
     "required": "This field is required.",
@@ -175,7 +176,28 @@
     "leaveConfirmBody": "You will no longer see what is shared in this family. To come back you will need a new invitation.",
     "ownerCannotLeave": "As the owner, you cannot leave the family for now.",
     "memberKindAndRole": "{{kind}}, {{role}}",
-    "childCannotLeave": "Only an adult of the family can take you out of it."
+    "childCannotLeave": "Only an adult of the family can take you out of it.",
+    "delete": {
+      "action": "Delete family",
+      "title": "Delete family",
+      "heading": "Delete {{family}}?",
+      "body": "It is deleted for everyone in it, and it cannot be undone.",
+      "goes": "All of this is deleted",
+      "items": {
+        "events": "The calendar: every event, including those that repeat.",
+        "medication": "The medicines written down and what was taken.",
+        "location": "The location of the children and older people. Their phones stop sharing it with this family.",
+        "wellbeing": "How the older people said they are today.",
+        "custody": "The custody arrangement.",
+        "people": "The family and its invitations. Everyone stops belonging to it."
+      },
+      "stays": "Each person keeps their account and any other family they are in. They are told that you deleted it.",
+      "confirmLabel": "Write the name of the family to confirm",
+      "confirmHelper": "Write: {{family}}",
+      "confirm": "Delete for good",
+      "done": "Family deleted",
+      "ownerOnly": "Only the owner can delete the family."
+    }
   },
   "member": {
     "title": "Person",
@@ -339,7 +361,13 @@
     "showMonth": "Show the month",
     "nothingLeft": "Nothing else this month.",
     "month": "Month",
-    "list": "List"
+    "list": "List",
+    "custody": {
+      "legend": "Who the children are with",
+      "with": "The children are with {{name}}",
+      "withNobody": "Nobody is down for the children",
+      "dayLabel": "{{day}}. The children, with {{name}}"
+    }
   },
   "location": {
     "updated": {
@@ -829,12 +857,14 @@
       "series_added": "{{actor}} added “{{title}}”, which repeats",
       "series_changed": "{{actor}} changed “{{title}}”, which repeats",
       "series_cancelled": "{{actor}} removed “{{title}}”, which repeated",
-      "custody_changed": "{{actor}} changed the custody"
+      "custody_changed": "{{actor}} changed the custody",
+      "family_deleted": "{{actor}} deleted the family “{{family}}”"
     },
     "detail": {
       "now": "Now: {{when}}",
       "was": "It was: {{when}}",
-      "next": "Next time: {{when}}"
+      "next": "Next time: {{when}}",
+      "familyDeleted": "It no longer exists. Your account and your other families are unchanged."
     },
     "ago": {
       "now": "Just now",
@@ -888,7 +918,8 @@
       "blocked": "Notifications are turned off for Ounira in the phone's settings, so nothing reaches this phone.",
       "openSettings": "Open settings",
       "unavailable": "Notifications with the app closed need the installed app. Here you see your news on the bell."
-    }
+    },
+    "aFamily": "a family"
   },
   "care": {
     "title": "Who you look after",

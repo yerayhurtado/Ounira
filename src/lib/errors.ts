@@ -21,6 +21,7 @@ export const appErrorCodes = [
   'event_not_found',
   'invalid_participants',
   'dependent_cannot_administer',
+  'family_name_mismatch',
   'invalid_custody',
   'invalid_series',
   /** Our service answered that it cannot work right now. */

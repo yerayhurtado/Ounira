@@ -21,6 +21,11 @@ export type MonthGridProps = {
   today: CalendarDay;
   /** Day keys that get a dot: the days with something on them. */
   marked?: ReadonlySet<string>;
+  /**
+   * A colour for a day, drawn as a short bar under it: who has the children that day,
+   * where custody is shared. Whoever passes it says next to the grid what each means.
+   */
+  tint?: (day: CalendarDay) => string | undefined;
   /** What a screen reader says for a day, such as "Wednesday, 10 March, 2 events". */
   dayLabel: (day: CalendarDay) => string;
   onSelect: (day: CalendarDay) => void;
@@ -40,6 +45,7 @@ export function MonthGrid({
   selected,
   today,
   marked,
+  tint,
   dayLabel,
   onSelect,
 }: MonthGridProps) {
@@ -64,6 +70,7 @@ export function MonthGrid({
             const isSelected = isSameDay(day, selected);
             const isToday = isSameDay(day, today);
             const outside = day.month !== month.month;
+            const colour = tint?.(day);
             return (
               <Pressable
                 key={dayKey(day)}
@@ -96,9 +103,25 @@ export function MonthGrid({
                         {day.day}
                       </AppText>
                     </View>
-                    <View
-                      style={[styles.dot, marked?.has(dayKey(day)) === true && styles.dotVisible]}
-                    />
+                    <View style={styles.marks}>
+                      {colour !== undefined ? (
+                        <View
+                          style={[
+                            styles.tint,
+                            { backgroundColor: colour },
+                            outside && styles.tintOutside,
+                          ]}
+                        />
+                      ) : null}
+                      {colour === undefined || marked?.has(dayKey(day)) === true ? (
+                        <View
+                          style={[
+                            styles.dot,
+                            marked?.has(dayKey(day)) === true && styles.dotVisible,
+                          ]}
+                        />
+                      ) : null}
+                    </View>
                   </>
                 )}
               </Pressable>
@@ -168,6 +191,20 @@ const styles = StyleSheet.create({
   numberSelected: {
     color: colors.textOnBrand,
     fontFamily: fontFamily.semibold,
+  },
+  marks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    height: 5,
+  },
+  tint: {
+    width: 14,
+    height: 4,
+    borderRadius: radii.full,
+  },
+  tintOutside: {
+    opacity: 0.35,
   },
   dot: {
     width: 5,

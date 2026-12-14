@@ -47,6 +47,15 @@ a signed address that works for an hour. See `docs/SECURITY.md`, section 8.
 `create_family(p_name, p_cares_for)` sets it; afterwards it is updated like the name, by
 whoever manages the family. `shared_custody` is what makes `custody_schedules` count.
 
+A family is deleted only through `delete_family(p_family_id, p_name)`
+(`20261214180000_delete_family.sql`): the caller must be its owner and `p_name` must be
+its name (capitals and outer spaces aside), or it raises `not_authorized` or
+`family_name_mismatch`. It removes what the family holds quietly (no news per event,
+nothing redrawn), then the family row, which takes memberships, invitations, the
+family's news and its log by cascade; then it tells everyone who was in it
+(`family_deleted`, with `family_name` and `actor_name`, and no `family_id`, since there
+is none).
+
 ### `custody_schedules`
 - `family_id uuid primary key references families(id) on delete cascade`
 - `starts_on date not null`: the first day of the cycle
@@ -439,6 +448,7 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 - `private.family_role`, `private.is_family_member`: let policies ask about the caller's own membership without recursion.
 - `get_family_members`: the roster with display name, kind and the path of each person's photo only, for members of that family.
 - `create_family`, `update_member_role`, `remove_family_member`, `leave_family`: membership changes.
+- `delete_family`: the owner deletes the family and all it holds, by writing its name.
 - `create_invitation`, `revoke_invitation`, `accept_invitation`: invitations.
 - `create_event`, `update_event`, `delete_event`, `respond_to_event`: events and attendance.
 - `take_event_charge`: the caller becomes responsible for an event in one step, joining it if needed and recorded as going. Same roles as editing; nobody else's participation changes.

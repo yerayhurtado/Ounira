@@ -178,6 +178,7 @@ describe('categories and age', () => {
       'family',
       'family',
       'family',
+      'family',
     ]);
   });
 
@@ -406,5 +407,18 @@ describe('news about custody', () => {
     expect(categoryOf('custody_changed')).toBe('family');
     expect(describeNotification(i18n.t, changed, 'en').title).toBe('Bob changed the custody');
     expect(destinationOf(changed)).toEqual({ screen: 'custody' });
+  });
+});
+
+describe('news about a family that was deleted', () => {
+  it('names the family, since there is nothing left to open', () => {
+    const gone = notification('family_deleted', { family_name: 'Casa Vila', actor_name: 'Alice' });
+
+    expect(describeNotification(i18n.t, gone, 'en')).toEqual({
+      title: 'Alice deleted the family “Casa Vila”',
+      detail: 'It no longer exists. Your account and your other families are unchanged.',
+    });
+    expect(destinationOf(gone)).toBeNull();
+    expect(categoryOf('family_deleted')).toBe('family');
   });
 });

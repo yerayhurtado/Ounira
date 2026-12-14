@@ -14,6 +14,16 @@ export function canRenameFamily(role: FamilyRole): boolean {
   return role === 'owner' || role === 'admin';
 }
 
+/** The owner alone ends a family: it takes everything it holds with it, for everyone. */
+export function canDeleteFamily(role: FamilyRole): boolean {
+  return role === 'owner';
+}
+
+/** Whether what was typed is the family's name, as the database will compare it. */
+export function confirmsFamilyName(typed: string, name: string): boolean {
+  return typed.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase();
+}
+
 export function canManageInvitations(role: FamilyRole): boolean {
   return role === 'owner' || role === 'admin';
 }

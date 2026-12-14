@@ -1,11 +1,13 @@
 import {
   assignableKinds,
   assignableRoles,
+  canDeleteFamily,
   canLeaveFamily,
   canManageInvitations,
   canRemoveMember,
-  canRevokeInvitation,
   canRenameFamily,
+  canRevokeInvitation,
+  confirmsFamilyName,
   invitableRoles,
 } from './permissions';
 import { familyRoles, type FamilyRole } from './types';
@@ -120,5 +122,20 @@ describe('family permissions', () => {
     expect(canLeaveFamily('member', 'child')).toBe(false);
     expect(canLeaveFamily('viewer', 'child')).toBe(false);
     expect(canLeaveFamily('member', 'elder')).toBe(true);
+  });
+});
+
+describe('deleting a family', () => {
+  it("is the owner's alone", () => {
+    expect(canDeleteFamily('owner')).toBe(true);
+    expect(canDeleteFamily('admin')).toBe(false);
+    expect(canDeleteFamily('member')).toBe(false);
+    expect(canDeleteFamily('viewer')).toBe(false);
+  });
+
+  it('asks for the name of the family, whatever the capitals or the spaces around it', () => {
+    expect(confirmsFamilyName('  casa vila ', 'Casa Vila')).toBe(true);
+    expect(confirmsFamilyName('Casa', 'Casa Vila')).toBe(false);
+    expect(confirmsFamilyName('', 'Casa Vila')).toBe(false);
   });
 });

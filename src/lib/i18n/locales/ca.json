@@ -31,7 +31,8 @@
     "service_unavailable": "Ounira no respon ara mateix. Torna-ho a provar d'aquí a un moment.",
     "out_of_date": "L'app i el servei no són a la mateixa versió. Actualitza Ounira o torna-ho a provar més tard.",
     "invalid_custody": "No s'ha pogut desar la custòdia. Potser algú ha sortit de la família: torna a obrir-la i prova-ho de nou.",
-    "invalid_series": "No s'ha pogut desar l'esdeveniment que es repeteix. Revisa els dies i les persones, i prova-ho de nou."
+    "invalid_series": "No s'ha pogut desar l'esdeveniment que es repeteix. Revisa els dies i les persones, i prova-ho de nou.",
+    "family_name_mismatch": "El nom no coincideix amb el de la família. Escriu-lo tal com surt a dalt."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
@@ -175,7 +176,28 @@
     "leaveConfirmBody": "Deixaràs de veure el que es comparteix en aquesta família. Per tornar-hi necessitaràs una nova invitació.",
     "ownerCannotLeave": "Com a titular, de moment no pots sortir de la família.",
     "memberKindAndRole": "{{kind}}, {{role}}",
-    "childCannotLeave": "Només una persona adulta de la família te'n pot treure."
+    "childCannotLeave": "Només una persona adulta de la família te'n pot treure.",
+    "delete": {
+      "action": "Elimina la família",
+      "title": "Elimina la família",
+      "heading": "Eliminar {{family}}?",
+      "body": "S'esborra per a totes les persones que hi són, i no es pot desfer.",
+      "goes": "S'esborra tot això",
+      "items": {
+        "events": "El calendari: tots els esdeveniments, també els que es repeteixen.",
+        "medication": "Les medicines anotades i el que s'ha pres.",
+        "location": "La ubicació dels menors i de les persones grans. Els seus mòbils deixen de compartir-la amb aquesta família.",
+        "wellbeing": "Com han dit que estan avui les persones grans.",
+        "custody": "El repartiment de la custòdia.",
+        "people": "La família i les seves invitacions. Totes les persones deixen de pertànyer-hi."
+      },
+      "stays": "Cada persona conserva el seu compte i les altres famílies on sigui. Se'ls avisa que l'has eliminada.",
+      "confirmLabel": "Escriu el nom de la família per confirmar",
+      "confirmHelper": "Escriu: {{family}}",
+      "confirm": "Elimina per sempre",
+      "done": "Família eliminada",
+      "ownerOnly": "Només qui és titular pot eliminar la família."
+    }
   },
   "member": {
     "title": "Persona",
@@ -339,7 +361,13 @@
     "showMonth": "Mostra el mes",
     "nothingLeft": "No queda res aquest mes.",
     "month": "Mes",
-    "list": "Llista"
+    "list": "Llista",
+    "custody": {
+      "legend": "Amb qui són els menors",
+      "with": "Els menors són amb {{name}}",
+      "withNobody": "Sense ningú anotat amb els menors",
+      "dayLabel": "{{day}}. Els menors, amb {{name}}"
+    }
   },
   "location": {
     "updated": {
@@ -829,12 +857,14 @@
       "series_added": "{{actor}} ha afegit «{{title}}», que es repeteix",
       "series_changed": "{{actor}} ha canviat «{{title}}», que es repeteix",
       "series_cancelled": "{{actor}} ha tret «{{title}}», que es repetia",
-      "custody_changed": "{{actor}} ha canviat la custòdia"
+      "custody_changed": "{{actor}} ha canviat la custòdia",
+      "family_deleted": "{{actor}} ha eliminat la família «{{family}}»"
     },
     "detail": {
       "now": "Ara: {{when}}",
       "was": "Era: {{when}}",
-      "next": "La propera vegada: {{when}}"
+      "next": "La propera vegada: {{when}}",
+      "familyDeleted": "Ja no existeix. El teu compte i les teves altres famílies continuen igual."
     },
     "ago": {
       "now": "Ara mateix",
@@ -888,7 +918,8 @@
       "blocked": "Les notificacions d'Ounira estan desactivades als ajustos del mòbil, així que no arriba res a aquest mòbil.",
       "openSettings": "Obre els ajustos",
       "unavailable": "Els avisos amb l'app tancada necessiten l'app instal·lada. Aquí veus els teus avisos a la campana."
-    }
+    },
+    "aFamily": "una família"
   },
   "care": {
     "title": "De qui teniu cura",

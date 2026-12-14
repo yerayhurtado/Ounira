@@ -31,7 +31,8 @@
     "service_unavailable": "Ounira no responde ahora mismo. Inténtalo dentro de un momento.",
     "out_of_date": "La app y el servicio no están en la misma versión. Actualiza Ounira o inténtalo más tarde.",
     "invalid_custody": "No se ha podido guardar la custodia. Puede que alguien haya salido de la familia: vuelve a abrirla e inténtalo de nuevo.",
-    "invalid_series": "No se ha podido guardar el evento que se repite. Revisa los días y las personas, e inténtalo de nuevo."
+    "invalid_series": "No se ha podido guardar el evento que se repite. Revisa los días y las personas, e inténtalo de nuevo.",
+    "family_name_mismatch": "El nombre no coincide con el de la familia. Escríbelo tal como aparece arriba."
   },
   "validation": {
     "required": "Este campo es obligatorio.",
@@ -175,7 +176,28 @@
     "leaveConfirmBody": "Dejarás de ver lo que se comparte en esta familia. Para volver necesitarás una nueva invitación.",
     "ownerCannotLeave": "Como titular, por ahora no puedes salir de la familia.",
     "memberKindAndRole": "{{kind}}, {{role}}",
-    "childCannotLeave": "Solo una persona adulta de la familia puede sacarte de ella."
+    "childCannotLeave": "Solo una persona adulta de la familia puede sacarte de ella.",
+    "delete": {
+      "action": "Eliminar familia",
+      "title": "Eliminar familia",
+      "heading": "¿Eliminar {{family}}?",
+      "body": "Se borra para todas las personas que están en ella, y no se puede deshacer.",
+      "goes": "Se borra todo esto",
+      "items": {
+        "events": "El calendario: todos los eventos, también los que se repiten.",
+        "medication": "Las medicinas anotadas y lo que se ha tomado.",
+        "location": "La ubicación de los menores y las personas mayores. Sus móviles dejan de compartirla con esta familia.",
+        "wellbeing": "Cómo han dicho que están hoy las personas mayores.",
+        "custody": "El reparto de la custodia.",
+        "people": "La familia y sus invitaciones. Todas las personas dejan de pertenecer a ella."
+      },
+      "stays": "Cada persona conserva su cuenta y las demás familias en las que esté. Se les avisa de que la has eliminado.",
+      "confirmLabel": "Escribe el nombre de la familia para confirmar",
+      "confirmHelper": "Escribe: {{family}}",
+      "confirm": "Eliminar para siempre",
+      "done": "Familia eliminada",
+      "ownerOnly": "Solo quien es titular puede eliminar la familia."
+    }
   },
   "member": {
     "title": "Persona",
@@ -339,7 +361,13 @@
     "showMonth": "Ver el mes",
     "nothingLeft": "No queda nada este mes.",
     "month": "Mes",
-    "list": "Lista"
+    "list": "Lista",
+    "custody": {
+      "legend": "Con quién están los menores",
+      "with": "Los menores están con {{name}}",
+      "withNobody": "Sin nadie anotado con los menores",
+      "dayLabel": "{{day}}. Los menores, con {{name}}"
+    }
   },
   "location": {
     "updated": {
@@ -829,12 +857,14 @@
       "series_added": "{{actor}} ha añadido «{{title}}», que se repite",
       "series_changed": "{{actor}} ha cambiado «{{title}}», que se repite",
       "series_cancelled": "{{actor}} ha quitado «{{title}}», que se repetía",
-      "custody_changed": "{{actor}} ha cambiado la custodia"
+      "custody_changed": "{{actor}} ha cambiado la custodia",
+      "family_deleted": "{{actor}} ha eliminado la familia «{{family}}»"
     },
     "detail": {
       "now": "Ahora: {{when}}",
       "was": "Era: {{when}}",
-      "next": "La próxima vez: {{when}}"
+      "next": "La próxima vez: {{when}}",
+      "familyDeleted": "Ya no existe. Tu cuenta y tus otras familias siguen igual."
     },
     "ago": {
       "now": "Ahora mismo",
@@ -888,7 +918,8 @@
       "blocked": "Las notificaciones de Ounira están desactivadas en los ajustes del móvil, así que no llega nada a este móvil.",
       "openSettings": "Abrir ajustes",
       "unavailable": "Los avisos con la app cerrada necesitan la app instalada. Aquí ves tus avisos en la campana."
-    }
+    },
+    "aFamily": "una familia"
   },
   "care": {
     "title": "De quién cuidáis",

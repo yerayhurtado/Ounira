@@ -77,6 +77,14 @@ export function describeNotification(
       return { title: t('notifications.types.series_cancelled', { actor, title }), detail: null };
     case 'custody_changed':
       return { title: t('notifications.types.custody_changed', { actor }), detail: null };
+    case 'family_deleted':
+      return {
+        title: t('notifications.types.family_deleted', {
+          actor,
+          family: facts.familyName ?? t('notifications.aFamily'),
+        }),
+        detail: t('notifications.detail.familyDeleted'),
+      };
     case 'location_started':
     case 'location_paused':
     case 'location_resumed':

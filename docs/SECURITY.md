@@ -53,6 +53,7 @@ Family administration, as implemented and tested in Phase 1
 | Change someone's role | Anyone but themselves | Between member and viewer | No | No |
 | Remove someone | Anyone but themselves | Members and viewers | No | No |
 | Leave the family | No | Yes | Yes | Yes |
+| Delete the family, by writing its name | Yes | No | No | No |
 
 - Every family has exactly one owner: the person who created it. The owner role is
   never handed out by a role change or an invitation, and the owner cannot leave or
@@ -125,6 +126,13 @@ These are the rules by role, and they hold for adults. What a person is in the f
   `delete_event`, `respond_to_event`, `take_event_charge`). Clients have no direct write access to events
   or participants. The copy in `src/features/events/permissions.ts` only decides
   which controls are shown.
+
+Deleting a family is the most a person can do to other people's data in the app, so it
+is the owner's alone and goes only through `delete_family(p_family_id, p_name)`: the
+function checks the caller is the owner and that `p_name` is the family's name, and
+there is no policy that lets anyone delete a family row directly. It leaves nothing of
+the family behind, and tells everyone who was in it. Covered by
+`supabase/tests/database/18_delete_family.test.sql`.
 
 ## 5. Row Level Security
 
@@ -429,6 +437,7 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - A child, an elder, a viewer or an adult of another family attempts to write the custody of a family; anyone names in it someone who is not one of its adults.
 - A child, an elder or another family attempts to read the custody.
 - Custody is changed without the other adults being told.
+- An admin, a member, a child or someone outside attempts to delete a family; the owner calls `delete_family` without the family's name or with another; a family row is deleted directly; something of a deleted family is still readable afterwards; another family of the same owner is touched.
 - A child or a viewer attempts to write a repeating event; an elder, to change one somebody else wrote.
 - A phone attempts to say which reminders another person's phone has set.
 - User changes active family while a mutation is in progress.

@@ -4,6 +4,7 @@ import { useSignedInUser } from '@/features/auth/session-provider';
 
 import {
   createFamily,
+  deleteFamily,
   getFamilyMembers,
   leaveFamily,
   listMyFamilies,
@@ -110,6 +111,24 @@ export function useLeaveFamily(familyId: string) {
     mutationFn: () => leaveFamily(familyId),
     onSuccess: () => {
       client.removeQueries({ queryKey: familyMembersKey(familyId) });
+      return client.invalidateQueries({ queryKey: familiesKey(userId) });
+    },
+  });
+}
+
+/**
+ * The family is gone for good, so everything the app kept of it is dropped: nothing of
+ * it must be shown again, not even for a moment while the list of families is read.
+ */
+export function useDeleteFamily(familyId: string) {
+  const { userId } = useSignedInUser();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => deleteFamily(familyId, name),
+    onSuccess: () => {
+      client.removeQueries({
+        predicate: (query) => query.queryKey.includes(familyId),
+      });
       return client.invalidateQueries({ queryKey: familiesKey(userId) });
     },
   });

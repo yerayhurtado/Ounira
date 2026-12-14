@@ -34,6 +34,7 @@ export const notificationTypes = [
   'role_changed',
   'kind_changed',
   'custody_changed',
+  'family_deleted',
 ] as const;
 
 export type NotificationType = (typeof notificationTypes)[number];
@@ -101,6 +102,8 @@ export type NotificationFacts = {
   kind?: MemberKind;
   /** How many medicines are due at once. */
   count?: number;
+  /** The name of a family that no longer exists. */
+  familyName?: string;
 };
 
 export type AppNotification = {
@@ -150,6 +153,7 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'role_changed':
     case 'kind_changed':
     case 'custody_changed':
+    case 'family_deleted':
       return 'family';
   }
 }
@@ -178,6 +182,7 @@ export function readFacts(raw: unknown): NotificationFacts {
     role: oneOf(familyRoles, data.role),
     kind: oneOf(memberKinds, data.kind),
     count: typeof data.count === 'number' ? data.count : undefined,
+    familyName: text(data.family_name),
   };
 }
 
@@ -238,6 +243,9 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
       return { screen: 'family' };
     case 'custody_changed':
       return { screen: 'custody' };
+    // The family is gone: the notification is all there is to read.
+    case 'family_deleted':
+      return null;
   }
 }
 

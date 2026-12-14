@@ -896,6 +896,7 @@ export type Database = {
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
       delete_event_series: { Args: { p_series_id: string }; Returns: undefined };
+      delete_family: { Args: { p_family_id: string; p_name: string }; Returns: undefined };
       delete_medication: { Args: { p_id: string }; Returns: undefined };
       get_family_members: {
         Args: { p_family_id: string };
