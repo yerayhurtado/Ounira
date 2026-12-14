@@ -425,11 +425,138 @@ export type Database = {
           },
         ];
       };
+      medication_intakes: {
+        Row: {
+          answered_at: string | null;
+          due_at: string;
+          escalated_at: string | null;
+          family_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          reminded_at: string | null;
+          status: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          due_at: string;
+          escalated_at?: string | null;
+          family_id: string;
+          id?: string;
+          items: NonNullable<Json>;
+          reminded_at?: string | null;
+          status?: string | null;
+          user_id: string;
+        };
+        Update: {
+          answered_at?: string | null;
+          due_at?: string;
+          escalated_at?: string | null;
+          family_id?: string;
+          id?: string;
+          items?: NonNullable<Json>;
+          reminded_at?: string | null;
+          status?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'medication_intakes_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'medication_intakes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      medications: {
+        Row: {
+          buy_reminded_on: string | null;
+          created_at: string;
+          created_by: string | null;
+          dose: string;
+          ends_on: string | null;
+          family_id: string;
+          id: string;
+          name: string;
+          out_of_stock_at: string | null;
+          times: string[];
+          timezone: string;
+          updated_at: string;
+          user_id: string;
+          weekdays: number[];
+        };
+        ComputedFields: never;
+        Insert: {
+          buy_reminded_on?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dose: string;
+          ends_on?: string | null;
+          family_id: string;
+          id?: string;
+          name: string;
+          out_of_stock_at?: string | null;
+          times: string[];
+          timezone?: string;
+          updated_at?: string;
+          user_id: string;
+          weekdays?: number[];
+        };
+        Update: {
+          buy_reminded_on?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dose?: string;
+          ends_on?: string | null;
+          family_id?: string;
+          id?: string;
+          name?: string;
+          out_of_stock_at?: string | null;
+          times?: string[];
+          timezone?: string;
+          updated_at?: string;
+          user_id?: string;
+          weekdays?: number[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'medications_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'medications_family_id_fkey';
+            columns: ['family_id'];
+            isOneToOne: false;
+            referencedRelation: 'families';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'medications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_preferences: {
         Row: {
           events: boolean;
           family: boolean;
           location: boolean;
+          medication: boolean;
           push: boolean;
           responses: boolean;
           updated_at: string;
@@ -441,6 +568,7 @@ export type Database = {
           events?: boolean;
           family?: boolean;
           location?: boolean;
+          medication?: boolean;
           push?: boolean;
           responses?: boolean;
           updated_at?: string;
@@ -451,6 +579,7 @@ export type Database = {
           events?: boolean;
           family?: boolean;
           location?: boolean;
+          medication?: boolean;
           push?: boolean;
           responses?: boolean;
           updated_at?: string;
@@ -587,6 +716,7 @@ export type Database = {
         }[];
       };
       answer_daily_check_in: { Args: { p_mood: string; p_timezone: string }; Returns: number };
+      answer_intake: { Args: { p_id: string; p_status: string }; Returns: undefined };
       create_event: {
         Args: {
           p_all_day: boolean;
@@ -612,6 +742,7 @@ export type Database = {
         }[];
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
+      delete_medication: { Args: { p_id: string }; Returns: undefined };
       get_family_members: {
         Args: { p_family_id: string };
         Returns: {
@@ -636,6 +767,21 @@ export type Database = {
       };
       respond_to_event: { Args: { p_event_id: string; p_status: string }; Returns: undefined };
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_medication: {
+        Args: {
+          p_dose: string;
+          p_ends_on?: string;
+          p_family_id: string;
+          p_id: string;
+          p_name: string;
+          p_times: string[];
+          p_timezone: string;
+          p_user_id: string;
+          p_weekdays: number[];
+        };
+        Returns: string;
+      };
+      set_medication_stock: { Args: { p_id: string; p_out: boolean }; Returns: undefined };
       set_member_kind: {
         Args: { p_family_id: string; p_kind: string; p_user_id: string };
         Returns: undefined;

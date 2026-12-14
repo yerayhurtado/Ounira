@@ -28,7 +28,9 @@ insert into public.family_members (family_id, user_id, role, kind) values
   (current_setting('test.family_a')::uuid, '00000000-0000-0000-0000-00000000000f', 'member', 'elder'),
   (current_setting('test.family_a')::uuid, '00000000-0000-0000-0000-00000000000e', 'member', 'child'),
   (current_setting('test.family_b')::uuid, '00000000-0000-0000-0000-00000000000d', 'member', 'elder');
+-- Whatever a local database already holds is set aside until the rollback.
 delete from public.notifications;
+delete from public.daily_check_ins;
 
 -- Whoever is calling from here on.
 create function pg_temp.as_user(p_user text)

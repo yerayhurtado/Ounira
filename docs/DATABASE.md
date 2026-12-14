@@ -141,28 +141,55 @@ A child or an elder is not asked: a guard (`private.guard_participation`) writes
 row as `going` and keeps it so, refuses their own "no" or "maybe", and refuses a child
 putting themselves in charge (an elder may, in the events they wrote).
 
-### `tasks`
+### `medications`
 - `id uuid primary key default gen_random_uuid()`
 - `family_id uuid not null references families(id) on delete cascade`
-- `created_by uuid not null references profiles(id)`
-- `title text not null`
-- `description text null`
-- `due_at timestamptz null`
-- `priority text not null default 'normal' check (priority in ('low','normal','high'))`
-- `status text not null default 'open' check (status in ('open','in_progress','completed','cancelled'))`
-- `completed_at timestamptz null`
-- `created_at timestamptz not null default now()`
-- `updated_at timestamptz not null default now()`
+- `user_id uuid not null references profiles(id) on delete cascade`: who takes it
+- `name text not null` (1 to 80 characters)
+- `dose text not null` (1 to 80 characters): how much each time, in the family's words
+- `times time[] not null` (1 to 8): times of day, by the clock of `timezone`
+- `weekdays smallint[] not null default '{0,1,2,3,4,5,6}'`: 0 is Sunday
+- `timezone text not null default 'UTC'`: the clock of whoever wrote it
+- `ends_on date null`: the last day it is taken, by that clock; null when it has no end
+- `out_of_stock_at timestamptz null`
+- `buy_reminded_on date null`: the last day somebody was reminded to buy it
+- `created_by uuid null references profiles(id) on delete set null`
+- `created_at`, `updated_at timestamptz not null default now()`
 
-### `task_assignments`
+A medicine a child or an elder of a family takes. Decided on 2026-12-14, in place of the
+`tasks` tables that were planned and never built. Clients can only read, and only the
+person and the adults of the family. Rows are written by `save_medication` and
+`delete_medication` (an adult of the family with a role that writes) and
+`set_medication_stock` (an elder of their own, those adults of anyone's: that it has run
+out, and that there is some again). Running out writes `medication_ran_out` for the
+adults; having some again writes `medication_restocked` for them and withdraws what was
+unread about it.
+
+### `medication_intakes`
 - `id uuid primary key default gen_random_uuid()`
-- `task_id uuid not null references tasks(id) on delete cascade`
+- `family_id uuid not null references families(id) on delete cascade`
 - `user_id uuid not null references profiles(id) on delete cascade`
-- `assigned_by uuid not null references profiles(id)`
-- `assigned_at timestamptz not null default now()`
-- `unique (task_id, user_id)`
+- `due_at timestamptz not null`
+- `items jsonb not null`: what was due then, `[{id, name, dose}]`, as written at the time
+- `status text null`: `taken` or `skipped`
+- `answered_at`, `reminded_at`, `escalated_at timestamptz null`
+- `unique (family_id, user_id, due_at)`
 
-Enforce same-family membership between task and assignee.
+One moment at which a person takes their medicines: everything of theirs due at that
+time is one row, announced once and answered once. `private.plan_intakes` lays out the
+coming 36 hours of a person from their medicines; it runs when a medicine changes and
+every fifteen minutes (`pg_cron`, job `ounira-medication-plan`), and only redraws what
+has not been announced yet. `private.tend_medication()` runs every minute (job
+`ounira-medication`): it announces what is due (`intake_due` to an elder,
+`intake_due_child` to the adults for a child), tells the adults of an intake nobody
+answered within the hour (`intake_unconfirmed`), reminds whoever looks after a medicine
+that has run out to buy it (`medication_buy`: the elder for their own, the adults for a
+child's; once a day, between ten and noon by the medicine's clock, one per person), deletes a medicine two days after its last day, and
+deletes intakes older than 48
+hours. `answer_intake` records the answer: the elder's own, or for a child that of an
+adult who writes medicines; "skipped" writes `intake_skipped` for the adults. Clients can
+only read, like `medications`. Both tables are emptied for a person who leaves the
+family or becomes an adult. See `docs/SECURITY.md`, section 9.
 
 ### `location_shares`
 - `id uuid primary key default gen_random_uuid()`
@@ -222,7 +249,9 @@ own clock. See `docs/SECURITY.md`, section 8.
 - `type text not null`: one of `event_added`, `event_assigned`, `event_needs_carer`,
   `event_changed`, `event_cancelled`, `event_reminder`, `event_response`,
   `event_charge_taken`, `location_started`, `location_paused`, `location_resumed`,
-  `check_in_bad`, `check_in_reminder`, `member_joined`, `role_changed`, `kind_changed`
+  `check_in_bad`, `check_in_reminder`, `intake_due`, `intake_due_child`, `intake_skipped`,
+  `intake_unconfirmed`, `medication_ran_out`, `medication_buy`, `medication_restocked`,
+  `member_joined`, `role_changed`, `kind_changed`
 - `data jsonb not null default '{}'`: the few facts needed to say it (event id, title and
   start, who did it, the answer, the person's name, the new role or kind)
 - `read_at timestamptz null`
@@ -279,7 +308,7 @@ nothing goes twice; it is not reachable from the API.
 
 ### `notification_preferences`
 - `user_id uuid primary key references profiles(id) on delete cascade`
-- `events`, `responses`, `location`, `wellbeing`, `family boolean not null default true`: the
+- `events`, `responses`, `location`, `wellbeing`, `medication`, `family boolean not null default true`: the
   kinds of news; one that is off is not written at all. `wellbeing` is an adult being
   told that an elder is not well, and an elder being reminded to say how they are; it
   never reaches a child
@@ -302,9 +331,9 @@ sends to the recipient's tokens through Expo's push service with `pg_net`.
 
 - `auth.users` 1:1 `profiles`.
 - `profiles` many-to-many `families` through `family_members`.
-- `families` 1:N `events`, `tasks`, `invitations`.
+- `families` 1:N `events`, `medications`, `invitations`.
 - `events` many-to-many `profiles` through `event_participants`.
-- `tasks` many-to-many `profiles` through `task_assignments`.
+- A `profile` that is a child or an elder in a family can have `medications` there, and `medication_intakes` drawn from them.
 - A `profile` that is a child or an elder in a family can have one location share with it.
 - `notifications` belong to one recipient.
 
@@ -316,8 +345,8 @@ Add indexes for common access paths:
 - `events(family_id, starts_at)`
 - `event_participants(event_id, user_id)`
 - `event_participants(user_id)`
-- `tasks(family_id, status, due_at)`
-- `task_assignments(user_id, task_id)`
+- `medications(family_id, user_id)`
+- `medication_intakes(due_at)`
 - `invitations(family_id, status, expires_at)`
 - `notifications(user_id, created_at desc)`
 - `location_shares(user_id)` (the unique `(family_id, user_id)` covers reads by family)
@@ -334,7 +363,7 @@ General rules:
 - Family members: members can see the roster; only owner/admin can manage membership, subject to owner safeguards.
 - Invitations: only authorized family roles can create/revoke/list; acceptance must validate the token and recipient securely.
 - Events: an adult reads every event of their families; a child or an elder only the events they are in (an elder also those they wrote). Writes depend on role and on kind: see `docs/SECURITY.md`, section 4.
-- Tasks: only family members can read; writes depend on role and product policy.
+- Medication: readable by the person who takes it and by the adults of the family; written only through functions, by the adults whose role writes.
 - Participant/assignment rows: validate that the target user belongs to the event/task family.
 - Location: a share is readable by the person it is about and by the adults of that family; only the person's own phone starts it and feeds it.
 - Notifications: recipient-only access.
@@ -366,8 +395,7 @@ SECURITY DEFINER functions in use. All set `search_path = ''`, are revoked from
 ## 7. Open decisions
 
 Before production, define:
-- Role permissions for tasks (family administration, member kinds, events and location are decided: see `docs/SECURITY.md` sections 4 and 7).
-- Whether task creators can edit after creation.
+- Whether an adult may answer an intake for an elder they are with (today only the elder answers).
 - Owner transfer and family deletion workflow.
 - Who may read `family_audit_log`.
 - Whether to add email or deep-link invitations alongside shared codes.

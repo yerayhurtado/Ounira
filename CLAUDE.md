@@ -40,6 +40,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - An elder sees the whole app in larger print (text, buttons, fields).
 - What a person sees and does follows their kind (decided 2026-12-14). An event belongs to the people chosen for it: it says whose it is, chosen among the family's children and elders, and separately which adults are in charge of it. An adult put in charge by someone else is told and asked to confirm whether they can go; an event left with nobody in charge, also because whoever had it says they cannot go, asks the family's adults who can take it; an adult who says they are going is in charge (decided 2026-12-14). An adult sees the family's whole calendar; a child or an elder sees only the events they are in. A child or an elder is not asked whether they are coming: the event is made for them, shows on their phone, and they are reminded of it. A child creates and changes nothing. An elder may write events, and change only those. A child cannot leave a family on their own; an adult takes them out.
 - An elder can tell the adults of a family how they are today: good, so-so or bad, with one tap (decided 2026-12-14). The elder turns it on from their own phone, after reading who will see it, and can turn it off. Once answered, the question leaves their Home until the next day. Only the adults of that family see the answer; they are told when it is "bad", and only then. Only today's answer is kept: it is erased when the person's day ends, and there is no history. It is how someone says they feel, not a medical record and not an emergency service, and the app says so.
+- Medication takes the place of tasks (decided 2026-12-14). The adults of a family write down the medicines a child or an elder of the family takes: what, how much, at what times, on which days and until which day, or with no end. Everything due at the same time is one moment, announced once and shown together. An elder's phone tells them it is time and asks whether they have taken it; a child's medicine is the adults' to give, so the adults are the ones told and one of them answers. The adults are told when the answer is no, when nobody answers within the hour, and when a medicine has run out (an elder can say so of their own). A medicine that has run out is something to buy: whoever looks after it is reminded once a day until someone says there is some again, the elder for their own and the adults for a child's; the elder or an adult says so, the adults always see what an elder is out of, and they are told when there is some again. What was taken is kept for two days and then deleted; a medicine with a last day stops being announced after it and is removed two days later. It is a reminder the family writes for itself: not a prescription, not medical advice, and the app says so.
 - Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
 - Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
 - Keep the product useful when location permission is denied or unavailable.
@@ -54,14 +55,14 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Family roles and permissions.
 - Shared calendar and event details.
 - Event participants and attendance confirmation.
-- Tasks, assignment and completion.
+- Medication of the children and elders a family looks after: medicines, doses and times, reminders and confirmation.
 - Member kinds (adult, child, elder) and location of the children and elders a family looks after, visible to its adults.
 - The elders' daily check-in ("How are you today?"), visible to the adults of the family.
 - In-app notification foundation and notification preferences.
 - Language and basic account settings.
 
 ### P1 — after the core is stable
-- Recurring events and tasks.
+- Recurring events.
 - Better calendar filters and agenda views.
 - Activity feed.
 - Push notifications.
@@ -72,7 +73,8 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Full chat or social network.
 - Video calls.
 - Location history, and continuous location of anyone who is not a child or an elder of the family.
-- Medical records or clinical decision support. The elders' daily check-in is neither: three answers, today's only. Do not add symptoms, notes, a history or trends to it without a product decision.
+- Medical records or clinical decision support. The elders' daily check-in is neither: three answers, today's only. Medication is neither: it reminds of what the family wrote and asks whether it was taken. Do not add symptoms, diagnoses, notes, interactions, dose advice, a history of adherence or trends to either without a product decision.
+- Tasks (replaced by medication on 2026-12-14).
 - AI assistants.
 - Payments and subscription billing implementation.
 - Public family profiles or discoverability.

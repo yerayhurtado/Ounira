@@ -27,7 +27,7 @@ Security is enforced by trusted backend logic and PostgreSQL RLS. Client-side ch
 - Every family-scoped query must be authorized against membership.
 - Knowing a family UUID must never grant access.
 - Test at least two unrelated families and multiple users.
-- Prevent cross-family references when assigning participants or tasks.
+- Prevent cross-family references when assigning participants or writing medicines.
 - Audit role changes, invitation acceptance and ownership transfer.
 
 ## 4. Role-based authorization
@@ -64,7 +64,7 @@ Family administration, as implemented and tested in Phase 1
   `src/features/families/permissions.ts` only decides which controls are shown.
 - Membership changes and invitation events are written to `family_audit_log`, which
   clients cannot read yet.
-- Permissions for tasks are still to be defined with that feature.
+- Who may write medicines is decided: see section 9.
 
 Member kinds, as decided on 2026-12-13 (`supabase/tests/database/06_member_kinds.test.sql`):
 - Every membership has a kind: `adult` (the default), `child` or `elder`. The kind says
@@ -265,7 +265,53 @@ Before release: the answer is health data under the GDPR (a special category), s
 consent text, the privacy notice and the legal basis need review together with the
 location ones.
 
-## 9. Data minimization and retention
+## 9. Medication
+
+Decided on 2026-12-14. A family writes down the medicines of the children and elders it
+looks after, and Ounira reminds of each dose and asks whether it was taken. What a
+person takes is data about their health.
+
+- A medicine is written, changed and deleted by the adults of the family whose role
+  writes (owner, admin, member), through `save_medication` and `delete_medication`.
+  Never by a child or an elder, never by an adult who only reads, and only for someone
+  who is a child or an elder of that family. Clients cannot write the tables.
+- A medicine and its intakes are read by the adults of the family and by the person who
+  takes it. Not by another child or elder, not by another family.
+- Who answers "was it taken?" follows the kind. An elder answers for themselves and
+  nobody answers for them. A child does not answer: an adult who writes medicines does.
+- An elder can say a medicine of theirs has run out, and that they have it again; the
+  adults who write medicines can say both of anyone's. A child can say neither.
+- A medicine that has run out is to be bought. Once a morning, until someone says there
+  is some again, the elder is reminded of their own and the adults of a child's; the
+  child is not. The adults read what an elder has run out of like the rest of the
+  medicine, and are told when there is some again.
+- Who is told: at the time, the elder; for a child, the adults of the family and not
+  the child. The adults are told when the answer is "not taken" (and, for a child, which
+  adult said so), when an hour passes with no answer, when a medicine runs out and when
+  there is some again. Once
+  the dose is taken or the medicine restocked, what nobody had read yet is withdrawn.
+- The sentence on the phone's lock screen names no medicine and no person ("It is time
+  for your medication."). The name of the medicine is only inside the app, to the people
+  who may read it.
+- Retention: an intake and its answer are deleted 48 hours after its time. A medicine
+  written with a last day is deleted two days after that day, and the form says so. There is no
+  history of adherence, and nothing to build one from. Medicines and intakes go when the
+  person leaves the family or becomes one of its adults.
+- It is a reminder, not advice. The app stores what the family typed (a name, "1 pill")
+  and never interprets it; both the form and the medicines screen say that it does not
+  replace a health professional. Do not add interaction checks, dose suggestions or
+  anything that could be read as clinical guidance.
+- The reminder depends on the server's schedule and on push reaching the phone. It must
+  not be presented as guaranteed.
+
+Rules are covered by `supabase/tests/database/14_medications.test.sql`.
+
+Before release: health data under the GDPR, and for a child the consent of whoever has
+parental responsibility; review with the location and check-in texts. A medication
+reminder may also fall under medical-device rules in some markets if it ever goes
+beyond reminding: keep it a reminder.
+
+## 10. Data minimization and retention
 
 - Collect only data needed for product functionality.
 - Avoid storing sensitive medical details.
@@ -314,7 +360,7 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - The app asks for the notification permission only when the person taps "Allow
   notifications". Without it, news shows on the bell inside the app.
 
-## 10. Client and operational security
+## 11. Client and operational security
 
 - Keep secrets out of source control and client bundles.
 - Use separate development and production environments.
@@ -324,7 +370,7 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - Keep dependencies updated through a deliberate review process.
 - Review Supabase logs and access policies before release.
 
-## 11. Threat scenarios to test
+## 12. Threat scenarios to test
 
 - User guesses or obtains another family's ID.
 - Removed member attempts to read old family data.
@@ -343,11 +389,16 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - An elder, a child or an adult of another family attempts to read how an elder is today.
 - Anyone attempts to answer how someone else is, or to turn the check-in on for them.
 - An answer is still readable the day after, or after the person turned the check-in off.
+- A child, an elder, a viewer or an adult of another family attempts to write, change or delete a medicine.
+- Another child or elder, or another family, attempts to read someone's medicines or intakes.
+- An adult attempts to answer an elder's intake; a child attempts to answer their own.
+- A child attempts to say a medicine has run out or that there is some again; an elder attempts it for someone else's.
+- An intake is still readable more than two days after its time.
 - User changes active family while a mutation is in progress.
 - Client manipulates role or ownership fields.
 - Account is deleted while the user owns a family.
 
-## 12. Release gate
+## 13. Release gate
 
 Do not release until:
 - RLS is enabled and tested for every exposed table.
