@@ -38,7 +38,23 @@ This roadmap is a proposed sequence, not a promise of dates. Prioritize security
 
 **Exit criteria:** family members can coordinate events and clearly see who is responsible and who has confirmed.
 
-Status: built and verified in the browser against the local database, except event filtering, which has not been started. Not yet tried on a phone. Recurring events remain P1.
+Status: built and verified in the browser against the local database, except event filtering, which has not been started. Not yet tried on a phone.
+
+Events that repeat (2026-12-14): on days of the week, every week or every other week, until a day or with no end. Built and verified the same way. Each time is an ordinary event, laid out eight weeks ahead and kept at that distance by a daily job. Not built: monthly or by-date repetition, skipping holidays, and changing "this and the following ones" (it is one time, or all those still to come).
+
+## Phase 2b — What a family looks after, and shared custody
+
+Decided on 2026-12-14.
+
+- Creating a family asks who it looks after: children, elders, shared custody. Several or none; whoever manages the family changes it later.
+- A family that shares custody writes down which adult has the children each day of a cycle of one, two or four weeks. Any adult who writes can change it; the others are told, and it shows who changed it last.
+- Home tells the adults who has the children today.
+- A child's medication news goes to whoever has the children that day. A repeating event can be left to whoever has them that day.
+- Location does not change: every adult sees where a child is.
+
+**Exit criteria:** two adults who share custody each hear about the children on their own days, without either of them having to forward anything.
+
+Status: built. Verified in the browser against the local database and by database tests. Not built: one-off swaps of a single date (the pattern is changed instead), holidays, different patterns for different children (one pattern per family), and a history of changes (only the last one is shown).
 
 ## Phase 3 — Member kinds and location of the people a family looks after
 
@@ -92,7 +108,7 @@ Decided on 2026-12-14: medication takes the place of tasks, which were postponed
 
 **Exit criteria:** a family can rely on each dose being announced once, at its time, to the right phone, and on hearing when one is missed.
 
-Status: built. Verified in the browser against the local database and by database tests. Not verified: anything on a real phone, and in particular the reminder arriving at its time, which depends on push (see Phase 5). The reminder is sent by the server every minute, so it needs a connection; it is not yet also scheduled on the phone itself. Not built: an adult answering for an elder they are with, a history of what was taken (kept two days by decision), pauses or end dates for a treatment, and amounts left in the box.
+Status: built. Verified in the browser against the local database and by database tests. Not verified: anything on a real phone, and in particular the reminder arriving at its time, which depends on push (see Phase 5). The reminder is sent by the server every minute. Since 2026-12-14 an elder's phone also sets the reminders of their own medicines itself, three days ahead (at most 48), so they ring without a connection, and the server leaves out its push for those moments. That part runs only in a native build and has never been run on a device. A medicine changed or removed by an adult can still ring on a phone that has not opened the app since. Reminders to the adults about a child's medicine are still the server's. Not built: an adult answering for an elder they are with, a history of what was taken (kept two days by decision), pauses or end dates for a treatment, and amounts left in the box.
 
 ## Phase 5 — Notifications and refinement
 
@@ -124,7 +140,6 @@ Freemium is the intended model, but exact entitlements and pricing are undecided
 Potential later work, requiring product approval:
 - Subscription and entitlement system.
 - Premium family features.
-- Recurring events.
 - Richer activity history.
 - Additional languages.
 - Integrations.

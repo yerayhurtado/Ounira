@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/screen';
 import { AppText, Button, ConfirmDialog, ErrorState } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
+import { canSeeCustody } from '@/features/custody/custody-permissions';
 import { PendingInvitations } from '@/features/invitations/pending-invitations';
 import { toAppErrorCode } from '@/lib/errors';
 import { colors, minTouchTarget, radii, spacing } from '@/theme';
@@ -60,6 +61,39 @@ function FamilyDetails({ family }: { family: Family }) {
             onPress={() => router.push('/rename-family')}
           />
         ) : null}
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="title">{t('care.title')}</AppText>
+        <View style={styles.roster}>
+          <LinkRow
+            icon="heart-outline"
+            title={
+              family.caresFor.length > 0
+                ? family.caresFor.map((kind) => t(`care.${kind}.label`)).join(' · ')
+                : t('care.none')
+            }
+            caption={t(canRenameFamily(family.role) ? 'care.change' : 'care.see')}
+            first
+            onPress={() => router.push('/family-care')}
+          />
+          {canSeeCustody(family) ? (
+            <LinkRow
+              icon="swap-horizontal-outline"
+              title={t('custody.title')}
+              caption={t('custody.rowCaption')}
+              first={false}
+              onPress={() => router.push('/custody')}
+            />
+          ) : null}
+        </View>
+        {members.isSuccess
+          ? missingKinds(family, members.data).map((kind) => (
+              <AppText key={kind} variant="caption" color="textSecondary">
+                {t(`care.missing.${kind}`)}
+              </AppText>
+            ))
+          : null}
       </View>
 
       <View style={styles.section}>
@@ -120,6 +154,58 @@ function FamilyDetails({ family }: { family: Family }) {
         onCancel={() => setConfirmingLeave(false)}
       />
     </View>
+  );
+}
+
+/**
+ * What the family said it looks after and has nobody of yet: the person is in the
+ * family once they are invited and marked as a child or an elder.
+ */
+function missingKinds(family: Family, members: FamilyMember[]): ('children' | 'elders')[] {
+  const has = (kind: FamilyMember['kind']) => members.some((member) => member.kind === kind);
+  return [
+    ...(family.caresFor.includes('children') && !has('child') ? (['children'] as const) : []),
+    ...(family.caresFor.includes('elders') && !has('elder') ? (['elders'] as const) : []),
+  ];
+}
+
+/** A line of the family's page that leads somewhere. */
+function LinkRow({
+  icon,
+  title,
+  caption,
+  first,
+  onPress,
+}: {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  title: string;
+  caption: string;
+  first: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={caption}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        !first && styles.rowDivider,
+        pressed && styles.rowPressed,
+      ]}
+    >
+      <View style={styles.initial}>
+        <Ionicons name={icon} size={20} color={colors.brand} />
+      </View>
+      <View style={styles.rowText}>
+        <AppText variant="bodyStrong">{title}</AppText>
+        <AppText variant="caption" color="textSecondary">
+          {caption}
+        </AppText>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+    </Pressable>
   );
 }
 

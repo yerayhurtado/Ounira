@@ -24,6 +24,7 @@ const event = (overrides: Partial<FamilyEvent>): FamilyEvent => ({
   endsAt: new Date(2027, 2, 10, 17, 0).toISOString(),
   allDay: false,
   locationLabel: null,
+  seriesId: null,
   participants: [
     { userId: 'ana', status: 'going', isResponsible: true },
     { userId: 'ben', status: 'pending', isResponsible: false },

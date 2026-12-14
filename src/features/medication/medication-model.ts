@@ -20,6 +20,8 @@ export type Medication = {
   times: string[];
   /** Days of the week it is taken: 0 is Sunday. */
   weekdays: number[];
+  /** The clock its times are read by: that of whoever wrote it down. */
+  timezone: string;
   /** The last day it is taken, as `2027-03-10`. Null when it has no end. */
   endsOn: string | null;
   /** Set when someone has said there is none left. */

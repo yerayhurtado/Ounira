@@ -71,9 +71,15 @@ export function PushRegistrar() {
     void listenToPushes({
       // The bell shows it at once, without waiting for the next time it asks.
       onArrived: () => void client.invalidateQueries({ queryKey: notificationsKey }),
-      onOpened: () => {
+      onOpened: (kind) => {
         void client.invalidateQueries({ queryKey: notificationsKey });
-        router.push('/notifications');
+        // A medication reminder the phone set itself leads to Home, where the question
+        // waits; everything else to the list of news.
+        if (kind === 'medication') {
+          router.navigate('/');
+        } else {
+          router.push('/notifications');
+        }
       },
     }).then((unsubscribe) => {
       if (active) {

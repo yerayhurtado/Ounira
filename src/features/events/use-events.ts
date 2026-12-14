@@ -14,13 +14,17 @@ import {
 import {
   createEvent,
   deleteEvent,
+  deleteEventSeries,
   getEvent,
+  getEventSeries,
   getNextEvent,
   listEvents,
   respondToEvent,
+  saveEventSeries,
   takeEventCharge,
   updateEvent,
 } from './events-repository';
+import type { SeriesDraft } from './event-repeat-model';
 import type { AttendanceAnswer, EventDraft } from './types';
 
 /** Every list of a family's events sits under this key, so one call refreshes them all. */
@@ -145,6 +149,53 @@ export function useDeleteEvent(familyId: string, eventId: string) {
     onSuccess: () => {
       client.removeQueries({ queryKey: eventKey(eventId) });
       return client.invalidateQueries({ queryKey: familyEventsKey(familyId) });
+    },
+  });
+}
+
+export const eventSeriesKey = (seriesId: string) => ['event-series', seriesId] as const;
+
+/** The repeating event behind one of its times, or null for whoever cannot read it. */
+export function useEventSeries(seriesId: string | null) {
+  return useQuery({
+    queryKey: eventSeriesKey(seriesId ?? ''),
+    queryFn: () => getEventSeries(seriesId ?? ''),
+    enabled: seriesId !== null,
+  });
+}
+
+/**
+ * Writing or removing a repeating event redraws its times, so every list of the
+ * family's events is asked for again, and so is each event that was open.
+ */
+function useRefreshSeries(familyId: string, seriesId: string | null) {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: familyEventsKey(familyId) }),
+      client.invalidateQueries({ queryKey: ['event'] }),
+      ...(seriesId !== null
+        ? [client.invalidateQueries({ queryKey: eventSeriesKey(seriesId) })]
+        : []),
+    ]);
+}
+
+export function useSaveEventSeries(familyId: string, seriesId: string | null) {
+  const refresh = useRefreshSeries(familyId, seriesId);
+  return useMutation({
+    mutationFn: (draft: SeriesDraft) => saveEventSeries(familyId, seriesId, draft),
+    onSettled: refresh,
+  });
+}
+
+export function useDeleteEventSeries(familyId: string, seriesId: string) {
+  const refresh = useRefreshSeries(familyId, null);
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteEventSeries(seriesId),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: eventSeriesKey(seriesId) });
+      return refresh();
     },
   });
 }

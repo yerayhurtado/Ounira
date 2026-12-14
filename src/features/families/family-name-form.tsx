@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,16 +15,19 @@ type FamilyNameFormProps = {
   pending: boolean;
   /** The failure of the last attempt, if any. */
   error: unknown;
+  /** Whatever else is asked along with the name, between it and the button. */
+  children?: ReactNode;
   onSubmit: (name: string) => void;
 };
 
-/** The one field a family has for now. Shared by creating and renaming. */
+/** A family's name. Shared by creating, which asks more along with it, and renaming. */
 export function FamilyNameForm({
   initialName = '',
   helper,
   submitLabel,
   pending,
   error,
+  children,
   onSubmit,
 }: FamilyNameFormProps) {
   const { t } = useTranslation();
@@ -54,6 +57,7 @@ export function FamilyNameForm({
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
       />
+      {children}
       {error !== null && error !== undefined ? (
         <InlineMessage tone="error">{t(`errors.${toAppErrorCode(error)}`)}</InlineMessage>
       ) : null}

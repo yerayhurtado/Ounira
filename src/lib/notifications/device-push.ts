@@ -123,7 +123,8 @@ export async function keepQuietWhileOpen(): Promise<void> {
  */
 export async function listenToPushes(handlers: {
   onArrived: () => void;
-  onOpened: () => void;
+  /** With the kind of a reminder the phone set itself, when that is what was tapped. */
+  onOpened: (kind: string | null) => void;
 }): Promise<() => void> {
   const notifications = await load();
   if (notifications === null) {
@@ -131,10 +132,19 @@ export async function listenToPushes(handlers: {
   }
   try {
     const arrived = notifications.addNotificationReceivedListener(handlers.onArrived);
-    const opened = notifications.addNotificationResponseReceivedListener(handlers.onOpened);
-    if ((await notifications.getLastNotificationResponseAsync()) !== null) {
+    const kindOf = (response: { notification: { request: { content: { data?: unknown } } } }) => {
+      const data = response.notification.request.content.data;
+      const kind =
+        typeof data === 'object' && data !== null ? (data as { kind?: unknown }).kind : null;
+      return typeof kind === 'string' ? kind : null;
+    };
+    const opened = notifications.addNotificationResponseReceivedListener((response) =>
+      handlers.onOpened(kindOf(response)),
+    );
+    const last = await notifications.getLastNotificationResponseAsync();
+    if (last !== null) {
       await notifications.clearLastNotificationResponseAsync();
-      handlers.onOpened();
+      handlers.onOpened(kindOf(last));
     }
     return () => {
       arrived.remove();
@@ -142,6 +152,65 @@ export async function listenToPushes(handlers: {
     };
   } catch {
     return () => undefined;
+  }
+}
+
+export type LocalReminder = { at: Date; title: string; body: string };
+
+/**
+ * Sets the reminders of one kind on the phone's own clock, in place of whatever was set
+ * for that kind before: they then ring with no connection and with the app closed.
+ * What is already set for the same moment is left alone. Answers the moments the phone
+ * now has set, which is none when it will not show notifications.
+ */
+export async function replaceLocalReminders(
+  kind: string,
+  reminders: readonly LocalReminder[],
+  channelName: string,
+): Promise<Date[]> {
+  const notifications = await load();
+  if (notifications === null) {
+    return [];
+  }
+  try {
+    const allowed = (await notifications.getPermissionsAsync()).granted;
+    const wanted = new Map(
+      (allowed ? reminders : []).map((reminder) => [
+        `${kind}:${reminder.at.toISOString()}`,
+        reminder,
+      ]),
+    );
+    const set = (await notifications.getAllScheduledNotificationsAsync())
+      .map((request) => request.identifier)
+      .filter((identifier) => identifier.startsWith(`${kind}:`));
+
+    await Promise.all(
+      set
+        .filter((identifier) => !wanted.has(identifier))
+        .map((identifier) => notifications.cancelScheduledNotificationAsync(identifier)),
+    );
+    if (wanted.size > 0 && Platform.OS === 'android') {
+      await notifications.setNotificationChannelAsync(channelId, {
+        name: channelName,
+        importance: notifications.AndroidImportance.DEFAULT,
+      });
+    }
+    for (const [identifier, reminder] of wanted) {
+      if (!set.includes(identifier)) {
+        await notifications.scheduleNotificationAsync({
+          identifier,
+          content: { title: reminder.title, body: reminder.body, sound: 'default', data: { kind } },
+          trigger: {
+            type: notifications.SchedulableTriggerInputTypes.DATE,
+            date: reminder.at,
+            channelId,
+          },
+        });
+      }
+    }
+    return [...wanted.values()].map((reminder) => reminder.at);
+  } catch {
+    return [];
   }
 }
 

@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -191,10 +192,7 @@ function InCharge({ names, plain }: { names: string[]; plain: boolean }) {
 }
 
 /** An event's time within one day, in words. */
-export function agendaTimeText(
-  time: AgendaTime,
-  t: ReturnType<typeof useTranslation>['t'],
-): string {
+export function agendaTimeText(time: AgendaTime, t: TFunction): string {
   switch (time.kind) {
     case 'allDay':
       return t('events.allDay');

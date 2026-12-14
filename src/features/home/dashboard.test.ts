@@ -25,6 +25,7 @@ const event = (overrides: Partial<FamilyEvent>): FamilyEvent => ({
   endsAt: local(10, 17),
   allDay: false,
   locationLabel: null,
+  seriesId: null,
   participants: [ben],
   ...overrides,
 });

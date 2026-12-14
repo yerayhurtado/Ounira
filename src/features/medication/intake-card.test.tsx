@@ -33,6 +33,7 @@ const medicine = (id: string, name: string, outOfStockAt: string | null = null):
   dose: '1 pill',
   times: ['09:00'],
   weekdays: [0, 1, 2, 3, 4, 5, 6],
+  timezone: 'UTC',
   endsOn: null,
   outOfStockAt,
 });

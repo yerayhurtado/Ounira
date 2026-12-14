@@ -8,19 +8,23 @@ import { StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/screen';
 import {
   AppText,
+  BottomSheet,
   Button,
   ConfirmDialog,
   ErrorState,
   InlineMessage,
+  SheetOption,
   useFeedback,
 } from '@/components/ui';
 import { useSignedInUser } from '@/features/auth/session-provider';
 import { useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilyMembers } from '@/features/families/use-families';
 import { toAppErrorCode } from '@/lib/errors';
+import { getFirstWeekday } from '@/lib/i18n/device';
 import { colors, gradients, radii, shadows, spacing, type ColorToken } from '@/theme';
 
 import { eventWhen, whenText } from './event-format';
+import { repeatText } from './event-repeat-model';
 import { canChangeEvent, canTakeCharge, isCarer } from './permissions';
 import { TakeChargeButton } from './take-charge-button';
 import {
@@ -30,7 +34,13 @@ import {
   type FamilyEvent,
 } from './types';
 import { useAnswerFeedback } from './use-answer-feedback';
-import { useDeleteEvent, useEvent, useRespondToEvent } from './use-events';
+import {
+  useDeleteEvent,
+  useDeleteEventSeries,
+  useEvent,
+  useEventSeries,
+  useRespondToEvent,
+} from './use-events';
 import { EventDetailSkeleton, PeopleSkeleton } from './event-skeletons';
 import { AvatarPhoto } from '@/features/profile/avatar-photo';
 
@@ -74,6 +84,11 @@ function EventDetail({ event }: { event: FamilyEvent }) {
   const feedback = useFeedback();
   const confirmAnswer = useAnswerFeedback(event);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // One time of a repeating event: changing or removing asks whether this one or all.
+  const series = useEventSeries(event.seriesId);
+  const removeSeries = useDeleteEventSeries(event.familyId, event.seriesId ?? '');
+  const [asking, setAsking] = useState<'edit' | 'delete' | null>(null);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   // The role that counts is the one held in the event's own family, which may not be
   // the family currently on screen.
@@ -92,12 +107,37 @@ function EventDetail({ event }: { event: FamilyEvent }) {
         (names.get(a.userId) ?? '').localeCompare(names.get(b.userId) ?? ''),
     );
   const mine = event.participants.find((participant) => participant.userId === userId);
+  // The whole of a repeating event is offered to whoever may change it: an adult any
+  // of the family's, an elder the ones they wrote.
+  const wholeSeries =
+    mayEdit && series.data != null && (carer || series.data.createdBy === userId)
+      ? series.data
+      : null;
+  const afterRemoving = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/calendar');
+    }
+  };
 
   return (
     <View style={styles.sections}>
       <View style={styles.summary}>
         <AppText variant="display">{event.title}</AppText>
         <Fact icon="time-outline">{whenText(eventWhen(event, i18n.language), t)}</Fact>
+        {event.seriesId !== null ? (
+          <Fact icon="repeat-outline">
+            {series.data != null
+              ? repeatText(
+                  { every: series.data.everyWeeks, weekdays: series.data.weekdays },
+                  i18n.language,
+                  getFirstWeekday(),
+                  t,
+                )
+              : t('events.repeat.repeats')}
+          </Fact>
+        ) : null}
         {event.locationLabel !== null ? (
           <Fact icon="location-outline">{event.locationLabel}</Fact>
         ) : null}
@@ -197,16 +237,25 @@ function EventDetail({ event }: { event: FamilyEvent }) {
           <Button
             label={t('events.edit')}
             variant="secondary"
-            onPress={() =>
-              router.push({ pathname: '/event/[eventId]/edit', params: { eventId: event.id } })
-            }
+            onPress={() => {
+              if (wholeSeries !== null) {
+                setAsking('edit');
+              } else {
+                router.push({ pathname: '/event/[eventId]/edit', params: { eventId: event.id } });
+              }
+            }}
           />
           <Button
             label={t('events.delete.action')}
             variant="destructiveQuiet"
             onPress={() => {
               remove.reset();
-              setConfirmingDelete(true);
+              removeSeries.reset();
+              if (wholeSeries !== null) {
+                setAsking('delete');
+              } else {
+                setConfirmingDelete(true);
+              }
             }}
           />
         </View>
@@ -235,6 +284,68 @@ function EventDetail({ event }: { event: FamilyEvent }) {
           })
         }
         onCancel={() => setConfirmingDelete(false)}
+      />
+
+      <BottomSheet
+        visible={asking !== null}
+        title={t(asking === 'delete' ? 'events.repeat.deleteWhich' : 'events.repeat.editWhich')}
+        closeLabel={t('common.close')}
+        onClose={() => setAsking(null)}
+      >
+        <SheetOption
+          icon="today-outline"
+          label={t('events.repeat.onlyThis')}
+          hint={t(
+            asking === 'delete' ? 'events.repeat.onlyThisDeleteHint' : 'events.repeat.onlyThisHint',
+          )}
+          onPress={() => {
+            const wanted = asking;
+            setAsking(null);
+            if (wanted === 'delete') {
+              setConfirmingDelete(true);
+            } else {
+              router.push({ pathname: '/event/[eventId]/edit', params: { eventId: event.id } });
+            }
+          }}
+        />
+        <SheetOption
+          icon="repeat-outline"
+          label={t('events.repeat.all')}
+          hint={t(asking === 'delete' ? 'events.repeat.allDeleteHint' : 'events.repeat.allHint')}
+          onPress={() => {
+            const wanted = asking;
+            setAsking(null);
+            if (wanted === 'delete') {
+              setDeletingAll(true);
+            } else if (wholeSeries !== null) {
+              router.push({
+                pathname: '/event/series/[seriesId]',
+                params: { seriesId: wholeSeries.id },
+              });
+            }
+          }}
+        />
+      </BottomSheet>
+
+      <ConfirmDialog
+        visible={deletingAll}
+        title={t('events.repeat.deleteAllTitle')}
+        message={t('events.repeat.deleteAllMessage')}
+        confirmLabel={t('events.delete.confirm')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        loading={removeSeries.isPending}
+        error={removeSeries.isError ? t(`errors.${toAppErrorCode(removeSeries.error)}`) : undefined}
+        onConfirm={() =>
+          removeSeries.mutate(undefined, {
+            onSuccess: () => {
+              setDeletingAll(false);
+              afterRemoving();
+              feedback.notify(t('events.done.seriesDeleted'));
+            },
+          })
+        }
+        onCancel={() => setDeletingAll(false)}
       />
     </View>
   );

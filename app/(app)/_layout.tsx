@@ -10,6 +10,7 @@ import { SignUpCelebration } from '@/features/auth/sign-up-celebration';
 import { ActiveFamilyProvider, useActiveFamily } from '@/features/families/active-family-provider';
 import { useFamilies } from '@/features/families/use-families';
 import { LocationPublisher } from '@/features/location/location-publisher';
+import { MedicationReminders } from '@/features/medication/medication-reminders';
 import { PushRegistrar } from '@/features/notifications/push-registrar';
 import { useProfileLanguageSync } from '@/features/profile/use-profile';
 import {
@@ -80,12 +81,18 @@ export default function AppLayout() {
         <Stack.Protected guard={hasFamily} redirectTo={{ name: 'onboarding' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="rename-family" options={{ title: t('family.rename') }} />
+          <Stack.Screen name="family-care" options={{ title: t('care.title') }} />
+          <Stack.Screen name="custody" options={{ title: t('custody.title') }} />
           <Stack.Screen name="member/[userId]" options={{ title: t('member.title') }} />
           <Stack.Screen name="invite" options={{ title: t('invitations.create.title') }} />
           <Stack.Screen name="location-map" options={{ title: t('location.map.title') }} />
           <Stack.Screen name="event/new" options={{ title: t('events.newTitle') }} />
           <Stack.Screen name="event/[eventId]/index" options={{ title: t('events.title') }} />
           <Stack.Screen name="event/[eventId]/edit" options={{ title: t('events.editTitle') }} />
+          <Stack.Screen
+            name="event/series/[seriesId]"
+            options={{ title: t('events.repeat.editTitle') }}
+          />
           <Stack.Screen name="medication/index" options={{ title: t('medication.title') }} />
           <Stack.Screen name="medication/new" options={{ title: t('medication.newTitle') }} />
           <Stack.Screen
@@ -109,6 +116,7 @@ export default function AppLayout() {
       <SignUpCelebration />
       <LocationPublisher />
       <PushRegistrar />
+      <MedicationReminders />
     </ActiveFamilyProvider>
   );
 }

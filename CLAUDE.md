@@ -41,6 +41,10 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - What a person sees and does follows their kind (decided 2026-12-14). An event belongs to the people chosen for it: it says whose it is, chosen among the family's children and elders, and separately which adults are in charge of it. An adult put in charge by someone else is told and asked to confirm whether they can go; an event left with nobody in charge, also because whoever had it says they cannot go, asks the family's adults who can take it; an adult who says they are going is in charge (decided 2026-12-14). An adult sees the family's whole calendar; a child or an elder sees only the events they are in. A child or an elder is not asked whether they are coming: the event is made for them, shows on their phone, and they are reminded of it. A child creates and changes nothing. An elder may write events, and change only those. A child cannot leave a family on their own; an adult takes them out.
 - An elder can tell the adults of a family how they are today: good, so-so or bad, with one tap (decided 2026-12-14). The elder turns it on from their own phone, after reading who will see it, and can turn it off. Once answered, the question leaves their Home until the next day. Only the adults of that family see the answer; they are told when it is "bad", and only then. Only today's answer is kept: it is erased when the person's day ends, and there is no history. It is how someone says they feel, not a medical record and not an emergency service, and the app says so.
 - Medication takes the place of tasks (decided 2026-12-14). The adults of a family write down the medicines a child or an elder of the family takes: what, how much, at what times, on which days and until which day, or with no end. Everything due at the same time is one moment, announced once and shown together. An elder's phone tells them it is time and asks whether they have taken it; a child's medicine is the adults' to give, so the adults are the ones told and one of them answers. The adults are told when the answer is no, when nobody answers within the hour, and when a medicine has run out (an elder can say so of their own). A medicine that has run out is something to buy: whoever looks after it is reminded once a day until someone says there is some again, the elder for their own and the adults for a child's; the elder or an adult says so, the adults always see what an elder is out of, and they are told when there is some again. What was taken is kept for two days and then deleted; a medicine with a last day stops being announced after it and is removed two days later. It is a reminder the family writes for itself: not a prescription, not medical advice, and the app says so.
+- A family says who it looks after (decided 2026-12-14): children, elders, and whether the custody of the children is shared. It is asked when the family is created, several can be marked or none, and whoever manages the family can change it. It assumes nothing about who is in the family: it turns on what is useful to it, and sharing custody is what turns custody on.
+- Shared custody is a pattern that repeats (decided 2026-12-14): which adult of the family has the children on each day of a cycle of one, two or four weeks. Any adult of the family whose role writes can change it; the other adults are told, and it says who changed it last and when. What there is to know about a child's medication goes to whoever has the children that day (to every adult on a day with nobody written down). Location is not affected: every adult of the family sees where a child is, on any day.
+- An event can repeat (decided 2026-12-14): on chosen days of the week, every week or every other week, until a day or with no end. Each time is an ordinary event. In a family that shares custody it can be left in the charge of whoever has the children that day, and follows the custody when it changes. People are told once about the whole of it, not once per time. One time can be changed or removed on its own.
+- An elder's phone also sets the reminders of their own medication itself, three days ahead, so that they ring without a connection (decided 2026-12-14). The server then leaves out its own push for the moments the phone says it has set.
 - Launch languages: Spanish, Catalan and English. No user-facing string should be hardcoded in a screen.
 - Monetization is freemium, but do not invent paywalls or subscription restrictions without an approved product decision.
 - Keep the product useful when location permission is denied or unavailable.
@@ -53,7 +57,8 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Join a family through an invitation.
 - Membership in multiple families and family switching.
 - Family roles and permissions.
-- Shared calendar and event details.
+- What a family looks after, asked when it is created, and shared custody of the children.
+- Shared calendar and event details, including events that repeat on days of the week.
 - Event participants and attendance confirmation.
 - Medication of the children and elders a family looks after: medicines, doses and times, reminders and confirmation.
 - Member kinds (adult, child, elder) and location of the children and elders a family looks after, visible to its adults.
@@ -62,7 +67,7 @@ Use inclusive language. Never assume a family consists of two parents and childr
 - Language and basic account settings.
 
 ### P1 — after the core is stable
-- Recurring events.
+- Richer recurrence (monthly, by date, exceptions for holidays).
 - Better calendar filters and agenda views.
 - Activity feed.
 - Push notifications.

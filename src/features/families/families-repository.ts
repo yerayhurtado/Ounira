@@ -7,6 +7,8 @@ import {
   toFamilyRole,
   toMemberKind,
   type Family,
+  toCareKinds,
+  type CareKind,
   type FamilyMember,
   type FamilyRole,
   type MemberKind,
@@ -15,7 +17,7 @@ import {
 export async function listMyFamilies(userId: string): Promise<Family[]> {
   const { data, error } = await supabase
     .from('family_members')
-    .select('role, kind, families (id, name)')
+    .select('role, kind, families (id, name, cares_for)')
     .eq('user_id', userId);
   if (error) {
     throw toDataAppError(error);
@@ -26,17 +28,43 @@ export async function listMyFamilies(userId: string): Promise<Family[]> {
       name: row.families.name,
       role: toFamilyRole(row.role),
       kind: toMemberKind(row.kind),
+      caresFor: toCareKinds(row.families.cares_for),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Creates the family and makes the caller its owner, atomically, on the server. */
-export async function createFamily(name: string): Promise<string> {
-  const { data, error } = await supabase.rpc('create_family', { p_name: name.trim() });
+export async function createFamily(family: {
+  name: string;
+  caresFor: readonly CareKind[];
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('create_family', {
+    p_name: family.name.trim(),
+    p_cares_for: [...family.caresFor],
+  });
   if (error) {
     throw toDataAppError(error);
   }
   return data;
+}
+
+/** Says again who the family looks after. Whoever may rename the family may. */
+export async function setFamilyCare(
+  familyId: string,
+  caresFor: readonly CareKind[],
+): Promise<void> {
+  const { data, error } = await supabase
+    .from('families')
+    .update({ cares_for: toCareKinds(caresFor) })
+    .eq('id', familyId)
+    .select('id');
+  if (error) {
+    throw toDataAppError(error);
+  }
+  // Row Level Security filters out a forbidden update instead of raising an error.
+  if (data.length === 0) {
+    throw new AppError('not_authorized');
+  }
 }
 
 export async function renameFamily(familyId: string, name: string): Promise<void> {

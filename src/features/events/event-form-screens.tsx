@@ -9,17 +9,25 @@ import {
   useActiveFamily,
   useRequiredActiveFamily,
 } from '@/features/families/active-family-provider';
-import type { FamilyMember } from '@/features/families/types';
+import { sharesCustody, type FamilyMember } from '@/features/families/types';
 import { useFamilyMembers } from '@/features/families/use-families';
+import { getFirstWeekday } from '@/lib/i18n/device';
 
 import { eventSpan, localDay, parseDayKey } from './calendar-dates';
 import { requestCalendarDay } from './calendar-focus';
 import { EventForm } from './event-form';
 import { eventWhen, whenText } from './event-format';
 import { formFromEvent, newEventForm } from './event-form-model';
-import { canChangeEvent, canEditEvents } from './permissions';
+import { formFromSeries, repeatText, type EventSeries } from './event-repeat-model';
+import { canChangeEvent, canEditEvents, isCarer } from './permissions';
 import type { FamilyEvent } from './types';
-import { useCreateEvent, useEvent, useUpdateEvent } from './use-events';
+import {
+  useCreateEvent,
+  useEvent,
+  useEventSeries,
+  useSaveEventSeries,
+  useUpdateEvent,
+} from './use-events';
 import { EventFormSkeleton } from './event-skeletons';
 
 /** Creating an event in the active family, on the given day when one was chosen. */
@@ -40,6 +48,7 @@ export function NewEventScreen({ day }: { day?: string }) {
   const { userId } = useSignedInUser();
   const members = useFamilyMembers(family.id);
   const create = useCreateEvent(family.id);
+  const createSeries = useSaveEventSeries(family.id, null);
   const [initial] = useState(() => {
     const now = new Date();
     return newEventForm((day !== undefined ? parseDayKey(day) : null) ?? localDay(now), now, {
@@ -56,10 +65,29 @@ export function NewEventScreen({ day }: { day?: string }) {
         userId={userId}
         submitLabel={t('events.form.create')}
         submitIcon="add-circle-outline"
-        pending={create.isPending}
-        error={create.error}
+        pending={create.isPending || createSeries.isPending}
+        error={create.error ?? createSeries.error}
         autoFocusTitle
-        onSubmit={(draft) =>
+        sharedCustody={sharesCustody(family) && isCarer(family)}
+        onSubmitSeries={(series) => {
+          create.reset();
+          createSeries.mutate(series, {
+            onSuccess: () => {
+              leave(router);
+              feedback.celebrate(
+                t('events.done.seriesCreated'),
+                repeatText(
+                  { every: series.everyWeeks, weekdays: series.weekdays },
+                  i18n.language,
+                  getFirstWeekday(),
+                  t,
+                ),
+              );
+            },
+          });
+        }}
+        onSubmit={(draft) => {
+          createSeries.reset();
           create.mutate(draft, {
             // Back to where the person was, where the new event now shows, with the
             // confirmation playing over it. Nobody is left on a screen they did not ask for.
@@ -71,8 +99,8 @@ export function NewEventScreen({ day }: { day?: string }) {
                 whenText(eventWhen(draft, i18n.language), t),
               );
             },
-          })
-        }
+          });
+        }}
       />
     );
   }
@@ -180,6 +208,95 @@ function EditEventForm({
           onSuccess: () => {
             leave(router);
             feedback.notify(t('events.done.updated'));
+          },
+        })
+      }
+    />
+  );
+}
+
+/** Changing a repeating event as a whole: its times still to come are drawn again. */
+export function EditSeriesScreen({ seriesId }: { seriesId: string }) {
+  const { t } = useTranslation();
+  const { userId } = useSignedInUser();
+  const { families } = useActiveFamily();
+  const series = useEventSeries(seriesId);
+  const membership = families.find((family) => family.id === series.data?.familyId);
+  const members = useFamilyMembers(series.data?.familyId ?? '', series.data != null);
+
+  // An adult changes any of the family's; an elder the ones they wrote.
+  const mayEdit =
+    series.data != null &&
+    canEditEvents(membership) &&
+    (isCarer(membership) || series.data.createdBy === userId);
+
+  if (series.data != null && mayEdit && members.isSuccess) {
+    return (
+      <EditSeriesForm
+        series={series.data}
+        members={members.data}
+        userId={userId}
+        sharedCustody={membership !== undefined && sharesCustody(membership) && isCarer(membership)}
+      />
+    );
+  }
+
+  const failed = series.isError ? series : members.isError ? members : null;
+  return (
+    <Screen scroll hasHeader>
+      {failed !== null ? (
+        <ErrorState
+          error={failed.error}
+          retrying={failed.isFetching}
+          onRetry={() => void failed.refetch()}
+        />
+      ) : series.isSuccess && !mayEdit ? (
+        <InlineMessage tone="info">
+          {t(series.data === null ? 'events.repeat.gone' : 'events.form.viewerNotice')}
+        </InlineMessage>
+      ) : (
+        <EventFormSkeleton />
+      )}
+    </Screen>
+  );
+}
+
+function EditSeriesForm({
+  series,
+  members,
+  userId,
+  sharedCustody,
+}: {
+  series: EventSeries;
+  members: FamilyMember[];
+  userId: string;
+  sharedCustody: boolean;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const feedback = useFeedback();
+  const save = useSaveEventSeries(series.familyId, series.id);
+  const [initial] = useState(() => formFromSeries(series, members));
+
+  return (
+    <EventForm
+      initial={initial}
+      members={members}
+      userId={userId}
+      submitLabel={t('events.form.save')}
+      submitIcon="checkmark"
+      pending={save.isPending}
+      error={save.error}
+      seriesOnly
+      sharedCustody={sharedCustody}
+      // A repeating event stays one, so the form never sends a single event from here.
+      onSubmit={() => undefined}
+      onSubmitSeries={(draft) =>
+        save.mutate(draft, {
+          onSuccess: () => {
+            // Its times were drawn again, so the one this was opened from may be gone.
+            router.dismissTo('/calendar');
+            feedback.notify(t('events.done.seriesUpdated'));
           },
         })
       }

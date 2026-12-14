@@ -31,6 +31,7 @@ const event: FamilyEvent = {
   endsAt: '2027-03-10T17:00:00.000Z',
   allDay: false,
   locationLabel: null,
+  seriesId: null,
   participants: [],
 };
 

@@ -9,10 +9,11 @@ import {
   listMyFamilies,
   removeFamilyMember,
   renameFamily,
+  setFamilyCare,
   setMemberKind,
   updateMemberRole,
 } from './families-repository';
-import type { FamilyRole, MemberKind } from './types';
+import type { CareKind, FamilyRole, MemberKind } from './types';
 
 export const familiesKey = (userId: string) => ['families', userId] as const;
 export const familyMembersKey = (familyId: string) => ['family-members', familyId] as const;
@@ -22,10 +23,11 @@ export function useFamilies() {
   return useQuery({ queryKey: familiesKey(userId), queryFn: () => listMyFamilies(userId) });
 }
 
-export function useFamilyMembers(familyId: string) {
+export function useFamilyMembers(familyId: string, enabled = true) {
   return useQuery({
     queryKey: familyMembersKey(familyId),
     queryFn: () => getFamilyMembers(familyId),
+    enabled,
   });
 }
 
@@ -48,6 +50,15 @@ export function useRenameFamily(familyId: string) {
   return useMutation({
     mutationFn: (name: string) => renameFamily(familyId, name),
     onSuccess: () => client.invalidateQueries({ queryKey: familiesKey(userId) }),
+  });
+}
+
+export function useSetFamilyCare(familyId: string) {
+  const { userId } = useSignedInUser();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (caresFor: readonly CareKind[]) => setFamilyCare(familyId, caresFor),
+    onSettled: () => client.invalidateQueries({ queryKey: familiesKey(userId) }),
   });
 }
 

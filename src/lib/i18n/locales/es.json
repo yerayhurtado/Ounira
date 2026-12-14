@@ -29,7 +29,9 @@
     "invalid_participants": "Alguna de las personas elegidas ya no está en la familia. Revisa la lista e inténtalo de nuevo.",
     "dependent_cannot_administer": "Un menor o una persona mayor no puede administrar la familia. Cámbiale antes el rol.",
     "service_unavailable": "Ounira no responde ahora mismo. Inténtalo dentro de un momento.",
-    "out_of_date": "La app y el servicio no están en la misma versión. Actualiza Ounira o inténtalo más tarde."
+    "out_of_date": "La app y el servicio no están en la misma versión. Actualiza Ounira o inténtalo más tarde.",
+    "invalid_custody": "No se ha podido guardar la custodia. Puede que alguien haya salido de la familia: vuelve a abrirla e inténtalo de nuevo.",
+    "invalid_series": "No se ha podido guardar el evento que se repite. Revisa los días y las personas, e inténtalo de nuevo."
   },
   "validation": {
     "required": "Este campo es obligatorio.",
@@ -494,6 +496,7 @@
         "ranOutOf": "Se ha acabado {{name}}"
       }
     },
+    "reminderBody": "Abre Ounira para decir si la has tomado.",
     "summary": {
       "family": {
         "skipped": "No ha tomado la de las {{time}}",
@@ -666,7 +669,10 @@
       "deleted": "Evento eliminado",
       "answered": "Respuesta guardada",
       "othersAsked": "Hemos preguntado al resto quién puede encargarse.",
-      "inCharge": "Quedas a cargo de este evento."
+      "inCharge": "Quedas a cargo de este evento.",
+      "seriesCreated": "Evento creado",
+      "seriesUpdated": "Cambiados todos los que quedan",
+      "seriesDeleted": "Eliminados todos los que quedan"
     },
     "takeCharge": {
       "action": "Me encargo",
@@ -676,7 +682,46 @@
       "body": "Si te encargas, quedas como responsable y como que vas."
     },
     "youAreInCharge": "Te encargas",
-    "rowLabelPlain": "{{title}}. {{time}}"
+    "rowLabelPlain": "{{title}}. {{time}}",
+    "repeat": {
+      "title": "Se repite",
+      "editTitle": "Cambiar todos",
+      "every": {
+        "0": "No",
+        "1": "Cada semana",
+        "2": "Cada dos semanas"
+      },
+      "days": "Qué días",
+      "until": "Hasta cuándo",
+      "noEnd": "Sin fecha de fin",
+      "pickEnd": "Hasta un día",
+      "untilDay": "Hasta el {{day}}",
+      "textWeekly": "Cada semana: {{days}}",
+      "textFortnight": "Cada dos semanas: {{days}}",
+      "everyDay": "Todos los días",
+      "everyDayFortnight": "Todos los días, una semana sí y otra no",
+      "repeats": "Se repite",
+      "issue": {
+        "noDays": "Elige al menos un día de la semana.",
+        "untilBeforeStart": "El último día no puede ser anterior al primero.",
+        "tooLong": "Un evento que se repite dura, como mucho, un día."
+      },
+      "custody": "Quien tenga a los menores ese día",
+      "custodyHint": "Según la custodia",
+      "custodyNote": "Cada vez se encarga quien tenga a los menores ese día. Si la custodia cambia, el encargo cambia con ella.",
+      "noCarer": "Sin nadie a cargo. Cada vez quedará a la espera de que un adulto se encargue.",
+      "editWhich": "¿Qué quieres cambiar?",
+      "deleteWhich": "¿Qué quieres eliminar?",
+      "onlyThis": "Solo este día",
+      "onlyThisHint": "Los demás días siguen como están.",
+      "onlyThisDeleteHint": "Los demás días siguen en el calendario.",
+      "all": "Todos",
+      "allHint": "Cambia este y todos los que quedan.",
+      "allDeleteHint": "Quita este y todos los que quedan.",
+      "deleteAllTitle": "¿Eliminar todos?",
+      "deleteAllMessage": "Se quitan del calendario todos los que quedan. Los que ya han pasado se conservan.",
+      "gone": "Este evento ya no se repite, o no tienes acceso a él."
+    }
   },
   "errorState": {
     "whatToDo": "Qué puedes hacer",
@@ -780,11 +825,16 @@
       "member_joined": "{{name}} se ha unido a la familia",
       "role_changed": "{{actor}} ha cambiado tu rol a {{role}}",
       "kind_changed": "{{actor}} ha cambiado tu perfil a {{kind}}",
-      "event_reminder": "Recordatorio: «{{title}}»"
+      "event_reminder": "Recordatorio: «{{title}}»",
+      "series_added": "{{actor}} ha añadido «{{title}}», que se repite",
+      "series_changed": "{{actor}} ha cambiado «{{title}}», que se repite",
+      "series_cancelled": "{{actor}} ha quitado «{{title}}», que se repetía",
+      "custody_changed": "{{actor}} ha cambiado la custodia"
     },
     "detail": {
       "now": "Ahora: {{when}}",
-      "was": "Era: {{when}}"
+      "was": "Era: {{when}}",
+      "next": "La próxima vez: {{when}}"
     },
     "ago": {
       "now": "Ahora mismo",
@@ -838,6 +888,73 @@
       "blocked": "Las notificaciones de Ounira están desactivadas en los ajustes del móvil, así que no llega nada a este móvil.",
       "openSettings": "Abrir ajustes",
       "unavailable": "Los avisos con la app cerrada necesitan la app instalada. Aquí ves tus avisos en la campana."
+    }
+  },
+  "care": {
+    "title": "De quién cuidáis",
+    "question": "¿De quién cuidáis?",
+    "helper": "Marca lo que os sirva, una cosa o varias. Se puede cambiar cuando quieras.",
+    "none": "Sin indicar",
+    "change": "Cambiar de quién cuidáis",
+    "see": "Ver de quién cuidáis",
+    "saved": "Guardado",
+    "onlyManagers": "Lo cambia quien administra la familia.",
+    "children": {
+      "label": "Menores",
+      "description": "Sus horarios, su medicación y dónde están."
+    },
+    "elders": {
+      "label": "Personas mayores",
+      "description": "Sus citas, su medicación, cómo están hoy y dónde están."
+    },
+    "shared_custody": {
+      "label": "Custodia compartida",
+      "description": "Los menores pasan unos días con cada adulto. Se anota quién los tiene cada día."
+    },
+    "missing": {
+      "children": "Todavía no hay ningún menor en la familia. Invítale y, en su ficha, márcale como menor.",
+      "elders": "Todavía no hay ninguna persona mayor en la familia. Invítala y, en su ficha, márcala como persona mayor."
+    }
+  },
+  "custody": {
+    "title": "Custodia",
+    "rowCaption": "Quién tiene a los menores cada día",
+    "heading": "Quién tiene a los menores",
+    "body": "Marca qué adulto los tiene cada día. El reparto se repite solo.",
+    "notShared": "Esta familia no ha indicado que comparta la custodia. Se cambia en «De quién cuidáis».",
+    "adultsOnly": "La custodia la ven los adultos de la familia.",
+    "empty": "Todavía no se ha anotado la custodia.",
+    "repeats": "Se repite cada",
+    "everyWeeks_one": "{{count}} semana",
+    "everyWeeks_other": "{{count}} semanas",
+    "who": "Con quién están",
+    "whoHelper": "Elige a una persona y toca los días que los tiene.",
+    "nobody": "Nadie",
+    "someone": "Alguien",
+    "weekLabel": {
+      "0": "Esta semana",
+      "1": "La semana que viene",
+      "2": "Dentro de dos semanas",
+      "3": "Dentro de tres semanas"
+    },
+    "weekRange": "{{from}} – {{to}}",
+    "dayWith": "{{day}}: con {{name}}",
+    "dayWithNobody": "{{day}}: sin anotar",
+    "weekSummary": "{{name}}: {{days}}",
+    "weekEmpty": "Ningún día anotado.",
+    "changedBy": "Lo cambió por última vez {{name}}, el {{date}}.",
+    "changedByYou": "Lo cambiaste tú por última vez, el {{date}}.",
+    "effect": "Los avisos de la medicación de los menores llegan a quien los tiene ese día. Dónde están lo siguen viendo todos los adultos, cualquier día.",
+    "readOnly": "Con tu papel en la familia puedes verla, pero no cambiarla.",
+    "saved": "Custodia guardada",
+    "savedDetail": "Se avisa a los demás adultos del cambio.",
+    "today": {
+      "you": "Hoy los menores están contigo",
+      "with": "Hoy los menores están con {{name}}",
+      "nobody": "Hoy no hay nadie anotado con los menores",
+      "unwritten": "Anota quién tiene a los menores cada día",
+      "caption": "Custodia",
+      "hint": "Abre el reparto de la custodia"
     }
   }
 }

@@ -367,6 +367,9 @@ Prefer downloading approved images and storing them locally rather than relying 
 - Family profiles: member avatars and user-uploaded profile pictures.
 - Empty states: subtle illustrations or carefully selected photography.
 - Calendar and medication: prioritize clarity and information density over decorative imagery.
+- What the family looks after (`care-choices.tsx`): three rows in one card, each with an icon, a name and one line of what it brings, and a round check. They are checkboxes, not a choice of one: a family is not asked to be of a kind.
+- Custody (`/custody`). The person picks who, then touches that person's days: a row of names to choose from ("Nobody" included), and a card per week of the cycle with its seven days, Monday first. Each day shows the adult's initial on that adult's tone; under the days the same is said in words ("Nora: Mon, Tue"), because a colour and a letter alone do not say who. The first week is always "This week", with its dates. The cycle is chosen among 1, 2 and 4 weeks; growing it repeats what was there. Below: who changed it last, and what custody does and does not change. Home shows the adults one line, "The children are with Pol today", which opens it.
+- Repetition in the event form: a card under the event's day and time, "No / Every week / Every two weeks"; when it repeats, the days of the week as round toggles in the order the person's week runs, and "No end date / Until a day". One line under the card says it back in words. Where custody is shared, "Who is in charge?" gains a first row, "Whoever has the children that day", which replaces choosing adults one by one. An event that repeats says so under its time; "Edit" and "Delete" then ask "Only this day" or "All of them" in a sheet.
 
 Do not force photography into every screen.
 

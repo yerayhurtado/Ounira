@@ -21,6 +21,8 @@ export const appErrorCodes = [
   'event_not_found',
   'invalid_participants',
   'dependent_cannot_administer',
+  'invalid_custody',
+  'invalid_series',
   /** Our service answered that it cannot work right now. */
   'service_unavailable',
   /** The app asked for something the service does not have: one of the two is behind. */

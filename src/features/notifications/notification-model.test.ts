@@ -159,6 +159,9 @@ describe('categories and age', () => {
       'events',
       'responses',
       'responses',
+      'events',
+      'events',
+      'events',
       'location',
       'location',
       'location',
@@ -171,6 +174,7 @@ describe('categories and age', () => {
       'medication',
       'medication',
       'medication',
+      'family',
       'family',
       'family',
       'family',
@@ -365,5 +369,42 @@ describe('medication', () => {
 
   it('is not something a child hears about', () => {
     expect(categoriesFor('child')).not.toContain('medication');
+  });
+});
+
+describe('news about a repeating event', () => {
+  it('is told once about the whole of it, and leads to the next time it happens', () => {
+    const added = notification('series_added', { ...event, series_id: 's1' });
+    const changed = notification('series_changed', { ...event, series_id: 's1' });
+
+    expect(categoryOf('series_added')).toBe('events');
+    expect(describeNotification(i18n.t, added, 'en').title).toBe(
+      'Alice added “School pickup”, which repeats',
+    );
+    expect(describeNotification(i18n.t, added, 'en').detail).toMatch(/^Next time: /);
+    expect(describeNotification(i18n.t, changed, 'en').title).toBe(
+      'Alice changed “School pickup”, which repeats',
+    );
+    expect(destinationOf(added)).toEqual({ screen: 'event', eventId: 'e1' });
+  });
+
+  it('leads nowhere once it is removed', () => {
+    const gone = notification('series_cancelled', { title: 'School pickup', actor_name: 'Alice' });
+
+    expect(describeNotification(i18n.t, gone, 'en')).toEqual({
+      title: 'Alice removed “School pickup”, which repeated',
+      detail: null,
+    });
+    expect(destinationOf(gone)).toBeNull();
+  });
+});
+
+describe('news about custody', () => {
+  it('tells the other adults who changed it, and leads to it', () => {
+    const changed = notification('custody_changed', { actor_name: 'Bob' });
+
+    expect(categoryOf('custody_changed')).toBe('family');
+    expect(describeNotification(i18n.t, changed, 'en').title).toBe('Bob changed the custody');
+    expect(destinationOf(changed)).toEqual({ screen: 'custody' });
   });
 });

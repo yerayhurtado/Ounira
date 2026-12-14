@@ -29,7 +29,9 @@
     "invalid_participants": "One of the people you chose is no longer in the family. Check the list and try again.",
     "dependent_cannot_administer": "A child or an older person cannot administer the family. Change their role first.",
     "service_unavailable": "Ounira is not responding right now. Try again in a moment.",
-    "out_of_date": "The app and the service are on different versions. Update Ounira or try again later."
+    "out_of_date": "The app and the service are on different versions. Update Ounira or try again later.",
+    "invalid_custody": "The custody could not be saved. Someone may have left the family: open it again and try once more.",
+    "invalid_series": "The repeating event could not be saved. Check the days and the people, and try again."
   },
   "validation": {
     "required": "This field is required.",
@@ -494,6 +496,7 @@
         "ranOutOf": "{{name}} has run out"
       }
     },
+    "reminderBody": "Open Ounira to say whether you have taken it.",
     "summary": {
       "family": {
         "skipped": "Did not take the {{time}} one",
@@ -666,7 +669,10 @@
       "deleted": "Event deleted",
       "answered": "Answer saved",
       "othersAsked": "We asked the others who can take it.",
-      "inCharge": "You are now in charge of this event."
+      "inCharge": "You are now in charge of this event.",
+      "seriesCreated": "Event created",
+      "seriesUpdated": "All those still to come were changed",
+      "seriesDeleted": "All those still to come were deleted"
     },
     "takeCharge": {
       "action": "I'll take it",
@@ -676,7 +682,46 @@
       "body": "If you take it, you're marked as responsible and as going."
     },
     "youAreInCharge": "You're in charge",
-    "rowLabelPlain": "{{title}}. {{time}}"
+    "rowLabelPlain": "{{title}}. {{time}}",
+    "repeat": {
+      "title": "Repeats",
+      "editTitle": "Change all",
+      "every": {
+        "0": "No",
+        "1": "Every week",
+        "2": "Every two weeks"
+      },
+      "days": "Which days",
+      "until": "Until when",
+      "noEnd": "No end date",
+      "pickEnd": "Until a day",
+      "untilDay": "Until {{day}}",
+      "textWeekly": "Every week: {{days}}",
+      "textFortnight": "Every two weeks: {{days}}",
+      "everyDay": "Every day",
+      "everyDayFortnight": "Every day, every other week",
+      "repeats": "Repeats",
+      "issue": {
+        "noDays": "Choose at least one day of the week.",
+        "untilBeforeStart": "The last day cannot be before the first.",
+        "tooLong": "An event that repeats lasts one day at most."
+      },
+      "custody": "Whoever has the children that day",
+      "custodyHint": "By the custody",
+      "custodyNote": "Each time it is in the charge of whoever has the children that day. If the custody changes, so does who is in charge.",
+      "noCarer": "Nobody in charge. Each time it will wait for an adult to take it.",
+      "editWhich": "What do you want to change?",
+      "deleteWhich": "What do you want to delete?",
+      "onlyThis": "Only this day",
+      "onlyThisHint": "The other days stay as they are.",
+      "onlyThisDeleteHint": "The other days stay on the calendar.",
+      "all": "All of them",
+      "allHint": "Changes this one and all those still to come.",
+      "allDeleteHint": "Removes this one and all those still to come.",
+      "deleteAllTitle": "Delete all of them?",
+      "deleteAllMessage": "All those still to come are removed from the calendar. Those already past are kept.",
+      "gone": "This event no longer repeats, or you do not have access to it."
+    }
   },
   "errorState": {
     "whatToDo": "What you can do",
@@ -780,11 +825,16 @@
       "member_joined": "{{name}} joined the family",
       "role_changed": "{{actor}} changed your role to {{role}}",
       "kind_changed": "{{actor}} changed your profile to {{kind}}",
-      "event_reminder": "Reminder: “{{title}}”"
+      "event_reminder": "Reminder: “{{title}}”",
+      "series_added": "{{actor}} added “{{title}}”, which repeats",
+      "series_changed": "{{actor}} changed “{{title}}”, which repeats",
+      "series_cancelled": "{{actor}} removed “{{title}}”, which repeated",
+      "custody_changed": "{{actor}} changed the custody"
     },
     "detail": {
       "now": "Now: {{when}}",
-      "was": "It was: {{when}}"
+      "was": "It was: {{when}}",
+      "next": "Next time: {{when}}"
     },
     "ago": {
       "now": "Just now",
@@ -838,6 +888,73 @@
       "blocked": "Notifications are turned off for Ounira in the phone's settings, so nothing reaches this phone.",
       "openSettings": "Open settings",
       "unavailable": "Notifications with the app closed need the installed app. Here you see your news on the bell."
+    }
+  },
+  "care": {
+    "title": "Who you look after",
+    "question": "Who do you look after?",
+    "helper": "Mark what is useful to you, one or several. You can change it whenever you like.",
+    "none": "Not said",
+    "change": "Change who you look after",
+    "see": "See who you look after",
+    "saved": "Saved",
+    "onlyManagers": "Whoever manages the family changes this.",
+    "children": {
+      "label": "Children",
+      "description": "Their schedules, their medication and where they are."
+    },
+    "elders": {
+      "label": "Older people",
+      "description": "Their appointments, their medication, how they are today and where they are."
+    },
+    "shared_custody": {
+      "label": "Shared custody",
+      "description": "The children spend some days with each adult. You note who has them each day."
+    },
+    "missing": {
+      "children": "There is no child in the family yet. Invite them and, on their page, mark them as a child.",
+      "elders": "There is no older person in the family yet. Invite them and, on their page, mark them as an older person."
+    }
+  },
+  "custody": {
+    "title": "Custody",
+    "rowCaption": "Who has the children each day",
+    "heading": "Who has the children",
+    "body": "Mark which adult has them each day. The pattern repeats by itself.",
+    "notShared": "This family has not said it shares custody. It is changed under “Who you look after”.",
+    "adultsOnly": "Custody is seen by the adults of the family.",
+    "empty": "Custody has not been written down yet.",
+    "repeats": "It repeats every",
+    "everyWeeks_one": "{{count}} week",
+    "everyWeeks_other": "{{count}} weeks",
+    "who": "Who they are with",
+    "whoHelper": "Choose a person and touch the days they have them.",
+    "nobody": "Nobody",
+    "someone": "Someone",
+    "weekLabel": {
+      "0": "This week",
+      "1": "Next week",
+      "2": "In two weeks",
+      "3": "In three weeks"
+    },
+    "weekRange": "{{from}} – {{to}}",
+    "dayWith": "{{day}}: with {{name}}",
+    "dayWithNobody": "{{day}}: not written down",
+    "weekSummary": "{{name}}: {{days}}",
+    "weekEmpty": "No day written down.",
+    "changedBy": "Last changed by {{name}}, on {{date}}.",
+    "changedByYou": "Last changed by you, on {{date}}.",
+    "effect": "Notices about the children's medication go to whoever has them that day. Where they are can still be seen by every adult, on any day.",
+    "readOnly": "With your role in the family you can see it, but not change it.",
+    "saved": "Custody saved",
+    "savedDetail": "The other adults are told of the change.",
+    "today": {
+      "you": "The children are with you today",
+      "with": "The children are with {{name}} today",
+      "nobody": "Nobody is down for the children today",
+      "unwritten": "Write down who has the children each day",
+      "caption": "Custody",
+      "hint": "Opens the custody pattern"
     }
   }
 }

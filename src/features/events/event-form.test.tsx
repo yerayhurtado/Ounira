@@ -71,6 +71,26 @@ async function show(onSubmit = jest.fn(), people = members) {
   return onSubmit;
 }
 
+/** The form of a new event, which may repeat, in a family that may share custody. */
+async function showRepeatable(sharedCustody = false) {
+  const onSubmit = jest.fn();
+  const onSubmitSeries = jest.fn();
+  await render(
+    <EventForm
+      initial={{ ...initial, title: 'School pickup' }}
+      members={members}
+      userId="ana"
+      submitLabel="Create event"
+      pending={false}
+      error={null}
+      sharedCustody={sharedCustody}
+      onSubmit={onSubmit}
+      onSubmitSeries={onSubmitSeries}
+    />,
+  );
+  return { onSubmit, onSubmitSeries };
+}
+
 describe('EventForm', () => {
   it('does not send an event without a title, and says why', async () => {
     const onSubmit = await show();
@@ -205,5 +225,83 @@ describe('EventForm', () => {
     );
 
     expect(screen.getByText('Something went wrong. Please try again.')).toBeOnTheScreen();
+  });
+
+  it('does not offer repeating where it cannot', async () => {
+    await show();
+
+    expect(screen.queryByRole('radio', { name: 'Every week' })).toBeNull();
+  });
+
+  it('sends a single event while it does not repeat', async () => {
+    const { onSubmit, onSubmitSeries } = await showRepeatable();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmitSeries).not.toHaveBeenCalled();
+  });
+
+  it('sends a repeating event on the days chosen', async () => {
+    const { onSubmit, onSubmitSeries } = await showRepeatable();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Every week' }));
+    // The tenth of March 2027 is a Wednesday, which starts chosen.
+    expect(screen.getByRole('checkbox', { name: 'Wednesday' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Monday' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onSubmitSeries).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'School pickup',
+        everyWeeks: 1,
+        weekdays: [1, 3],
+        startsOn: '2027-03-10',
+        endsOn: null,
+        responsibleIds: ['ana'],
+        charge: 'chosen',
+      }),
+    );
+  });
+
+  it('does not send a repeating event with no day of the week, and says why', async () => {
+    const { onSubmitSeries } = await showRepeatable();
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Every two weeks' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Wednesday' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(onSubmitSeries).not.toHaveBeenCalled();
+    expect(screen.getByText('Choose at least one day of the week.')).toBeOnTheScreen();
+  });
+
+  it('leaves it to whoever has the children only where custody is shared', async () => {
+    const { onSubmitSeries } = await showRepeatable(true);
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Whoever has the children that day' }),
+    ).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Every week' }));
+    await fireEvent.press(
+      screen.getByRole('checkbox', { name: 'Whoever has the children that day' }),
+    );
+    // The adults are no longer chosen one by one.
+    expect(screen.queryByRole('checkbox', { name: /Ben/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(onSubmitSeries).toHaveBeenCalledWith(
+      expect.objectContaining({ charge: 'custody', responsibleIds: [] }),
+    );
+  });
+
+  it('does not offer custody in a family that does not share it', async () => {
+    await showRepeatable(false);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Every week' }));
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Whoever has the children that day' }),
+    ).toBeNull();
   });
 });

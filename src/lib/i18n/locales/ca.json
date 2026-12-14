@@ -29,7 +29,9 @@
     "invalid_participants": "Alguna de les persones triades ja no és a la família. Revisa la llista i torna-ho a provar.",
     "dependent_cannot_administer": "Un menor o una persona gran no pot administrar la família. Canvia-li abans el rol.",
     "service_unavailable": "Ounira no respon ara mateix. Torna-ho a provar d'aquí a un moment.",
-    "out_of_date": "L'app i el servei no són a la mateixa versió. Actualitza Ounira o torna-ho a provar més tard."
+    "out_of_date": "L'app i el servei no són a la mateixa versió. Actualitza Ounira o torna-ho a provar més tard.",
+    "invalid_custody": "No s'ha pogut desar la custòdia. Potser algú ha sortit de la família: torna a obrir-la i prova-ho de nou.",
+    "invalid_series": "No s'ha pogut desar l'esdeveniment que es repeteix. Revisa els dies i les persones, i prova-ho de nou."
   },
   "validation": {
     "required": "Aquest camp és obligatori.",
@@ -494,6 +496,7 @@
         "ranOutOf": "S'ha acabat {{name}}"
       }
     },
+    "reminderBody": "Obre Ounira per dir si l'has presa.",
     "summary": {
       "family": {
         "skipped": "No ha pres la de les {{time}}",
@@ -666,7 +669,10 @@
       "deleted": "Esdeveniment eliminat",
       "answered": "Resposta desada",
       "othersAsked": "Hem preguntat a la resta qui se'n pot encarregar.",
-      "inCharge": "Quedes a càrrec d'aquest esdeveniment."
+      "inCharge": "Quedes a càrrec d'aquest esdeveniment.",
+      "seriesCreated": "Esdeveniment creat",
+      "seriesUpdated": "Canviats tots els que queden",
+      "seriesDeleted": "Eliminats tots els que queden"
     },
     "takeCharge": {
       "action": "Me n'encarrego",
@@ -676,7 +682,46 @@
       "body": "Si te n'encarregues, quedes com a responsable i com que hi vas."
     },
     "youAreInCharge": "Te n'encarregues",
-    "rowLabelPlain": "{{title}}. {{time}}"
+    "rowLabelPlain": "{{title}}. {{time}}",
+    "repeat": {
+      "title": "Es repeteix",
+      "editTitle": "Canvia tots",
+      "every": {
+        "0": "No",
+        "1": "Cada setmana",
+        "2": "Cada dues setmanes"
+      },
+      "days": "Quins dies",
+      "until": "Fins quan",
+      "noEnd": "Sense data de fi",
+      "pickEnd": "Fins a un dia",
+      "untilDay": "Fins al {{day}}",
+      "textWeekly": "Cada setmana: {{days}}",
+      "textFortnight": "Cada dues setmanes: {{days}}",
+      "everyDay": "Cada dia",
+      "everyDayFortnight": "Cada dia, una setmana sí i una no",
+      "repeats": "Es repeteix",
+      "issue": {
+        "noDays": "Tria almenys un dia de la setmana.",
+        "untilBeforeStart": "L'últim dia no pot ser anterior al primer.",
+        "tooLong": "Un esdeveniment que es repeteix dura, com a molt, un dia."
+      },
+      "custody": "Qui tingui els menors aquell dia",
+      "custodyHint": "Segons la custòdia",
+      "custodyNote": "Cada vegada se n'encarrega qui tingui els menors aquell dia. Si la custòdia canvia, l'encàrrec canvia amb ella.",
+      "noCarer": "Sense ningú a càrrec. Cada vegada quedarà a l'espera que un adult se n'encarregui.",
+      "editWhich": "Què vols canviar?",
+      "deleteWhich": "Què vols eliminar?",
+      "onlyThis": "Només aquest dia",
+      "onlyThisHint": "Els altres dies continuen com estan.",
+      "onlyThisDeleteHint": "Els altres dies continuen al calendari.",
+      "all": "Tots",
+      "allHint": "Canvia aquest i tots els que queden.",
+      "allDeleteHint": "Treu aquest i tots els que queden.",
+      "deleteAllTitle": "Eliminar-los tots?",
+      "deleteAllMessage": "Es treuen del calendari tots els que queden. Els que ja han passat es conserven.",
+      "gone": "Aquest esdeveniment ja no es repeteix, o no hi tens accés."
+    }
   },
   "errorState": {
     "whatToDo": "Què pots fer",
@@ -780,11 +825,16 @@
       "member_joined": "{{name}} s'ha unit a la família",
       "role_changed": "{{actor}} ha canviat el teu rol a {{role}}",
       "kind_changed": "{{actor}} ha canviat el teu perfil a {{kind}}",
-      "event_reminder": "Recordatori: «{{title}}»"
+      "event_reminder": "Recordatori: «{{title}}»",
+      "series_added": "{{actor}} ha afegit «{{title}}», que es repeteix",
+      "series_changed": "{{actor}} ha canviat «{{title}}», que es repeteix",
+      "series_cancelled": "{{actor}} ha tret «{{title}}», que es repetia",
+      "custody_changed": "{{actor}} ha canviat la custòdia"
     },
     "detail": {
       "now": "Ara: {{when}}",
-      "was": "Era: {{when}}"
+      "was": "Era: {{when}}",
+      "next": "La propera vegada: {{when}}"
     },
     "ago": {
       "now": "Ara mateix",
@@ -838,6 +888,73 @@
       "blocked": "Les notificacions d'Ounira estan desactivades als ajustos del mòbil, així que no arriba res a aquest mòbil.",
       "openSettings": "Obre els ajustos",
       "unavailable": "Els avisos amb l'app tancada necessiten l'app instal·lada. Aquí veus els teus avisos a la campana."
+    }
+  },
+  "care": {
+    "title": "De qui teniu cura",
+    "question": "De qui teniu cura?",
+    "helper": "Marca el que us serveixi, una cosa o diverses. Es pot canviar quan vulguis.",
+    "none": "Sense indicar",
+    "change": "Canvia de qui teniu cura",
+    "see": "Mira de qui teniu cura",
+    "saved": "Desat",
+    "onlyManagers": "Ho canvia qui administra la família.",
+    "children": {
+      "label": "Menors",
+      "description": "Els seus horaris, la seva medicació i on són."
+    },
+    "elders": {
+      "label": "Persones grans",
+      "description": "Les seves cites, la seva medicació, com estan avui i on són."
+    },
+    "shared_custody": {
+      "label": "Custòdia compartida",
+      "description": "Els menors passen uns dies amb cada adult. S'anota qui els té cada dia."
+    },
+    "missing": {
+      "children": "Encara no hi ha cap menor a la família. Convida'l i, a la seva fitxa, marca'l com a menor.",
+      "elders": "Encara no hi ha cap persona gran a la família. Convida-la i, a la seva fitxa, marca-la com a persona gran."
+    }
+  },
+  "custody": {
+    "title": "Custòdia",
+    "rowCaption": "Qui té els menors cada dia",
+    "heading": "Qui té els menors",
+    "body": "Marca quin adult els té cada dia. El repartiment es repeteix sol.",
+    "notShared": "Aquesta família no ha indicat que comparteixi la custòdia. Es canvia a «De qui teniu cura».",
+    "adultsOnly": "La custòdia la veuen els adults de la família.",
+    "empty": "Encara no s'ha anotat la custòdia.",
+    "repeats": "Es repeteix cada",
+    "everyWeeks_one": "{{count}} setmana",
+    "everyWeeks_other": "{{count}} setmanes",
+    "who": "Amb qui són",
+    "whoHelper": "Tria una persona i toca els dies que els té.",
+    "nobody": "Ningú",
+    "someone": "Algú",
+    "weekLabel": {
+      "0": "Aquesta setmana",
+      "1": "La setmana que ve",
+      "2": "D'aquí a dues setmanes",
+      "3": "D'aquí a tres setmanes"
+    },
+    "weekRange": "{{from}} – {{to}}",
+    "dayWith": "{{day}}: amb {{name}}",
+    "dayWithNobody": "{{day}}: sense anotar",
+    "weekSummary": "{{name}}: {{days}}",
+    "weekEmpty": "Cap dia anotat.",
+    "changedBy": "Ho va canviar per darrera vegada {{name}}, el {{date}}.",
+    "changedByYou": "Ho vas canviar tu per darrera vegada, el {{date}}.",
+    "effect": "Els avisos de la medicació dels menors arriben a qui els té aquell dia. On són ho continuen veient tots els adults, qualsevol dia.",
+    "readOnly": "Amb el teu paper a la família la pots veure, però no canviar-la.",
+    "saved": "Custòdia desada",
+    "savedDetail": "S'avisa els altres adults del canvi.",
+    "today": {
+      "you": "Avui els menors són amb tu",
+      "with": "Avui els menors són amb {{name}}",
+      "nobody": "Avui no hi ha ningú anotat amb els menors",
+      "unwritten": "Anota qui té els menors cada dia",
+      "caption": "Custòdia",
+      "hint": "Obre el repartiment de la custòdia"
     }
   }
 }

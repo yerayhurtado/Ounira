@@ -15,6 +15,9 @@ export const notificationTypes = [
   'event_reminder',
   'event_response',
   'event_charge_taken',
+  'series_added',
+  'series_changed',
+  'series_cancelled',
   'location_started',
   'location_paused',
   'location_resumed',
@@ -30,6 +33,7 @@ export const notificationTypes = [
   'member_joined',
   'role_changed',
   'kind_changed',
+  'custody_changed',
 ] as const;
 
 export type NotificationType = (typeof notificationTypes)[number];
@@ -120,6 +124,9 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'event_changed':
     case 'event_cancelled':
     case 'event_reminder':
+    case 'series_added':
+    case 'series_changed':
+    case 'series_cancelled':
       return 'events';
     case 'event_response':
     case 'event_charge_taken':
@@ -142,6 +149,7 @@ export function categoryOf(type: NotificationType): NotificationCategory {
     case 'member_joined':
     case 'role_changed':
     case 'kind_changed':
+    case 'custody_changed':
       return 'family';
   }
 }
@@ -181,6 +189,7 @@ export type Destination =
   | { screen: 'medication' }
   | { screen: 'member'; userId: string }
   | { screen: 'family' }
+  | { screen: 'custody' }
   | null;
 
 export function destinationOf({ type, facts }: AppNotification): Destination {
@@ -193,9 +202,13 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
     case 'event_reminder':
     case 'event_response':
     case 'event_charge_taken':
+    // A repeating event leads to the next time it happens.
+    case 'series_added':
+    case 'series_changed':
       return facts.eventId !== undefined ? { screen: 'event', eventId: facts.eventId } : null;
     // The event is gone: the notification is all there is to read.
     case 'event_cancelled':
+    case 'series_cancelled':
       return null;
     case 'location_started':
     case 'location_paused':
@@ -223,6 +236,8 @@ export function destinationOf({ type, facts }: AppNotification): Destination {
     case 'role_changed':
     case 'kind_changed':
       return { screen: 'family' };
+    case 'custody_changed':
+      return { screen: 'custody' };
   }
 }
 

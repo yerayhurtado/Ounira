@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { TFunction } from 'i18next';
 import {
   useRef,
   useState,
@@ -44,6 +45,8 @@ import {
   type FormDuration,
 } from './event-form-model';
 import { formatDayCompact, formatTime } from './event-format';
+import { EventRepeatCard } from './event-repeat-card';
+import { repeatIssue, toSeriesDraft, type SeriesDraft } from './event-repeat-model';
 import { TimePickerSheet } from './time-picker-sheet';
 import type { EventDraft } from './types';
 
@@ -67,9 +70,21 @@ export type EventFormProps = {
   /** For a new event: start by naming it. */
   autoFocusTitle?: boolean;
   onSubmit: (draft: EventDraft) => void;
+  /**
+   * Given when the event may repeat. A form that says it repeats is sent here, as the
+   * repeating event it describes, and not to `onSubmit`.
+   */
+  onSubmitSeries?: (series: SeriesDraft) => void;
+  /** Editing a repeating event: it stays one. */
+  seriesOnly?: boolean;
+  /**
+   * The family shares the custody of its children, so a repeating event can be left
+   * to whoever has them that day.
+   */
+  sharedCustody?: boolean;
 };
 
-type Picker = 'startDay' | 'startTime' | 'endDay' | 'endTime';
+type Picker = 'startDay' | 'startTime' | 'endDay' | 'endTime' | 'until';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type TitleInput = ComponentRef<typeof TextInput>;
 
@@ -89,6 +104,9 @@ export function EventForm({
   warnWhenPeriodChanges = false,
   autoFocusTitle = false,
   onSubmit,
+  onSubmitSeries,
+  seriesOnly = false,
+  sharedCustody = false,
 }: EventFormProps) {
   const { t, i18n } = useTranslation();
   const [form, setForm] = useState(initial);
@@ -101,6 +119,10 @@ export function EventForm({
 
   const issues = eventFormIssues(form);
   const duration = formDuration(form);
+  const repeats = onSubmitSeries !== undefined && form.repeat.every !== 0;
+  const repeatProblem = repeats ? repeatIssue(form) : null;
+  // Whoever has the children that day: only where custody is shared, and it repeats.
+  const byCustody = repeats && sharedCustody && form.repeat.custody;
   const people = [...members].sort(
     (a, b) =>
       Number(b.userId === userId) - Number(a.userId === userId) ||
@@ -125,15 +147,19 @@ export function EventForm({
 
   function handleSubmit() {
     setSubmitted(true);
-    if (isEventFormValid(issues)) {
-      onSubmit(toEventDraft(form, members));
+    if (isEventFormValid(issues) && repeatProblem === null) {
+      if (repeats) {
+        onSubmitSeries(toSeriesDraft(form, members));
+      } else {
+        onSubmit(toEventDraft(form, members));
+      }
     } else if (issues.title !== null) {
       // The button is always in reach, so the field that stops it may be off screen.
       titleInput.current?.focus();
     }
   }
 
-  const pickingDay = picker === 'startDay' || picker === 'endDay';
+  const pickingDay = picker === 'startDay' || picker === 'endDay' || picker === 'until';
   const pickingStart = picker === 'startDay' || picker === 'startTime';
 
   return (
@@ -226,6 +252,22 @@ export function EventForm({
           ) : null}
         </View>
 
+        {onSubmitSeries !== undefined ? (
+          <EventRepeatCard
+            form={form}
+            issue={submitted ? repeatProblem : null}
+            seriesOnly={seriesOnly}
+            untilText={form.repeat.until !== null ? dayText(form.repeat.until) : null}
+            onChange={setForm}
+            onPickUntil={() => {
+              if (form.repeat.until === null) {
+                setForm({ ...form, repeat: { ...form.repeat, until: form.startDay } });
+              }
+              open('until');
+            }}
+          />
+        ) : null}
+
         {/* Two separate choices: whose the event is, and which adults are in charge of it. */}
         {lookedAfter.length > 0 ? (
           <PeopleChoice
@@ -254,16 +296,60 @@ export function EventForm({
             icon="people"
             title={t('events.form.carers')}
             helper={t('events.form.carersHelper')}
-            note={nobodyInCharge ? t('events.form.noCarer') : undefined}
+            note={
+              byCustody
+                ? t('events.repeat.custodyNote')
+                : nobodyInCharge
+                  ? t(repeats ? 'events.repeat.noCarer' : 'events.form.noCarer')
+                  : undefined
+            }
           >
-            {adults.map((member, index) => (
+            {repeats && sharedCustody ? (
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel={t('events.repeat.custody')}
+                accessibilityHint={t('events.repeat.custodyHint')}
+                aria-checked={form.repeat.custody}
+                onPress={() =>
+                  setForm({ ...form, repeat: { ...form.repeat, custody: !form.repeat.custody } })
+                }
+                style={({ pressed }) => [
+                  styles.person,
+                  styles.personFirst,
+                  byCustody && styles.personLast,
+                  pressed && styles.pressedSubtle,
+                ]}
+              >
+                <View style={[styles.avatar, form.repeat.custody && styles.avatarOn]}>
+                  <Ionicons
+                    name="swap-horizontal"
+                    size={20}
+                    color={form.repeat.custody ? colors.textOnBrand : colors.textSecondary}
+                  />
+                </View>
+                <View style={styles.personText}>
+                  <AppText variant="bodyStrong" numberOfLines={2}>
+                    {t('events.repeat.custody')}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    {t('events.repeat.custodyHint')}
+                  </AppText>
+                </View>
+                <View style={[styles.mark, form.repeat.custody && styles.markOn]}>
+                  {form.repeat.custody ? (
+                    <Ionicons name="checkmark" size={16} color={colors.textOnBrand} />
+                  ) : null}
+                </View>
+              </Pressable>
+            ) : null}
+            {(byCustody ? [] : adults).map((member, index) => (
               <PersonChoice
                 key={member.userId}
                 member={member}
                 name={shownName(member)}
                 label={t('events.form.responsibleFor', { name: shownName(member) })}
                 selected={form.carerIds.includes(member.userId)}
-                first={index === 0}
+                first={index === 0 && !(repeats && sharedCustody)}
                 last={index === adults.length - 1}
                 onPress={() => setForm(toggleCarer(form, member.userId))}
               />
@@ -297,9 +383,21 @@ export function EventForm({
       <DayPickerSheet
         visible={picking && pickingDay}
         title={t('events.form.pickDay')}
-        value={pickingStart ? form.startDay : form.endDay}
+        value={
+          picker === 'until'
+            ? (form.repeat.until ?? form.startDay)
+            : pickingStart
+              ? form.startDay
+              : form.endDay
+        }
         onSelect={(day) =>
-          setForm(pickingStart ? moveStart(form, { day }) : { ...form, endDay: day })
+          setForm(
+            picker === 'until'
+              ? { ...form, repeat: { ...form.repeat, until: day } }
+              : pickingStart
+                ? moveStart(form, { day })
+                : { ...form, endDay: day },
+          )
         }
         onClose={() => setPicking(false)}
       />
@@ -316,7 +414,7 @@ export function EventForm({
   );
 }
 
-function durationText(duration: FormDuration, t: ReturnType<typeof useTranslation>['t']): string {
+function durationText(duration: FormDuration, t: TFunction): string {
   if (duration.kind === 'days') {
     return t('events.form.duration.days', { count: duration.days });
   }

@@ -18,26 +18,32 @@ export const intakesKey = (familyId: string) => [...medicationKey, 'intakes', fa
 
 const hour = 60 * 60_000;
 
+/** How the medicines of a family are read, for whoever needs several families at once. */
+export const medicationsQuery = (familyId: string) => ({
+  queryKey: medicationsKey(familyId),
+  queryFn: () => listMedications(familyId),
+});
+
 export function useMedications(familyId: string, enabled = true) {
-  return useQuery({
-    queryKey: medicationsKey(familyId),
-    queryFn: () => listMedications(familyId),
-    enabled,
-  });
+  return useQuery({ ...medicationsQuery(familyId), enabled });
 }
 
 /**
  * The intakes of today, by this phone's clock. Asked again every minute while on
  * screen: a dose is only worth showing as due at the moment it is.
  */
+export const intakesQuery = (familyId: string) => ({
+  queryKey: intakesKey(familyId),
+  queryFn: () => {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    return listIntakes(familyId, start, new Date(start.getTime() + 24 * hour));
+  },
+});
+
 export function useIntakes(familyId: string, enabled = true) {
   return useQuery({
-    queryKey: intakesKey(familyId),
-    queryFn: () => {
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      return listIntakes(familyId, start, new Date(start.getTime() + 24 * hour));
-    },
+    ...intakesQuery(familyId),
     enabled,
     refetchInterval: 60_000,
     staleTime: 0,

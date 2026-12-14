@@ -11,8 +11,8 @@ jest.mock(
 );
 
 const families: Family[] = [
-  { id: 'home', name: 'Casa Vila', role: 'admin', kind: 'adult' },
-  { id: 'care', name: 'Caring for Mum', role: 'member', kind: 'adult' },
+  { id: 'home', name: 'Casa Vila', role: 'admin', kind: 'adult', caresFor: [] },
+  { id: 'care', name: 'Caring for Mum', role: 'member', kind: 'adult', caresFor: [] },
 ];
 
 async function renderSheet() {

@@ -29,6 +29,8 @@ export type FamilyEvent = {
   endsAt: string;
   allDay: boolean;
   locationLabel: string | null;
+  /** The repeating event this is one time of, if it is. */
+  seriesId: string | null;
   participants: EventParticipant[];
 };
 

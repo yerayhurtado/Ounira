@@ -32,6 +32,7 @@ import {
   useRespondToEvent,
 } from '@/features/events/use-events';
 import { useRequiredActiveFamily } from '@/features/families/active-family-provider';
+import { CustodyToday } from '@/features/custody/custody-today';
 import { FamilyMedication } from '@/features/medication/family-medication';
 import { IntakeCard } from '@/features/medication/intake-card';
 import {
@@ -189,6 +190,8 @@ export function HomeScreen() {
             </AppText>
           ) : null}
         </View>
+
+        <CustodyToday family={family} />
 
         {/* A dose that is due comes before everything else on the page. */}
         {!carer && medications.data !== undefined && intakes.data !== undefined ? (

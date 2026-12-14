@@ -38,6 +38,7 @@ const event = (overrides: Partial<FamilyEvent>): FamilyEvent => ({
   endsAt: local(10, 17, 15),
   allDay: false,
   locationLabel: 'School gate',
+  seriesId: null,
   participants: [
     { userId: 'ana', status: 'going', isResponsible: true },
     { userId: 'leo', status: 'going', isResponsible: false },

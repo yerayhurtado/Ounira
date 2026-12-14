@@ -16,6 +16,7 @@ import {
   toLocalDate,
   type CalendarDay,
 } from './calendar-dates';
+import { noRepeat, type RepeatState } from './event-repeat-state';
 import type { EventDraft, EventParticipant, FamilyEvent } from './types';
 
 /**
@@ -38,6 +39,8 @@ export type EventFormState = {
   forIds: string[];
   /** The adults who are in charge of it. */
   carerIds: string[];
+  /** Whether it repeats, and how. */
+  repeat: RepeatState;
 };
 
 /** What the form needs to know of a person: who they are, and whether the family looks after them. */
@@ -80,6 +83,7 @@ export function newEventForm(day: CalendarDay, now: Date, creator: Person): Even
     description: '',
     forIds: isCarerKind(creator.kind) ? [] : [creator.userId],
     carerIds: isCarerKind(creator.kind) ? [creator.userId] : [],
+    repeat: noRepeat,
   };
 }
 
@@ -103,6 +107,8 @@ export function formFromEvent(event: FamilyEvent, members: readonly Person[]): E
     description: event.description ?? '',
     forIds: idsOf((_, kind) => !isCarerKind(kind)),
     carerIds: idsOf((participant, kind) => participant.isResponsible && isCarerKind(kind)),
+    // One time of a repeating event is changed on its own, as a single event.
+    repeat: noRepeat,
   };
   if (event.allDay) {
     const { first, last } = eventSpan(event);

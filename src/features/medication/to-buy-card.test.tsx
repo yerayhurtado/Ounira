@@ -32,6 +32,7 @@ const medicine = (id: string, name: string): Medication => ({
   dose: '1 pill',
   times: ['09:00'],
   weekdays: [0, 1, 2, 3, 4, 5, 6],
+  timezone: 'UTC',
   endsOn: null,
   outOfStockAt: '2027-03-10T08:00:00.000Z',
 });

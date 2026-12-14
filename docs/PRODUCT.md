@@ -80,6 +80,17 @@ Initial roles:
 - `member`
 - `viewer`
 
+What a family looks after (decided 2026-12-14):
+- Creating a family asks «¿De quién cuidáis?»: children, older people, shared custody. Any of them, several or none. Whoever manages the family can change it later.
+- It assumes nothing about who is in the family. Children and elders are still the people marked as such; the answer says what the family is for, points out when nobody of that kind is in it yet, and shared custody turns custody on.
+
+Shared custody (decided 2026-12-14):
+- The adults write down which of them has the children on each day of a cycle of one, two or four weeks, which repeats by itself. One pattern per family, for all its children.
+- Any adult whose role writes can change it. The other adults are told, and the screen says who changed it last and when.
+- Home tells the adults who has the children today.
+- What there is to know about a child's medication goes to whoever has the children that day; on a day with nobody written down, to every adult.
+- Location is not part of it: every adult of the family sees where a child is, on any day.
+
 Acceptance criteria:
 - Only authorized roles can invite or manage members.
 - A user cannot access a family merely by knowing its ID.
@@ -97,7 +108,7 @@ Events support:
 - One or more responsible people.
 - Attendance response: pending, going, not going, maybe.
 - Optional category/color.
-- Optional recurrence in a later MVP increment.
+- Repetition (decided 2026-12-14): on chosen days of the week, every week or every other week, until a day or with no end. Each time is an event like any other. Who is in charge each time is the adults chosen, or, where custody is shared, whoever has the children that day. People are told once about the whole of it. One time can be changed or removed on its own, or all those still to come.
 
 Acceptance criteria:
 - Authorized family members can view family events.

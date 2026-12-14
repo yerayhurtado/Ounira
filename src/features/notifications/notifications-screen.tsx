@@ -94,6 +94,9 @@ export function NotificationsScreen() {
         return;
       case 'family':
         router.navigate('/family');
+        return;
+      case 'custody':
+        router.push('/custody');
     }
   }
 

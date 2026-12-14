@@ -67,6 +67,16 @@ export function describeNotification(
       };
     case 'event_charge_taken':
       return { title: t('notifications.types.event_charge_taken', { actor, title }), detail: when };
+    case 'series_added':
+    case 'series_changed':
+      return {
+        title: t(`notifications.types.${type}`, { actor, title }),
+        detail: when === null ? null : t('notifications.detail.next', { when }),
+      };
+    case 'series_cancelled':
+      return { title: t('notifications.types.series_cancelled', { actor, title }), detail: null };
+    case 'custody_changed':
+      return { title: t('notifications.types.custody_changed', { actor }), detail: null };
     case 'location_started':
     case 'location_paused':
     case 'location_resumed':

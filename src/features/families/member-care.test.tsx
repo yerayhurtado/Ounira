@@ -43,7 +43,13 @@ jest.mock(
 
 const loaded = <T,>(data: T) => ({ data, isError: false, error: null }) as never;
 
-const family: Family = { id: 'family', name: 'Casa Vila', role: 'owner', kind: 'adult' };
+const family: Family = {
+  id: 'family',
+  name: 'Casa Vila',
+  role: 'owner',
+  kind: 'adult',
+  caresFor: [],
+};
 
 const member = (userId: string, kind: FamilyMember['kind']): FamilyMember => ({
   userId,
@@ -62,6 +68,7 @@ const medicine = (id: string, userId: string, extra: Partial<Medication> = {}): 
   dose: '1 pill',
   times: ['09:00', '21:00'],
   weekdays: [0, 1, 2, 3, 4, 5, 6],
+  timezone: 'UTC',
   endsOn: null,
   outOfStockAt: null,
   ...extra,
@@ -89,6 +96,7 @@ const event = (id: string, endsAt: string, userIds: string[]): FamilyEvent => ({
   endsAt,
   allDay: false,
   locationLabel: null,
+  seriesId: null,
   participants: userIds.map((userId) => ({ userId, status: 'going', isResponsible: false })),
 });
 
