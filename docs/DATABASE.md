@@ -39,8 +39,30 @@ a signed address that works for an hour. See `docs/SECURITY.md`, section 8.
 - `name text not null`
 - `avatar_url text null`
 - `created_by uuid not null references profiles(id)`
+- `cares_for text[] not null default '{}'`: any of `children`, `elders`, `shared_custody`
 - `created_at timestamptz not null default now()`
 - `updated_at timestamptz not null default now()`
+
+`cares_for` is what the family says it looks after (`20261214160000_family_care_and_custody.sql`).
+`create_family(p_name, p_cares_for)` sets it; afterwards it is updated like the name, by
+whoever manages the family. `shared_custody` is what makes `custody_schedules` count.
+
+### `custody_schedules`
+- `family_id uuid primary key references families(id) on delete cascade`
+- `starts_on date not null`: the first day of the cycle
+- `weeks smallint not null` (1, 2 or 4)
+- `days uuid[] not null`: who has the children on each day of the cycle, `weeks * 7` long; null is nobody
+- `timezone text not null`: the clock that decides which day it is
+- `updated_by uuid null references profiles(id) on delete set null`
+- `updated_at timestamptz not null`
+
+One pattern per family. Readable by the adults of the family; written only by
+`save_custody`, which any adult whose role writes may call, and which tells the other
+adults (`custody_changed`). `private.custodian(family, instant)` answers who has the
+children at a moment: null when the family does not share custody, has written nothing,
+has nobody down for that day, or the person named is no longer one of its adults. An
+adult who leaves or changes kind has their days emptied. `private.notify_adults` uses it
+to send a child's medication news only to that adult.
 
 ### `family_members`
 - `id uuid primary key default gen_random_uuid()`
@@ -119,7 +141,30 @@ As implemented (`20261213200000_events.sql`):
 - `timezone` is the IANA zone of the device that set the times. Display always uses the reader's own zone.
 - `created_by` becomes null if that account is deleted: the event belongs to the family.
 - There is no `category` column yet. Categories and colors are added when that feature is built.
-- Rows are written only by `create_event`, `update_event` and `delete_event`.
+- Rows are written only by `create_event`, `update_event` and `delete_event`, and, for the times of a repeating event, by the functions of `event_series`.
+- `series_id`, `series_day` and `series_detached` tie an event to the repeating event it is one time of (`20261214170000_event_series.sql`). Changing its title, time or place on its own sets `series_detached`, and redrawing the series then leaves it alone.
+
+### `event_series`
+- `id uuid primary key`, `family_id`, `created_by`
+- `title`, `description`, `location_label`, `all_day`
+- `start_time time`, `duration_minutes integer` (1 to 1440), `timezone text`
+- `every_weeks smallint` (1 or 2), `weekdays smallint[]` (0 is Sunday)
+- `starts_on date`, `ends_on date null`
+- `participant_ids uuid[]`: whose it is (children and elders)
+- `responsible_ids uuid[]`, `charge text` (`chosen`, or `custody`: whoever has the children that day)
+- `generated_until date null`
+
+An event that repeats. Its times are rows of `events`, laid out 56 days ahead by
+`private.lay_out_series` and kept at that distance by `private.extend_all_series`
+(pg_cron, daily). So every rule of an event holds for each of them. Readable by the adults
+of the family and by whoever wrote it; a child or an elder sees the times they are in, not
+the series. Written by `save_event_series` and `delete_event_series`: an adult whose role
+writes, or an elder for the ones they wrote. Saving a change removes the times still to
+come that nobody changed on their own and lays them out again; past ones stay. A time
+removed on its own is remembered in `private.event_series_skips` so it does not come back.
+While a series is written, its occurrences write no news: its people are told once
+(`series_added`, `series_changed`, `series_cancelled`). When custody changes, the times of
+a `custody` series on the days that changed are given to the new adult.
 
 ### `event_participants`
 - `id uuid primary key default gen_random_uuid()`
@@ -321,17 +366,23 @@ A missing row means everything on. The person reads and writes their own row onl
 - `token text primary key`: an Expo push token, checked by format
 - `user_id uuid not null references profiles(id) on delete cascade`
 - `platform text not null` (`ios` or `android`)
+- `scheduled_intakes timestamptz[] not null default '{}'`: the moments this phone has set its own medication reminder for (at most 64)
 - `updated_at timestamptz not null default now()`
 
 No client can read or write the table. `register_push_token` gives a phone to whoever is
 signed in on it now; `unregister_push_token` removes the caller's own. `private.notify`
 sends to the recipient's tokens through Expo's push service with `pg_net`.
+`report_scheduled_intakes(token, moments)` lets a phone say which of its owner's doses it
+will announce itself (`20261214150000_local_medication_reminders.sql`). The server leaves
+out its own push for an `intake_due` only when every phone of that person says so; the
+notification inside the app is written either way.
 
 ## 3. Relationships
 
 - `auth.users` 1:1 `profiles`.
 - `profiles` many-to-many `families` through `family_members`.
-- `families` 1:N `events`, `medications`, `invitations`.
+- `families` 1:N `events`, `event_series`, `medications`, `invitations`; 1:1 `custody_schedules`.
+- `event_series` 1:N `events` (its times).
 - `events` many-to-many `profiles` through `event_participants`.
 - A `profile` that is a child or an elder in a family can have `medications` there, and `medication_intakes` drawn from them.
 - A `profile` that is a child or an elder in a family can have one location share with it.
@@ -363,6 +414,8 @@ General rules:
 - Family members: members can see the roster; only owner/admin can manage membership, subject to owner safeguards.
 - Invitations: only authorized family roles can create/revoke/list; acceptance must validate the token and recipient securely.
 - Events: an adult reads every event of their families; a child or an elder only the events they are in (an elder also those they wrote). Writes depend on role and on kind: see `docs/SECURITY.md`, section 4.
+- Repeating events: the adults of the family read its series, and whoever wrote one reads their own; written only through functions.
+- Custody: readable by the adults of the family; written only through `save_custody`.
 - Medication: readable by the person who takes it and by the adults of the family; written only through functions, by the adults whose role writes.
 - Participant/assignment rows: validate that the target user belongs to the event/task family.
 - Location: a share is readable by the person it is about and by the adults of that family; only the person's own phone starts it and feeds it.

@@ -47,6 +47,8 @@ Family administration, as implemented and tested in Phase 1
 | --- | --- | --- | --- | --- |
 | See the family and its members | Yes | Yes | Yes | Yes |
 | Rename the family | Yes | Yes | No | No |
+| Say who the family looks after | Yes | Yes | No | No |
+| Write the custody (adults only, where it is shared) | Yes | Yes | Yes | No |
 | Create or revoke an invitation | Any role | Member or viewer only | No | No |
 | Change someone's role | Anyone but themselves | Between member and viewer | No | No |
 | Remove someone | Anyone but themselves | Members and viewers | No | No |
@@ -303,13 +305,43 @@ person takes is data about their health.
   anything that could be read as clinical guidance.
 - The reminder depends on the server's schedule and on push reaching the phone. It must
   not be presented as guaranteed.
+- An elder's phone also sets the reminders of their own medicines itself, three days
+  ahead. They carry the same sentence as the push: no medicine, no person. The phone
+  tells the server which moments it has set, for its own token only, and the server then
+  sends no push for those; nobody can say it for another person's phone. They are removed
+  when the person signs out, turns medication news off, or stops being an elder there.
+- Where custody is shared, news about a child's medication goes only to the adult who has
+  the children that day. It decides who is told, not who may read: every adult of the
+  family still reads the child's medicines and answers for them.
 
-Rules are covered by `supabase/tests/database/14_medications.test.sql`.
+Rules are covered by `supabase/tests/database/14_medications.test.sql`,
+`15_local_reminders.test.sql` and `16_family_care_and_custody.test.sql`.
 
 Before release: health data under the GDPR, and for a child the consent of whoever has
 parental responsibility; review with the location and check-in texts. A medication
 reminder may also fall under medical-device rules in some markets if it ever goes
 beyond reminding: keep it a reminder.
+
+## 9b. Custody
+
+- Custody is the arrangement of the adults of a family: only they read it. A child or an
+  elder of the family does not, and neither does anyone outside it.
+- It is written only through `save_custody`, by an adult of the family whose role writes
+  (not a viewer), and only names adults of that family. Each change tells the other
+  adults who made it, and the row keeps who changed it last and when. There is no way to
+  change it silently.
+- It decides two things and no more: who hears about a child's medication on a day, and
+  who is in charge of a repeating event left to "whoever has the children". It never
+  narrows what an adult may read. In particular it does not touch location: every adult of
+  the family sees where a child is on any day. This was asked and decided (2026-12-14);
+  do not make location follow custody without a new decision.
+- Only the current pattern is kept. There is no history of changes beyond the last one.
+- An adult who leaves the family, or stops being one of its adults, is taken out of the
+  pattern; those days are left with nobody, and then every adult is told as before.
+- The app is not a legal record of a custody agreement and must not be presented as one.
+
+Rules are covered by `supabase/tests/database/16_family_care_and_custody.test.sql` and
+`17_event_series.test.sql`.
 
 ## 10. Data minimization and retention
 
@@ -394,6 +426,11 @@ Notifications (decided 2026-12-13, `supabase/tests/database/09_notifications.tes
 - An adult attempts to answer an elder's intake; a child attempts to answer their own.
 - A child attempts to say a medicine has run out or that there is some again; an elder attempts it for someone else's.
 - An intake is still readable more than two days after its time.
+- A child, an elder, a viewer or an adult of another family attempts to write the custody of a family; anyone names in it someone who is not one of its adults.
+- A child, an elder or another family attempts to read the custody.
+- Custody is changed without the other adults being told.
+- A child or a viewer attempts to write a repeating event; an elder, to change one somebody else wrote.
+- A phone attempts to say which reminders another person's phone has set.
 - User changes active family while a mutation is in progress.
 - Client manipulates role or ownership fields.
 - Account is deleted while the user owns a family.
