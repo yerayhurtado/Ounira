@@ -5,7 +5,7 @@ import type { Family, FamilyMember } from '@/features/families/types';
 import { useFamilyMembers } from '@/features/families/use-families';
 import i18n from '@/lib/i18n';
 
-import { mondayOf } from './custody-model';
+import { mondayOf, weekIndexOf } from './custody-model';
 import { CustodyScreen } from './custody-screen';
 import { useCustody, useSaveCustody } from './use-custody';
 
@@ -70,37 +70,103 @@ beforeAll(() => i18n.changeLanguage('en'));
 beforeEach(() => jest.clearAllMocks());
 
 describe('CustodyScreen', () => {
-  it('writes down who has the children on the days touched', async () => {
+  it('starts a family that has written nothing with a week each, one tap from saved', async () => {
     given(family());
     await render(<CustodyScreen />);
 
-    // Nora, who is looking, starts chosen: the days touched are hers.
-    await fireEvent.press(screen.getByRole('button', { name: 'Monday: not written down' }));
-    await fireEvent.press(screen.getByRole('radio', { name: 'Pol' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Tuesday: not written down' }));
-    expect(screen.getByRole('button', { name: 'Monday: with Nora (you)' })).toBeOnTheScreen();
-    expect(screen.getByText('Pol: Tue')).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'A week each' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Nora (you)' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(save).toHaveBeenCalledWith(
       {
-        weeks: 1,
-        days: ['nora', 'pol', null, null, null, null, null],
+        weeks: 2,
+        days: [...Array<string>(7).fill('nora'), ...Array<string>(7).fill('pol')],
         startsOn: mondayOf(today()),
       },
       expect.anything(),
     );
   });
 
-  it('repeats the week when the cycle grows to two', async () => {
+  it('gives this week to the other adult when they are who has the children now', async () => {
     given(family());
     await render(<CustodyScreen />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Monday: not written down' }));
-    await fireEvent.press(screen.getByRole('radio', { name: '2 weeks' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Pol' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(screen.getByText('Next week')).toBeOnTheScreen();
-    expect(screen.getAllByRole('button', { name: 'Monday: with Nora (you)' })).toHaveLength(2);
+    expect(save.mock.calls[0]?.[0].days[weekIndexOf(today())]).toBe('pol');
+    expect(save.mock.calls[0]?.[0].days[(weekIndexOf(today()) + 7) % 14]).toBe('nora');
+  });
+
+  it('asks who has each day when the days are the same every week', async () => {
+    given(family());
+    await render(<CustodyScreen />);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'The same days every week' }));
+    // It starts from what was on screen: every day with Nora.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Wednesday: with Pol' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Thursday: with Pol' }));
+    // Touching whoever has the day leaves it with nobody.
+    await fireEvent.press(screen.getByRole('radio', { name: 'Sunday: with Nora (you)' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(save).toHaveBeenCalledWith(
+      {
+        weeks: 1,
+        days: ['nora', 'nora', 'pol', 'pol', 'nora', 'nora', null],
+        startsOn: mondayOf(today()),
+      },
+      expect.anything(),
+    );
+  });
+
+  it('keeps the week with one adult and takes the weekends in turns', async () => {
+    given(family());
+    await render(<CustodyScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('radio', { name: 'Weekdays with one, weekends in turns' }),
+    );
+    // Three questions, each with the two adults: the second is this weekend.
+    await fireEvent.press(screen.getAllByRole('radio', { name: 'Pol' })[1] as never);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(save.mock.calls[0]?.[0]).toMatchObject({
+      weeks: 2,
+      days: [...Array<string>(5).fill('nora'), 'pol', 'pol', ...Array<string>(7).fill('nora')],
+    });
+  });
+
+  it('still lets the days be marked one by one, in a longer cycle', async () => {
+    given(family());
+    await render(<CustodyScreen />);
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Another arrangement' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '4 weeks' }));
+    expect(screen.getByText('In three weeks')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Nobody' }));
+    await fireEvent.press(
+      screen.getAllByRole('button', { name: 'Monday: with Nora (you)' })[0] as never,
+    );
+
+    expect(screen.getByRole('button', { name: 'Monday: not written down' })).toBeOnTheScreen();
+  });
+
+  it('opens as the way of sharing that was written', async () => {
+    given(family(), {
+      startsOn: mondayOf(today()),
+      weeks: 1,
+      days: ['nora', 'nora', 'pol', 'pol', 'nora', 'pol', null],
+      updatedBy: 'pol',
+      updatedAt: '2026-12-14T10:00:00Z',
+    });
+    await render(<CustodyScreen />);
+
+    expect(screen.getByRole('radio', { name: 'The same days every week' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Wednesday: with Pol' })).toBeChecked();
+    // Nothing has changed yet, so there is nothing to save.
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
   it('says who changed it last, and lets an adult who only reads see it', async () => {

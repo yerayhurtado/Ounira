@@ -920,7 +920,7 @@
     "title": "Custodia",
     "rowCaption": "Quién tiene a los menores cada día",
     "heading": "Quién tiene a los menores",
-    "body": "Marca qué adulto los tiene cada día. El reparto se repite solo.",
+    "body": "Elige cómo os repartís y contesta lo que se pregunta. El reparto se repite solo.",
     "notShared": "Esta familia no ha indicado que comparta la custodia. Se cambia en «De quién cuidáis».",
     "adultsOnly": "La custodia la ven los adultos de la familia.",
     "empty": "Todavía no se ha anotado la custodia.",
@@ -955,6 +955,35 @@
       "unwritten": "Anota quién tiene a los menores cada día",
       "caption": "Custodia",
       "hint": "Abre el reparto de la custodia"
-    }
+    },
+    "how": "¿Cómo os repartís?",
+    "kinds": {
+      "alternateWeeks": {
+        "label": "Una semana cada uno",
+        "description": "Semanas alternas: una semana con uno y la siguiente con el otro."
+      },
+      "fixedDays": {
+        "label": "Los mismos días cada semana",
+        "description": "Por ejemplo, lunes y martes con uno y el resto con el otro."
+      },
+      "weekdaysWeekends": {
+        "label": "Entre semana con uno, fines de semana alternos",
+        "description": "De lunes a viernes con la misma persona; los fines de semana, uno cada uno."
+      },
+      "custom": {
+        "label": "Otro reparto",
+        "description": "Marca los días uno a uno, en ciclos de hasta cuatro semanas."
+      }
+    },
+    "needTwo": "Para repartirse por turnos hacen falta al menos dos adultos en la familia.",
+    "now": "¿Con quién están ahora?",
+    "then": "¿Y la semana siguiente?",
+    "changeDay": "¿Qué día es el cambio?",
+    "weekdaysWith": "De lunes a viernes están con",
+    "thisWeekend": "Este fin de semana, con",
+    "nextWeekend": "El fin de semana siguiente, con",
+    "eachDay": "Con quién están cada día",
+    "eachDayHelper": "Toca un nombre en cada día. Si lo tocas otra vez, ese día queda sin anotar.",
+    "preview": "Así queda"
   }
 }

@@ -86,6 +86,7 @@ What a family looks after (decided 2026-12-14):
 
 Shared custody (decided 2026-12-14):
 - The adults write down which of them has the children on each day of a cycle of one, two or four weeks, which repeats by itself. One pattern per family, for all its children.
+- It is written by choosing how the family shares it, not by filling in a cycle: a week each (with the day they change), the same days every week, weekdays with one adult and weekends in turns, or another arrangement marked day by day. They all come to the same pattern underneath.
 - Any adult whose role writes can change it. The other adults are told, and the screen says who changed it last and when.
 - Home tells the adults who has the children today.
 - What there is to know about a child's medication goes to whoever has the children that day; on a day with nobody written down, to every adult.

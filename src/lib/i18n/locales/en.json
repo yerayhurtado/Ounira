@@ -920,7 +920,7 @@
     "title": "Custody",
     "rowCaption": "Who has the children each day",
     "heading": "Who has the children",
-    "body": "Mark which adult has them each day. The pattern repeats by itself.",
+    "body": "Choose how you share it and answer what is asked. The arrangement repeats by itself.",
     "notShared": "This family has not said it shares custody. It is changed under “Who you look after”.",
     "adultsOnly": "Custody is seen by the adults of the family.",
     "empty": "Custody has not been written down yet.",
@@ -955,6 +955,35 @@
       "unwritten": "Write down who has the children each day",
       "caption": "Custody",
       "hint": "Opens the custody pattern"
-    }
+    },
+    "how": "How do you share it?",
+    "kinds": {
+      "alternateWeeks": {
+        "label": "A week each",
+        "description": "Alternate weeks: one week with one adult and the next with the other."
+      },
+      "fixedDays": {
+        "label": "The same days every week",
+        "description": "For example, Monday and Tuesday with one and the rest with the other."
+      },
+      "weekdaysWeekends": {
+        "label": "Weekdays with one, weekends in turns",
+        "description": "Monday to Friday with the same person; the weekends, one each."
+      },
+      "custom": {
+        "label": "Another arrangement",
+        "description": "Mark the days one by one, in cycles of up to four weeks."
+      }
+    },
+    "needTwo": "Taking turns needs at least two adults in the family.",
+    "now": "Who are they with now?",
+    "then": "And the week after?",
+    "changeDay": "Which day do they change?",
+    "weekdaysWith": "Monday to Friday they are with",
+    "thisWeekend": "This weekend, with",
+    "nextWeekend": "The weekend after, with",
+    "eachDay": "Who they are with each day",
+    "eachDayHelper": "Touch a name on each day. Touch it again to leave that day with nobody.",
+    "preview": "This is how it looks"
   }
 }

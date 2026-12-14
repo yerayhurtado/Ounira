@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -25,14 +26,23 @@ import { toAppErrorCode } from '@/lib/errors';
 import { colors, minTouchTarget, radii, shadows, spacing } from '@/theme';
 
 import {
+  arrangementKinds,
+  arrangementOf,
+  changeArrangement,
   cycleWeeks,
+  firstArrangement,
+  isArrangementAvailable,
   isSamePattern,
   mondayOf,
+  otherAdult,
   paintDay,
   patternFrom,
+  patternOf,
   resizePattern,
   toCustodyDraft,
+  weekIndexOf,
   weekOf,
+  type Arrangement,
   type CustodyPattern,
   type CustodySchedule,
 } from './custody-model';
@@ -118,19 +128,21 @@ function CustodyEditor({
   const { userId } = useSignedInUser();
   const save = useSaveCustody(family.id);
   const [today] = useState(() => localDay(new Date()));
-  const [initial] = useState(() =>
-    patternFrom(
-      schedule,
-      today,
-      adults.map((adult) => adult.userId),
-    ),
+  const todayIndex = weekIndexOf(today);
+  const adultIds = adults.map((adult) => adult.userId);
+  const [written] = useState(() =>
+    schedule !== null ? patternFrom(schedule, today, adultIds) : null,
   );
-  const [pattern, setPattern] = useState(initial);
-  // Whose days are being marked: the person picks someone, then touches their days.
+  // It opens as the way of sharing it is, and only day by day when it is none of the usual ones.
+  const [arrangement, setArrangement] = useState<Arrangement>(() =>
+    written !== null ? arrangementOf(written, todayIndex) : firstArrangement(adultIds, userId),
+  );
+  // Day by day: whose days are being marked. The person picks someone, then touches their days.
   const [brush, setBrush] = useState<string | null>(userId);
 
   const mayWrite = canWriteCustody(family);
-  const unchanged = schedule !== null && isSamePattern(initial, pattern);
+  const pattern = patternOf(arrangement, todayIndex);
+  const unchanged = written !== null && isSamePattern(written, pattern);
   const monday = mondayOf(today);
   const nameOf = (id: string) => {
     const adult = adults.find((member) => member.userId === id);
@@ -151,6 +163,20 @@ function CustodyEditor({
             name: schedule.updatedBy !== null ? nameOf(schedule.updatedBy) : t('custody.someone'),
             date: formatDayShort(localDay(new Date(schedule.updatedAt)), i18n.language),
           });
+  const people = (chosen: string | null, onChoose: (adult: string) => void) =>
+    adults.map((adult, index) => (
+      <Brush
+        key={adult.userId}
+        label={nameOf(adult.userId)}
+        letter={initialOf(adult)}
+        tone={toneOf(index)}
+        chosen={chosen === adult.userId}
+        onPress={() => onChoose(adult.userId)}
+      />
+    ));
+  // Custody weeks run from Monday; the days of the week are numbered from Sunday.
+  const dayName = (index: number, width: 'short' | 'long') =>
+    weekdayLabel((index + 1) % 7, i18n.language, width);
 
   return (
     <Screen
@@ -199,76 +225,262 @@ function CustodyEditor({
           <>
             <View style={styles.block}>
               <AppText variant="heading" accessibilityRole="header">
-                {t('custody.repeats')}
+                {t('custody.how')}
               </AppText>
-              <View accessibilityRole="radiogroup" style={styles.segments}>
-                {cycleWeeks.map((weeks) => {
-                  const chosen = pattern.weeks === weeks;
-                  return (
+              <View accessibilityRole="radiogroup" style={styles.card}>
+                {arrangementKinds
+                  .filter((kind) => isArrangementAvailable(kind, adultIds))
+                  .map((kind, index) => {
+                    const chosen = arrangement.kind === kind;
+                    return (
+                      <Pressable
+                        key={kind}
+                        accessibilityRole="radio"
+                        accessibilityLabel={t(`custody.kinds.${kind}.label`)}
+                        accessibilityHint={t(`custody.kinds.${kind}.description`)}
+                        aria-checked={chosen}
+                        onPress={() =>
+                          setArrangement(
+                            changeArrangement(arrangement, kind, todayIndex, adultIds, userId),
+                          )
+                        }
+                        style={({ pressed }) => [
+                          styles.kind,
+                          index > 0 && styles.kindDivider,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <View style={styles.fill}>
+                          <AppText variant="bodyStrong">{t(`custody.kinds.${kind}.label`)}</AppText>
+                          <AppText variant="caption" color="textSecondary">
+                            {t(`custody.kinds.${kind}.description`)}
+                          </AppText>
+                        </View>
+                        <Ionicons
+                          name={chosen ? 'radio-button-on' : 'radio-button-off'}
+                          size={22}
+                          color={chosen ? colors.brand : colors.borderStrong}
+                        />
+                      </Pressable>
+                    );
+                  })}
+              </View>
+              {adults.length < 2 ? (
+                <AppText variant="caption" color="textSecondary">
+                  {t('custody.needTwo')}
+                </AppText>
+              ) : null}
+            </View>
+
+            {arrangement.kind === 'alternateWeeks' ? (
+              <>
+                <Question title={t('custody.now')}>
+                  {people(arrangement.now, (now) =>
+                    setArrangement({
+                      ...arrangement,
+                      now,
+                      then: arrangement.then === now ? otherAdult(now, adultIds) : arrangement.then,
+                    }),
+                  )}
+                </Question>
+                {adults.length > 2 ? (
+                  <Question title={t('custody.then')}>
+                    {people(arrangement.then, (then) => setArrangement({ ...arrangement, then }))}
+                  </Question>
+                ) : null}
+                <Question title={t('custody.changeDay')}>
+                  {Array.from({ length: 7 }, (_, index) => (
                     <Pressable
-                      key={weeks}
+                      key={index}
                       accessibilityRole="radio"
-                      accessibilityLabel={t('custody.everyWeeks', { count: weeks })}
-                      aria-checked={chosen}
-                      onPress={() => setPattern(resizePattern(pattern, weeks))}
+                      accessibilityLabel={dayName(index, 'long')}
+                      aria-checked={arrangement.changeDay === index}
+                      onPress={() => setArrangement({ ...arrangement, changeDay: index })}
                       style={({ pressed }) => [
-                        styles.segment,
-                        chosen && styles.segmentChosen,
+                        styles.dayChip,
+                        arrangement.changeDay === index && styles.segmentChosen,
                         pressed && styles.pressed,
                       ]}
                     >
-                      <AppText variant="label" color={chosen ? 'textOnBrand' : 'text'}>
-                        {t('custody.everyWeeks', { count: weeks })}
+                      <AppText
+                        variant="label"
+                        color={arrangement.changeDay === index ? 'textOnBrand' : 'text'}
+                      >
+                        {dayName(index, 'short')}
                       </AppText>
                     </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+                  ))}
+                </Question>
+              </>
+            ) : null}
 
-            <View style={styles.block}>
-              <View style={styles.blockText}>
-                <AppText variant="heading" accessibilityRole="header">
-                  {t('custody.who')}
-                </AppText>
-                <AppText variant="caption" color="textSecondary">
-                  {t('custody.whoHelper')}
-                </AppText>
+            {arrangement.kind === 'weekdaysWeekends' ? (
+              <>
+                <Question title={t('custody.weekdaysWith')}>
+                  {people(arrangement.weekdays, (weekdays) =>
+                    setArrangement({ ...arrangement, weekdays }),
+                  )}
+                </Question>
+                <Question title={t('custody.thisWeekend')}>
+                  {people(arrangement.thisWeekend, (thisWeekend) =>
+                    setArrangement({
+                      ...arrangement,
+                      thisWeekend,
+                      nextWeekend:
+                        arrangement.nextWeekend === thisWeekend || adults.length === 2
+                          ? otherAdult(thisWeekend, adultIds)
+                          : arrangement.nextWeekend,
+                    }),
+                  )}
+                </Question>
+                {adults.length > 2 ? (
+                  <Question title={t('custody.nextWeekend')}>
+                    {people(arrangement.nextWeekend, (nextWeekend) =>
+                      setArrangement({ ...arrangement, nextWeekend }),
+                    )}
+                  </Question>
+                ) : null}
+              </>
+            ) : null}
+
+            {arrangement.kind === 'fixedDays' ? (
+              <View style={styles.block}>
+                <View style={styles.blockText}>
+                  <AppText variant="heading" accessibilityRole="header">
+                    {t('custody.eachDay')}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    {t('custody.eachDayHelper')}
+                  </AppText>
+                </View>
+                <View style={styles.card}>
+                  {arrangement.days.map((who, index) => (
+                    <View
+                      key={index}
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel={dayName(index, 'long')}
+                      style={[styles.dayRow, index > 0 && styles.kindDivider]}
+                    >
+                      <AppText variant="bodyStrong" style={styles.dayRowName}>
+                        {dayName(index, 'long')}
+                      </AppText>
+                      <View style={styles.dayRowPeople}>
+                        {adults.map((adult, adultIndex) => {
+                          const chosen = who === adult.userId;
+                          return (
+                            <Pressable
+                              key={adult.userId}
+                              accessibilityRole="radio"
+                              accessibilityLabel={t('custody.dayWith', {
+                                day: dayName(index, 'long'),
+                                name: nameOf(adult.userId),
+                              })}
+                              aria-checked={chosen}
+                              // Touching whoever has the day leaves it with nobody.
+                              onPress={() =>
+                                setArrangement({
+                                  kind: 'fixedDays',
+                                  days: arrangement.days.map((old, at) =>
+                                    at === index ? (chosen ? null : adult.userId) : old,
+                                  ),
+                                })
+                              }
+                              style={({ pressed }) => [
+                                styles.nameChip,
+                                chosen && toneOf(adultIndex),
+                                pressed && styles.pressed,
+                              ]}
+                            >
+                              <AppText
+                                variant="label"
+                                color={chosen ? 'textOnBrand' : 'text'}
+                                numberOfLines={1}
+                              >
+                                {adult.displayName.trim().split(/\s+/)[0]}
+                              </AppText>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  ))}
+                </View>
               </View>
-              <View accessibilityRole="radiogroup" style={styles.brushes}>
-                {adults.map((adult, index) => (
+            ) : null}
+
+            {arrangement.kind === 'custom' ? (
+              <>
+                <View style={styles.block}>
+                  <AppText variant="heading" accessibilityRole="header">
+                    {t('custody.repeats')}
+                  </AppText>
+                  <View accessibilityRole="radiogroup" style={styles.segments}>
+                    {cycleWeeks.map((weeks) => {
+                      const chosen = arrangement.pattern.weeks === weeks;
+                      return (
+                        <Pressable
+                          key={weeks}
+                          accessibilityRole="radio"
+                          accessibilityLabel={t('custody.everyWeeks', { count: weeks })}
+                          aria-checked={chosen}
+                          onPress={() =>
+                            setArrangement({
+                              kind: 'custom',
+                              pattern: resizePattern(arrangement.pattern, weeks),
+                            })
+                          }
+                          style={({ pressed }) => [
+                            styles.segment,
+                            chosen && styles.segmentChosen,
+                            pressed && styles.pressed,
+                          ]}
+                        >
+                          <AppText variant="label" color={chosen ? 'textOnBrand' : 'text'}>
+                            {t('custody.everyWeeks', { count: weeks })}
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+                <Question title={t('custody.who')} helper={t('custody.whoHelper')}>
+                  {people(brush, setBrush)}
                   <Brush
-                    key={adult.userId}
-                    label={nameOf(adult.userId)}
-                    letter={initialOf(adult)}
-                    tone={toneOf(index)}
-                    chosen={brush === adult.userId}
-                    onPress={() => setBrush(adult.userId)}
+                    label={t('custody.nobody')}
+                    chosen={brush === null}
+                    onPress={() => setBrush(null)}
                   />
-                ))}
-                <Brush
-                  label={t('custody.nobody')}
-                  chosen={brush === null}
-                  onPress={() => setBrush(null)}
-                />
-              </View>
-            </View>
+                </Question>
+              </>
+            ) : null}
           </>
         ) : null}
 
-        {Array.from({ length: pattern.weeks }, (_, week) => (
-          <Week
-            key={week}
-            title={t(`custody.weekLabel.${Math.min(week, 3)}` as 'custody.weekLabel.0')}
-            first={addDays(monday, week * 7)}
-            positions={weekOf(pattern, week)}
-            pattern={pattern}
-            adults={adults}
-            nameOf={nameOf}
-            disabled={!mayWrite || save.isPending}
-            onDay={(position) => setPattern(paintDay(pattern, position, brush))}
-          />
-        ))}
+        {/* What it comes to. Day by day, this is also where the days are touched. */}
+        {arrangement.kind !== 'fixedDays' || !mayWrite ? (
+          <View style={styles.block}>
+            {arrangement.kind !== 'custom' && mayWrite ? (
+              <AppText variant="heading" accessibilityRole="header">
+                {t('custody.preview')}
+              </AppText>
+            ) : null}
+            {Array.from({ length: pattern.weeks }, (_, week) => (
+              <Week
+                key={week}
+                title={t(`custody.weekLabel.${Math.min(week, 3)}` as 'custody.weekLabel.0')}
+                first={addDays(monday, week * 7)}
+                positions={weekOf(pattern, week)}
+                pattern={pattern}
+                adults={adults}
+                nameOf={nameOf}
+                disabled={!mayWrite || save.isPending || arrangement.kind !== 'custom'}
+                onDay={(position) =>
+                  setArrangement({ kind: 'custom', pattern: paintDay(pattern, position, brush) })
+                }
+              />
+            ))}
+          </View>
+        ) : null}
 
         <View style={styles.notes}>
           {changedBy !== null ? (
@@ -285,6 +497,35 @@ function CustodyEditor({
         </View>
       </View>
     </Screen>
+  );
+}
+
+/** One thing asked about the arrangement, and the choices that answer it. */
+function Question({
+  title,
+  helper,
+  children,
+}: {
+  title: string;
+  helper?: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.block}>
+      <View style={styles.blockText}>
+        <AppText variant="heading" accessibilityRole="header">
+          {title}
+        </AppText>
+        {helper !== undefined ? (
+          <AppText variant="caption" color="textSecondary">
+            {helper}
+          </AppText>
+        ) : null}
+      </View>
+      <View accessibilityRole="radiogroup" style={styles.brushes}>
+        {children}
+      </View>
+    </View>
   );
 }
 
@@ -535,5 +776,53 @@ const styles = StyleSheet.create({
   },
   notes: {
     gap: spacing.md,
+  },
+  kind: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: minTouchTarget,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+  },
+  kindDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  dayChip: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: minTouchTarget,
+    minHeight: minTouchTarget,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.card,
+  },
+  dayRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: minTouchTarget + spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  dayRowName: {
+    flexGrow: 1,
+    textTransform: 'capitalize',
+  },
+  dayRowPeople: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  nameChip: {
+    justifyContent: 'center',
+    minHeight: minTouchTarget - 4,
+    maxWidth: 140,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.full,
+    backgroundColor: colors.surfaceBrandSubtle,
   },
 });

@@ -920,7 +920,7 @@
     "title": "Custòdia",
     "rowCaption": "Qui té els menors cada dia",
     "heading": "Qui té els menors",
-    "body": "Marca quin adult els té cada dia. El repartiment es repeteix sol.",
+    "body": "Tria com us repartiu i respon el que es pregunta. El repartiment es repeteix sol.",
     "notShared": "Aquesta família no ha indicat que comparteixi la custòdia. Es canvia a «De qui teniu cura».",
     "adultsOnly": "La custòdia la veuen els adults de la família.",
     "empty": "Encara no s'ha anotat la custòdia.",
@@ -955,6 +955,35 @@
       "unwritten": "Anota qui té els menors cada dia",
       "caption": "Custòdia",
       "hint": "Obre el repartiment de la custòdia"
-    }
+    },
+    "how": "Com us repartiu?",
+    "kinds": {
+      "alternateWeeks": {
+        "label": "Una setmana cadascú",
+        "description": "Setmanes alternes: una setmana amb un i la següent amb l'altre."
+      },
+      "fixedDays": {
+        "label": "Els mateixos dies cada setmana",
+        "description": "Per exemple, dilluns i dimarts amb un i la resta amb l'altre."
+      },
+      "weekdaysWeekends": {
+        "label": "Entre setmana amb un, caps de setmana alterns",
+        "description": "De dilluns a divendres amb la mateixa persona; els caps de setmana, un cadascú."
+      },
+      "custom": {
+        "label": "Un altre repartiment",
+        "description": "Marca els dies d'un en un, en cicles de fins a quatre setmanes."
+      }
+    },
+    "needTwo": "Per repartir-se per torns calen almenys dos adults a la família.",
+    "now": "Amb qui són ara?",
+    "then": "I la setmana següent?",
+    "changeDay": "Quin dia és el canvi?",
+    "weekdaysWith": "De dilluns a divendres són amb",
+    "thisWeekend": "Aquest cap de setmana, amb",
+    "nextWeekend": "El cap de setmana següent, amb",
+    "eachDay": "Amb qui són cada dia",
+    "eachDayHelper": "Toca un nom a cada dia. Si el tornes a tocar, aquell dia queda sense anotar.",
+    "preview": "Així queda"
   }
 }
